@@ -161,6 +161,7 @@ Full plan in `docs/tech-art-plan.md`. Runs alongside the M-series. Each TA modul
 - level_06 RIGHT gravity zone has no enemies — enemy patrol is x-axis only so wall-crawl placement isn't viable without y-patrol support. Deferred; fix when enemy AI supports directional patrol.
 - Levels 05–08 spawn at y=790, 18px inside the floor | engine nudges on respawn | data fix pending (task above)
 - Unused imports in 8 untouched modules | harmless | one-minute cleanup
+- Parallax placeholder ghosting (Matt QA 2026-11-07): the procedural split of background.png puts the ship in both the blurred sky layer and the sharp far layer, which drift apart as the camera moves | looks like a separate layer | **deferred until layered art exists**: drop separate sky / far (ship on transparent) / mid (pipework on transparent) PNGs into `assets/backgrounds/layers/` (already supported, no code change). Interim option if it bothers testers: render background.png as one sharp layer (~15 min)
 - ~~Penrose Diagram + Event Horizon never worked (stale RunState ref)~~ fixed 42e2d50
 - ~~Crush fallback could point into the previous level (stale last_safe)~~ fixed 42e2d50
 - ~~`JUMP_ANTICIPATION` dead animation state~~ — deleted (commit e8ca580; closes adversarial audit item 6)

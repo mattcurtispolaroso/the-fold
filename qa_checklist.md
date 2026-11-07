@@ -174,7 +174,7 @@ Run through this after each coding session. Launch the game with `python main.py
 
 ### Parallax layers (TA-2, GPU renderer only)
 - [ ] On a Mac, press **Fn + F3** for the debug overlay (plain F3 is Mission Control)
-- [ ] Walk right across level_01: the sky haze/nebula drifts slowly, the ship rim (far) faster, the pipework band (mid) faster still, and platforms move 1:1 with the player
+- [x] Walk right across level_01: parallax works, BUT the placeholder split ghosts the ship (blurred copy separates from the sharp rim). Deferred until layered art exists (ROADMAP known issue), Matt 2026-11-07
 - [ ] Vertical camera movement (taller levels, UP/DOWN gravity) also shows parallax with no visible seams; image layers mirror-wrap at their edges
 - [ ] Gravity rotation and screen shake: background layers shake less than the playfield (expected; shake is part of the camera offset)
 - [ ] F3 toggles the debug overlay in both renderers (backquote no longer does anything)
