@@ -144,3 +144,10 @@
 - Bugs found and fixed: (a) Penrose Diagram and Event Horizon never worked: ItemManager held a stale RunState after every run start. World.new_run updates in place. (b) Levels 05–08 spawn 18px inside the floor (the fuzz caught it): respawn now nudges to the nearest valid spot; level JSON left untouched (see DECISIONS_NEEDED). (c) Player.reset never refreshed last_safe_*, so the crush fallback could point into the previous level; respawn now sets it.
 - Intentional tiny presentation change: HUD now draws over the rotation/impact flashes in both renderers (the GPU path had it under).
 - Verified: 814 tests pass; 3,000 frames of scripted headless play and ~700 frames of the real GPU game ran cleanly with 0 crash/violation log lines. All new and rewritten modules are lint-clean (old unused imports remain in 8 untouched files).
+
+## 2026-11-07 — QA fixes (during Matt's QA pass)
+- Matt's QA: moving platforms pass. On Mac the debug overlay needs Fn+F3 (F3 is Mission Control); no code change.
+- Bug (Matt): a room spawned the player upside-down with nothing to stand on → fell out of the level and died on every respawn. Root cause: anomaly_03 "The Overhang" started with UP gravity and had no ceiling. anomaly_02/04 also started the player mid-air.
+- New rule (Matt): the player always starts resting on the surface the starting gravity points at. ground_along_gravity() in physics/validation.py; World.respawn uses it (this also lifts the 18px-sunk spawns in levels 05–08 onto the floor). A level with no surface in that direction is logged and fails tests/test_spawn_grounding.py. A "start falling" opt-out for narrative levels is deliberately not built yet.
+- anomaly_03 (Matt chose: keep upside-down): added a full-width ceiling (y 0–40), spawn (100, 88). Intended solution, proven by a scripted World.step test: walk the ceiling over the pillar, double-tap R (up→left→down), land right of the pillar, walk to the goal.
+- 821 tests pass (7 new).

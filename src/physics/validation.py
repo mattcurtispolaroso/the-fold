@@ -58,6 +58,33 @@ def find_safe_position(
     return None
 
 
+def ground_along_gravity(
+    px: float, py: float, w: float, h: float,
+    gravity_dir: GravityDir, surfaces: list[pygame.Rect],
+) -> tuple[float, float] | None:
+    """Rest the player on the first surface in the gravity direction, or None if there is none.
+
+    `surfaces` are real level solids (not the out-of-bounds boundary walls,
+    which count as falling into the void). A surface the player already
+    overlaps (a spawn sunk into the floor) still counts, so it also corrects that.
+    """
+    gx, gy = gravity_dir
+    left, right, top, bottom = px - w / 2, px + w / 2, py - h / 2, py + h / 2
+    if gy:
+        column = [r for r in surfaces if r.left < right and r.right > left]
+        if gy > 0:
+            below = [r.top for r in column if r.top >= top]
+            return (px, min(below) - h / 2) if below else None
+        above = [r.bottom for r in column if r.bottom <= bottom]
+        return (px, max(above) + h / 2) if above else None
+    row = [r for r in surfaces if r.top < bottom and r.bottom > top]
+    if gx > 0:
+        ahead = [r.left for r in row if r.left >= left]
+        return (min(ahead) - w / 2, py) if ahead else None
+    behind = [r.right for r in row if r.right <= right]
+    return (max(behind) + w / 2, py) if behind else None
+
+
 @dataclass
 class RotationResult:
     """Player state after a successful gravity rotation."""

@@ -173,6 +173,7 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Penrose Diagram — 4 options on reward screen
 
 ### Parallax layers (TA-2, GPU renderer only)
+- [ ] On a Mac, press **Fn + F3** for the debug overlay (plain F3 is Mission Control)
 - [ ] Walk right across level_01: the sky haze/nebula drifts slowly, the ship rim (far) faster, the pipework band (mid) faster still, and platforms move 1:1 with the player
 - [ ] Vertical camera movement (taller levels, UP/DOWN gravity) also shows parallax with no visible seams; image layers mirror-wrap at their edges
 - [ ] Gravity rotation and screen shake: background layers shake less than the playfield (expected; shake is part of the camera offset)
@@ -257,3 +258,8 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Hit by an enemy with Time Dilation active: dilation does not tick down during the brief hitstop freeze
 - [ ] Levels 05–08: the player spawns standing on the floor (spawns were 18px inside it; engine now corrects)
 - [ ] Play a full run start → singularity/death → start again: menus, rewards and holes behave as before
+
+### Spawn grounding + The Overhang (2026-11-07)
+- [x] Moving platforms (ride, turnaround, side push): passed (Matt, 2026-11-07)
+- [ ] Every room starts you standing on the surface gravity points at (incl. sideways/upside-down anomaly rooms); nobody starts falling
+- [ ] The Overhang (anomaly_03): you start hanging from the ceiling; walk over the pillar, double-tap R to flip down, reach the goal. Does it read as a fair puzzle?

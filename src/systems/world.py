@@ -24,6 +24,7 @@ from src.entities.fold_predator import FoldPredator
 from src.entities.player import Player
 from src.levels.level_renderer import LevelRenderer
 from src.physics import GravityDir, find_safe_position, try_rotate
+from src.physics.validation import ground_along_gravity
 from src.systems import world_phases as phases
 from src.systems.events import EventBus, GameEvent
 from src.systems.input_frame import InputFrame
@@ -90,12 +91,22 @@ class World:
     def respawn(self) -> None:
         """Player and enemies back to the level's spawn; per-room timers cleared.
 
-        The spawn point is nudged to the nearest valid spot, so a level whose
-        spawn overlaps geometry (levels 05-08 sit 18px inside the floor) never
-        puts the player inside a solid, not even for one step.
+        The player always starts resting on the surface the starting gravity
+        points at (Matt, 2026-11-07), never mid-air. Spawns sunk into geometry
+        (levels 05-08 sit 18px inside the floor) are corrected the same way.
+        A level with no surface in the gravity direction is a data bug: logged,
+        and caught by tests/test_spawn_grounding.py.
         """
         p = self.player
         p.reset(self.level.spawn, tuple(self.level.gravity_start))
+        grounded = ground_along_gravity(p.px, p.py, p.player_w, p.player_h, p.gravity_dir,
+                                        self.level.all_platform_rects())
+        if grounded is None:
+            logger.warning("Level %r: no surface in the start-gravity direction from spawn %s",
+                           getattr(self.level.level_data, "name", "?"), self.level.spawn)
+        else:
+            p.px, p.py = grounded
+            p.on_ground = True
         spot = find_safe_position(p.px, p.py, p.player_w, p.player_h,
                                   self.level.collision_rects(), VALIDATION_EJECT_SEARCH_PX)
         if spot is not None:
