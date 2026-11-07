@@ -152,3 +152,4 @@
 - anomaly_03 (Matt chose: keep upside-down): added a full-width ceiling (y 0–40), spawn (100, 88). Intended solution, proven by a scripted World.step test: walk the ceiling over the pillar, double-tap R (up→left→down), land right of the pillar, walk to the goal.
 - 821 tests pass (7 new).
 - QA pass complete (Matt): "the rest looks fine for now". Vertical slice signed off; parallax ghosting deferred until layered art (ROADMAP known issue).
+- Decisions (Matt): 9 = crushing costs 1 integrity like a fall (implemented: validate_player.crushed → hazards → take_fall_damage; death cause "crushed"; hit flash/shake); 10 = keep refused-rotation feedback. 823 tests pass.

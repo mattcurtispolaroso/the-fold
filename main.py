@@ -241,7 +241,7 @@ def _present_step(ev: StepEvents, world: World, pres: Presentation, flow: Flow) 
         pres.feel.squash(LAND_SQUASH)
     if ev.hard_landed:
         _present_hard_landing(world, pres, flow)
-    if ev.hit:
+    if ev.hit or ev.crushed:
         pres.feel.hitstop(HIT_HITSTOP)
         pres.feel.flash(HIT_FLASH_COLOR, HIT_FLASH_DURATION)
         pres.feel.shake(HIT_SHAKE_INTENSITY, HIT_SHAKE_DURATION)

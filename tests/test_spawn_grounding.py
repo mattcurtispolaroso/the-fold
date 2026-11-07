@@ -130,3 +130,31 @@ class TestOverhangIsSolvable(unittest.TestCase):
             if step(InputFrame(move_x=1 if p.on_ground else 0)).goal:
                 return
         self.fail(f"goal not reached; ended at ({p.px:.0f}, {p.py:.0f}) gravity {p.gravity_dir}")
+
+
+class TestCrushDamage(unittest.TestCase):
+    """Decision 9 (Matt, 2026-11-07): being crushed costs 1 integrity, like a fall."""
+
+    def test_validation_flags_crush_only_when_no_room(self) -> None:
+        """No room → crushed; a simple eject or a NaN fix is not a crush."""
+        from src.physics.validation import validate_player
+        solid = [pygame.Rect(0, 0, 1000, 1000)]
+        self.assertTrue(validate_player(500, 500, 0, 0, 64, 96, solid, (-200, -200), 96).crushed)
+        floor = [pygame.Rect(0, 500, 800, 40)]
+        self.assertFalse(validate_player(100, 470, 0, 0, 64, 96, floor, (0, 0), 96).crushed)
+        self.assertFalse(validate_player(float("nan"), 0, 0, 0, 64, 96, floor, (0, 0), 96).crushed)
+
+    def test_crush_costs_one_integrity_and_returns_to_safety(self) -> None:
+        """A crush takes 1 integrity; at zero it is a death with cause 'crushed'."""
+        from src.systems import world_phases
+        from src.systems.world import StepEvents
+        w = _world(ALL_LEVELS[0])
+        start = w.player.anchor_integrity
+        ev = StepEvents(crushed=True)
+        world_phases.hazards(w, ev)
+        self.assertEqual(w.player.anchor_integrity, start - 1)
+        self.assertIsNone(ev.died)
+        w.player.anchor_integrity = 1
+        ev = StepEvents(crushed=True)
+        world_phases.hazards(w, ev)
+        self.assertEqual(ev.died, "crushed")

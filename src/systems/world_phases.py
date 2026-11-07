@@ -149,6 +149,7 @@ def _move_and_collide(world: World, ev: StepEvents) -> None:
                             (p.last_safe_px, p.last_safe_py), VALIDATION_EJECT_SEARCH_PX)
     p.px, p.py, p.vx, p.vy = state.px, state.py, state.vx, state.vy
     ev.violations.extend(state.issues)
+    ev.crushed = state.crushed
     if not was_grounded and p.on_ground:
         if fall_speed >= HARD_LAND_VELOCITY:
             ev.hard_landed = True
@@ -183,8 +184,16 @@ def snap_back(world: World, ev: StepEvents) -> None:
 
 
 def hazards(world: World, ev: StepEvents) -> None:
-    """Hard-landing damage, falling out of the level, enemy contact. Sets ev.died."""
+    """Crushing, hard-landing damage, falling out of the level, enemy contact. Sets ev.died.
+
+    Crushed (Matt, 2026-11-07) costs 1 integrity exactly like a fall: back to
+    the last safe spot (validation already put the player there).
+    """
     p, bus = world.player, world.bus
+    if ev.crushed:
+        if p.take_fall_damage() and not bus.emit(GameEvent.INTEGRITY_ZERO).cancelled:
+            ev.died = "crushed"
+        return
     if ev.hard_landed and p.take_hit(0.0, 0.0) and not bus.emit(GameEvent.INTEGRITY_ZERO).cancelled:
         ev.died = "hard landing"
         return

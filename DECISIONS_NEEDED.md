@@ -76,7 +76,9 @@ No creative decisions involved.
 
 **Creative calls — conservative defaults used, please confirm:**
 1. **Refused rotation** (no room for the rotated hitbox): no chrono cost, no cooldown, gravity unchanged, plus a tiny camera shake as "blocked" feedback. *Alternatives: a distinct sound or flash later, or allow a partial rotation.*
+   - **DECIDED (Matt, 2026-11-07): keep as is.**
 2. **Crushed** (a moving platform pushes the player into a wall and there's no valid spot within the search radius): the player is placed at their last safe ground position with **no damage**. *Alternative: crushing costs 1 integrity, like a fall. That's a design choice, so I didn't make it.*
+   - **DECIDED (Matt, 2026-11-07): crushing costs 1 integrity, like a fall** (back to the last safe spot; death cause "crushed" at zero). Implementation: `validate_player` sets an explicit `crushed` flag (not text matching), `world_phases.hazards` charges it via `take_fall_damage`, and `main` shows the hit flash and shake. Files: `validation.py`, `world.py` (StepEvents.crushed), `world_phases.py`, `main.py`, tests.
 
 ---
 

@@ -126,6 +126,7 @@ class ValidatedState:
     vx: float
     vy: float
     issues: list[str] = field(default_factory=list)
+    crushed: bool = False   # inside geometry with no room nearby (e.g. pinned by a platform)
 
 
 def _all_finite(*values: float) -> bool:
@@ -158,6 +159,7 @@ def validate_player(
                                 f"no room within {max_dist:.0f}px → fallback {fallback}")
             state.px, state.py = fallback
             state.vx = state.vy = 0.0
+            state.crushed = True
         else:
             state.issues.append(f"inside geometry at ({state.px:.0f}, {state.py:.0f}) "
                                 f"→ ejected to ({spot[0]:.0f}, {spot[1]:.0f})")

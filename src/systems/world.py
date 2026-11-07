@@ -45,6 +45,7 @@ class StepEvents:
     landed: bool = False
     hard_landed: bool = False
     hit: bool = False                     # an enemy hit landed (not cancelled by an item)
+    crushed: bool = False                 # pinned with no room: costs 1 integrity like a fall
     died: str | None = None               # cause, when integrity reached zero this step
     run_over: bool = False                # the death emptied fold stability
     goal: bool = False

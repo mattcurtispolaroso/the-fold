@@ -201,8 +201,8 @@ Decided 2026-11-05: develop on Mac in a single codebase and defer packaging. Kee
 6. **TA Q4 — Normal map authoring:** Hand-painted per sprite, or algorithmically generated from painted surface? (Recommendation: generated via SpriteIlluminator or similar; upgrade hero sprites if quality is insufficient.)
 7. ~~**TA Q5 — CRT/halation pass:**~~ Decided 2026-11-05: stub toggle in TA-4. In scope for TA-4, or stub and defer post-vertical-slice? (Recommendation: stub the toggle in TA-4, leave shader empty; decide after seeing full post stack on real art.)
 8. ~~**TA Q6 — TA-2 parallax art:**~~ Decided 2026-11-05: procedural split. Does TA-2 need painted layered backgrounds, or test with procedural tinted copies of `background.png`? (Recommendation: procedural split for TA-2 testing; real layers when art pipeline produces them.)
-9. **Crush damage:** platform pins you against a wall → currently last safe spot, no damage. Cost 1 integrity like a fall? (Recommendation: yes, it's a readable hazard — but your call.)
-10. **Refused rotation feedback:** currently no cost + tiny shake. Keep? (Recommendation: keep.)
+9. ~~**Crush damage**~~ Decided 2026-11-07 (Matt): yes, costs 1 integrity like a fall; death cause "crushed".
+10. ~~**Refused rotation feedback**~~ Decided 2026-11-07 (Matt): keep (no cost + tiny shake).
 11. **Levels 05–08 spawn JSON 790→772?** (Recommendation: yes; the engine fix stays as a safety net.)
 
 ## Decisions log
