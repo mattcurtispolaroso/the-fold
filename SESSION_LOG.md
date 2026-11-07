@@ -151,3 +151,4 @@
 - New rule (Matt): the player always starts resting on the surface the starting gravity points at. ground_along_gravity() in physics/validation.py; World.respawn uses it (this also lifts the 18px-sunk spawns in levels 05–08 onto the floor). A level with no surface in that direction is logged and fails tests/test_spawn_grounding.py. A "start falling" opt-out for narrative levels is deliberately not built yet.
 - anomaly_03 (Matt chose: keep upside-down): added a full-width ceiling (y 0–40), spawn (100, 88). Intended solution, proven by a scripted World.step test: walk the ceiling over the pillar, double-tap R (up→left→down), land right of the pillar, walk to the goal.
 - 821 tests pass (7 new).
+- QA pass complete (Matt): "the rest looks fine for now". Vertical slice signed off; parallax ghosting deferred until layered art (ROADMAP known issue).

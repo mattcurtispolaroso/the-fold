@@ -263,3 +263,9 @@ Run through this after each coding session. Launch the game with `python main.py
 - [x] Moving platforms (ride, turnaround, side push): passed (Matt, 2026-11-07)
 - [ ] Every room starts you standing on the surface gravity points at (incl. sideways/upside-down anomaly rooms); nobody starts falling
 - [ ] The Overhang (anomaly_03): you start hanging from the ceiling; walk over the pillar, double-tap R to flip down, reach the goal. Does it read as a fair puzzle?
+
+### QA pass result — 2026-11-07 (Matt)
+- Played the GPU build against all 2026-11-05 sections. Result: **fine for now**; vertical slice signed off.
+- Issues found → fixed: The Overhang death loop (no ceiling under UP gravity) + mid-air spawns → spawn grounding rule (bef42f0).
+- Issues found → deferred: parallax placeholder ghosting (until layered art exists).
+- Notes: on Mac the debug overlay is Fn+F3; F (grant items) works only inside a level and is silent (feedback toast planned).
