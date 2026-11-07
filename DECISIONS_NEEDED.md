@@ -2,6 +2,24 @@
 
 ---
 
+## Node map rework: two columns (decided by Matt, 2026-11-07; build after the QA pass)
+
+**Why:** the node map crams every owned item onto one "ITEMS:" line truncated at 70 characters, so with several items most are cut off, and nothing says what an item does. The M4 playtest judges whether the build system is fun, so testers must be able to read their build.
+
+**Spec (Matt's answers):**
+- **Header:** title plus **resources**: integrity, chrono and fold stability.
+- **Left column:** the 9 nodes. Past nodes greyed, the current one highlighted.
+- **Right column:**
+  - **Abilities:** Time Dilation and gravity rotation, each with its chrono cost (the current cost, including singularity scaling).
+  - **Modifiers (n/6):** name, rank, and the description wrapped to 1–2 lines.
+  - **Artifacts:** name and description.
+- **Footer:** "Press ENTER to continue".
+- **Typography:** names in the current font, descriptions in a smaller one. Must fit 9 items at 800×600.
+- **Scope:** text-only (the placeholder-art decision stands). The star-chart glyph version stays in the backlog.
+- **Estimate:** about half a session. Mostly `src/rendering/screens.py`, plus a small-font constant and a layout test (9 items fit; long descriptions wrap or truncate cleanly).
+
+---
+
 ## Engine Session 3 — World and determinism (plan, 2026-11-05)
 
 **Refactor session on branch `refactor/world-determinism`. Touches more than 3 files.** Source: engine audit items 8–9.
