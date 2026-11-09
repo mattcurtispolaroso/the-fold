@@ -15,6 +15,8 @@ import constants as C
 from constants import LAND_ANIM_DURATION
 from src.physics import gravity_speed
 from src.rendering.helmet import HelmetOverlay, _apply_gravity_rotation, _load_sprite
+from src.rendering.puppet import ScreenPlacement
+from src.rendering.puppet_anim import PuppetAnimator
 from src.rendering.sprite_sheet import load_sheet
 
 # Fallback colors for states without sprites
@@ -70,6 +72,10 @@ class PlayerAnimator:
 
         self._load_individual_sprites()
         self._load_sheets()
+        # Cut-out puppet (tools/rig_import.py); when present it replaces the sprite frames.
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        self.puppet: PuppetAnimator | None = PuppetAnimator.load(
+            self._base, os.path.join(root, C.PUPPET_ANIM_PATH))
 
     def _load_individual_sprites(self) -> None:
         """Load individual PNG sprites (existing approved assets)."""
@@ -154,6 +160,8 @@ class PlayerAnimator:
         """Advance animation timers. lateral_speed drives walk cycle."""
         self._lateral_speed = abs(lateral_speed)
         self.helmet.update(dt)
+        if self.puppet is not None:
+            self.puppet.update(dt, state.name.lower(), lateral_speed)
         if self._land_timer > 0:
             self._land_timer = max(0.0, self._land_timer - dt)
 
@@ -220,6 +228,10 @@ class PlayerAnimator:
         cx = x + C.PLAYER_SPRITE_WIDTH / 2
         cy = y + C.PLAYER_SPRITE_HEIGHT / 2 + C.SPRITE_PHYSICS_OFFSET_Y
 
+        if self.puppet is not None:
+            self.puppet.draw(surface, ScreenPlacement((cx, cy), facing_right, tuple(gravity_dir)))
+            self.helmet.draw(surface, cx, cy, facing_right, gravity_dir, debug)
+            return
         frame = self.get_frame(state)
         if frame:
             if not facing_right:

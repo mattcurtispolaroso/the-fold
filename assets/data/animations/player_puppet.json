@@ -1,0 +1,194 @@
+{
+  "_doc": "Player puppet animation clips (src/rendering/puppet_anim.py). Joint angles in degrees: positive swings a limb forward (CCW on screen); knees fold back with negative values; torso leans forward with negative values. 'bob' shifts the whole figure (base px). Grounded clips are shifted so the lowest foot stays on the floor. Walk = the pose-guide cycle (tools/pose_guides.py WALK). Edit numbers here to tune; no art needed.",
+  "clips": {
+    "idle": {
+      "duration": 3.0,
+      "keys": [
+        {
+          "t": 0.0,
+          "pose": {
+            "near_shoulder": 2,
+            "far_shoulder": -2,
+            "near_elbow": 6,
+            "far_elbow": 6,
+            "torso": 0
+          }
+        },
+        {
+          "t": 1.5,
+          "pose": {
+            "near_shoulder": 4,
+            "far_shoulder": -4,
+            "near_elbow": 9,
+            "far_elbow": 9,
+            "torso": -1.5
+          }
+        }
+      ]
+    },
+    "walk": {
+      "duration": 0.9,
+      "keys": [
+        {
+          "t": 0.0,
+          "pose": {
+            "near_hip": 28,
+            "near_knee": -2,
+            "near_ankle": -26,
+            "far_hip": -22,
+            "far_knee": -12,
+            "far_ankle": 34,
+            "near_shoulder": -24,
+            "far_shoulder": 24,
+            "near_elbow": 12,
+            "far_elbow": 12,
+            "torso": -3
+          }
+        },
+        {
+          "t": 0.15,
+          "pose": {
+            "near_hip": 18,
+            "near_knee": -22,
+            "near_ankle": 4,
+            "far_hip": -24,
+            "far_knee": -38,
+            "far_ankle": 62,
+            "near_shoulder": -14,
+            "far_shoulder": 14,
+            "near_elbow": 12,
+            "far_elbow": 12,
+            "torso": -3
+          }
+        },
+        {
+          "t": 0.3,
+          "pose": {
+            "near_hip": 2,
+            "near_knee": -4,
+            "near_ankle": 2,
+            "far_hip": 14,
+            "far_knee": -60,
+            "far_ankle": 46,
+            "near_shoulder": 0,
+            "far_shoulder": 0,
+            "near_elbow": 12,
+            "far_elbow": 12,
+            "torso": -3
+          }
+        },
+        {
+          "t": 0.45,
+          "pose": {
+            "near_hip": -22,
+            "near_knee": -12,
+            "near_ankle": 34,
+            "far_hip": 28,
+            "far_knee": -2,
+            "far_ankle": -26,
+            "near_shoulder": 24,
+            "far_shoulder": -24,
+            "near_elbow": 12,
+            "far_elbow": 12,
+            "torso": -3
+          }
+        },
+        {
+          "t": 0.6,
+          "pose": {
+            "near_hip": -24,
+            "near_knee": -38,
+            "near_ankle": 62,
+            "far_hip": 18,
+            "far_knee": -22,
+            "far_ankle": 4,
+            "near_shoulder": 14,
+            "far_shoulder": -14,
+            "near_elbow": 12,
+            "far_elbow": 12,
+            "torso": -3
+          }
+        },
+        {
+          "t": 0.75,
+          "pose": {
+            "near_hip": 14,
+            "near_knee": -60,
+            "near_ankle": 46,
+            "far_hip": 2,
+            "far_knee": -4,
+            "far_ankle": 2,
+            "near_shoulder": 0,
+            "far_shoulder": 0,
+            "near_elbow": 12,
+            "far_elbow": 12,
+            "torso": -3
+          }
+        }
+      ]
+    },
+    "jump_rising": {
+      "grounded": false,
+      "pose": {
+        "near_hip": 18,
+        "near_knee": -30,
+        "near_ankle": 10,
+        "far_hip": -12,
+        "far_knee": -22,
+        "far_ankle": 10,
+        "near_shoulder": 55,
+        "far_shoulder": 35,
+        "near_elbow": 25,
+        "far_elbow": 25,
+        "torso": -4
+      }
+    },
+    "jump_peak": {
+      "grounded": false,
+      "pose": {
+        "near_hip": 42,
+        "near_knee": -78,
+        "near_ankle": 25,
+        "far_hip": 28,
+        "far_knee": -68,
+        "far_ankle": 25,
+        "near_shoulder": 35,
+        "far_shoulder": 20,
+        "near_elbow": 35,
+        "far_elbow": 35,
+        "torso": -6
+      }
+    },
+    "jump_falling": {
+      "grounded": false,
+      "pose": {
+        "near_hip": 14,
+        "near_knee": -12,
+        "near_ankle": 8,
+        "far_hip": -8,
+        "far_knee": -16,
+        "far_ankle": 8,
+        "near_shoulder": 70,
+        "far_shoulder": 50,
+        "near_elbow": 20,
+        "far_elbow": 20,
+        "torso": -2
+      }
+    },
+    "land": {
+      "pose": {
+        "near_hip": 46,
+        "near_knee": -88,
+        "near_ankle": 42,
+        "far_hip": 36,
+        "far_knee": -78,
+        "far_ankle": 42,
+        "near_shoulder": 22,
+        "far_shoulder": -12,
+        "near_elbow": 30,
+        "far_elbow": 30,
+        "torso": -14
+      }
+    }
+  }
+}

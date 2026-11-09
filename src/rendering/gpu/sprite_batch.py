@@ -169,6 +169,22 @@ class SpriteBatch:
         uvs = [(ul, vt), (ur, vt), (ur, vb), (ul, vb)]
         self._push_quad(corners, uvs, (1.0, 1.0, 1.0, 1.0), flash)
 
+    def draw_quad(
+        self,
+        frame: str,
+        corners: list[tuple[float, float]],
+        tint: tuple[float, float, float, float] = (1.0, 1.0, 1.0, 1.0),
+        flash: tuple[float, float, float, float] = NO_FLASH,
+    ) -> None:
+        """Draw an atlas frame onto an arbitrary quad (screen [TL, TR, BR, BL]).
+
+        Used by the cut-out puppet, whose parts are freely rotated rectangles.
+        """
+        if self._quad_count >= MAX_QUADS:
+            self.flush()
+        ul, vt, ur, vb = self._atlas.get_uvs(frame)
+        self._push_quad(corners, [(ul, vt), (ur, vt), (ur, vb), (ul, vb)], tint, flash)
+
     def draw_rect(
         self,
         x: float,

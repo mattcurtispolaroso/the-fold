@@ -88,6 +88,12 @@ PLAYER_PHYSICS_HEIGHT_HORIZONTAL: int = 64  # height when gravity is LEFT or RIG
 PLAYER_SPRITE_WIDTH: int = 60
 PLAYER_SPRITE_HEIGHT: int = 90
 
+# --- Cut-out puppet rig (player animation from one base image) ---
+RIG_TEXTURE_SUPERSAMPLE: int = 2     # rig parts stored at 2× game size so rotated parts stay crisp
+RIG_DIR: str = "rig"                 # subfolder of the player sprite dir holding rig.json + part PNGs
+PUPPET_ANIM_PATH: str = "assets/data/animations/player_puppet.json"
+PUPPET_BLEND_TIME: float = 0.12      # seconds to cross-fade between animation clips
+
 # --- Renderer ---
 USE_GPU_RENDERER: bool = True   # False or env FOLD_RENDERER=software → Pygame fallback
 

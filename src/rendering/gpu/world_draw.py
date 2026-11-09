@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import constants as C
 from src.rendering.gpu.atlas import RuntimeAtlas
 from src.rendering.gpu.sprite_batch import NO_FLASH, SpriteBatch
+from src.rendering.puppet import ScreenPlacement
 
 if TYPE_CHECKING:
     from src.rendering.gpu.feel import Feel
@@ -33,6 +34,7 @@ ENEMY_PREDATOR_COLOR: RGBA = (0.706, 0.235, 0.863, 1.0)    # purple
 ENEMY_ANCHORED_COLOR: RGBA = (0.549, 0.824, 0.235, 1.0)    # yellow-green
 ENEMY_DEFAULT_COLOR: RGBA = (0.314, 0.863, 0.863, 1.0)     # cyan (Temporal Echo)
 ZONE_OUTLINE_PX: float = 2.0
+WHITE_TINT: RGBA = (1.0, 1.0, 1.0, 1.0)
 
 
 def gpu_draw_world(
@@ -110,6 +112,10 @@ def _draw_player(
     x, y = (player.px, player.py) if interp is None else interp.player_pos(player, alpha)
     px_screen = x + ox
     py_screen = y + oy
+    puppet = getattr(animator, "puppet", None)
+    if puppet is not None and atlas.has_frame("rig_torso"):
+        _draw_puppet(batch, puppet, player, px_screen, py_screen, feel)
+        return
     frame_name = _player_frame_name(animator, player_state)
     if not atlas.has_frame(frame_name):
         batch.draw_rect(px_screen - sw / 2, py_screen - sh / 2, sw, sh, PLAYER_FALLBACK_COLOR)
@@ -123,6 +129,19 @@ def _draw_player(
         flip_x=not player.facing_right,
         flash=flash,
     )
+
+
+def _draw_puppet(batch: SpriteBatch, puppet: object, player: object,
+                 px: float, py: float, feel: Feel | None) -> None:
+    """The cut-out puppet: one quad per part, far limbs tinted, feel flash + squash applied."""
+    squash = feel.sprite_scale() if feel is not None else (1.0, 1.0)
+    flash = feel.sprite_flash() if feel is not None else NO_FLASH
+    placement = ScreenPlacement(center=(px, py + C.SPRITE_PHYSICS_OFFSET_Y),
+                                facing_right=player.facing_right,
+                                gravity_dir=tuple(player.gravity_dir), squash=squash)
+    far_tint = (*puppet.rig.far_tint, 1.0)
+    for q in puppet.layout(placement):
+        batch.draw_quad(f"rig_{q.part}", q.corners, far_tint if q.far else WHITE_TINT, flash)
 
 
 def _player_feel(

@@ -153,3 +153,13 @@
 - 821 tests pass (7 new).
 - QA pass complete (Matt): "the rest looks fine for now". Vertical slice signed off; parallax ghosting deferred until layered art (ROADMAP known issue).
 - Decisions (Matt): 9 = crushing costs 1 integrity like a fall (implemented: validate_player.crushed → hazards → take_fall_damage; death cause "crushed"; hit flash/shake); 10 = keep refused-rotation feedback. 823 tests pass.
+
+## 2026-11-08 — Cut-out puppet animation, Session A (Matt chose option #2)
+- Why: Gemini frame-by-frame generation was unreliable (repeated poses, invented limbs, outfit drift), even with pose guides; it also refused part-isolation edits (safety filter). So the parts are cut from ONE base image by code.
+- assets/source/player_1/rig/: base.jpg (Matt's Gemini base pose, pasted JPEG) + rig_def.json (part polygons, pivots, occluders, fill regions, authored by inspecting the image with a coordinate grid).
+- tools/rig_import.py: magenta key (soft edge + despill), cut parts, remove occluders (the arm in front of torso/hips), repaint hidden areas by numpy diffusion fill (no OpenCV), crop, store at 2× game size → assets/sprites/players/player_1/rig/*.png + rig.json.
+- src/rendering/puppet.py: forward kinematics in base-image space (each part rotates about its pivot, then its parent applies); screen mapping with facing flip, squash (feet planted), gravity rotation; per-part quads for both renderers; software draw via rotozoom; far limbs reuse near art, tinted darker.
+- src/rendering/puppet_anim.py + assets/data/animations/player_puppet.json: data clips: idle (breathing), walk (the pose-guide cycle; speed follows movement), jump rising/peak/falling, land; eased keyframes, 0.12s cross-fades, automatic foot grounding for on-ground clips.
+- Integration: PlayerAnimator loads the puppet when a rig exists (sprites otherwise); SpriteBatch.draw_quad; world_draw puppet path (flash + squash + interpolation carry over); main adds rig parts to the atlas; atlas switched to linear filtering (2×-stored parts drawn rotated).
+- Visual iterations: (1) a pale "hip wedge" showed during walk → near leg now drawn in front of the torso; (2) "zombie" jump arms → shoulders toned down. Mirroring verified numerically (facing left = exact mirror, diff 0.00).
+- 846 tests pass (23 new in tests/test_puppet.py). Real GPU window run and 3,000 headless frames clean; puppet software draw ≈0.5 ms/frame.

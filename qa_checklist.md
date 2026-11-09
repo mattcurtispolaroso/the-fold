@@ -269,3 +269,14 @@ Run through this after each coding session. Launch the game with `python main.py
 - Issues found → fixed: The Overhang death loop (no ceiling under UP gravity) + mid-air spawns → spawn grounding rule (bef42f0).
 - Issues found → deferred: parallax placeholder ghosting (until layered art exists).
 - Notes: on Mac the debug overlay is Fn+F3; F (grant items) works only inside a level and is silent (feedback toast planned).
+
+### Cut-out puppet player (2026-11-08)
+- [ ] Walk left and right: legs alternate, feet stay planted, arms swing; facing flips cleanly
+- [ ] Walk slowly vs at full speed: the cycle speeds up with movement
+- [ ] Stand still: subtle breathing (arms/torso), no popping between walk and idle (0.12s cross-fade)
+- [ ] Jump: rising → tuck at the peak → legs down while falling → crouch on landing
+- [ ] Hit flash covers the whole figure; squash/stretch on landing and jumping still works
+- [ ] Rotate gravity (all 4 directions): the puppet rotates with gravity and still walks correctly on walls/ceiling
+- [ ] Look for seams at shoulders, elbows, hips, knees, ankles during motion (report any visible gaps)
+- [ ] Software renderer (FOLD_RENDERER=software): same puppet, no flash/squash (expected)
+- [ ] Tuning: arm swing, stride, jump poses → numbers in assets/data/animations/player_puppet.json

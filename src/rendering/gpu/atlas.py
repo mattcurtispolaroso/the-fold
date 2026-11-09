@@ -51,7 +51,9 @@ class RuntimeAtlas:
         # Upload with flipped=True so GL V=0=bottom, V=1=top (matches screen-space quad math)
         raw = pygame.image.tostring(atlas_surf, "RGBA", True)
         self._texture: moderngl.Texture = ctx.texture((ATLAS_SIZE, ATLAS_SIZE), 4, data=raw)
-        self._texture.filter = (moderngl.NEAREST, moderngl.NEAREST)
+        # Linear: puppet parts are stored at 2× and drawn rotated at 1× — nearest would shimmer.
+        # Frames are padded with transparent pixels and UVs are inset half a texel, so no bleeding.
+        self._texture.filter = (moderngl.LINEAR, moderngl.LINEAR)
 
     def get_uvs(self, name: str) -> tuple[float, float, float, float]:
         """Return (u_left, v_top, u_right, v_bot) for the named frame.

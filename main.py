@@ -595,6 +595,8 @@ def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) 
     ctx = gfx.gpu_ctx.ctx
     frames = {f"player_{st.name.lower()}_{i}": surf
               for st, frame_list in animator._sprites.items() for i, surf in enumerate(frame_list)}
+    if animator.puppet is not None:
+        frames.update(animator.puppet.atlas_frames())
     gfx.atlas = RuntimeAtlas(ctx, frames)
     gfx.batch = SpriteBatch(ctx, gfx.atlas, (WIDTH, HEIGHT))
     gfx.parallax = ParallaxStack(ctx, (WIDTH, HEIGHT), build_layer_images(BASE_DIR, background, (WIDTH, HEIGHT)))

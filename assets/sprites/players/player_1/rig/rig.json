@@ -1,0 +1,135 @@
+{
+  "figure_top": 62,
+  "figure_bottom": 1211,
+  "limbs": {
+    "near_arm": [
+      "upper_arm",
+      "forearm"
+    ],
+    "far_arm": [
+      "upper_arm",
+      "forearm"
+    ],
+    "near_leg": [
+      "thigh",
+      "shin",
+      "foot"
+    ],
+    "far_leg": [
+      "thigh",
+      "shin",
+      "foot"
+    ]
+  },
+  "draw_order": [
+    "far_arm",
+    "far_leg",
+    "torso",
+    "near_leg",
+    "near_arm"
+  ],
+  "far_tint": [
+    0.62,
+    0.64,
+    0.7
+  ],
+  "texture_scale": 0.1566579634464752,
+  "parts": {
+    "torso": {
+      "image": "torso.png",
+      "offset": [
+        298,
+        60
+      ],
+      "size": [
+        221,
+        601
+      ],
+      "pivot": [
+        415,
+        590
+      ],
+      "parent": null
+    },
+    "upper_arm": {
+      "image": "upper_arm.png",
+      "offset": [
+        392,
+        266
+      ],
+      "size": [
+        107,
+        265
+      ],
+      "pivot": [
+        437,
+        300
+      ],
+      "parent": "torso"
+    },
+    "forearm": {
+      "image": "forearm.png",
+      "offset": [
+        380,
+        478
+      ],
+      "size": [
+        141,
+        241
+      ],
+      "pivot": [
+        447,
+        505
+      ],
+      "parent": "upper_arm"
+    },
+    "thigh": {
+      "image": "thigh.png",
+      "offset": [
+        326,
+        552
+      ],
+      "size": [
+        179,
+        341
+      ],
+      "pivot": [
+        415,
+        590
+      ],
+      "parent": "torso"
+    },
+    "shin": {
+      "image": "shin.png",
+      "offset": [
+        337,
+        832
+      ],
+      "size": [
+        143,
+        319
+      ],
+      "pivot": [
+        412,
+        865
+      ],
+      "parent": "thigh"
+    },
+    "foot": {
+      "image": "foot.png",
+      "offset": [
+        323,
+        1096
+      ],
+      "size": [
+        203,
+        117
+      ],
+      "pivot": [
+        395,
+        1150
+      ],
+      "parent": "shin"
+    }
+  }
+}

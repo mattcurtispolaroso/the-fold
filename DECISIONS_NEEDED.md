@@ -2,6 +2,39 @@
 
 ---
 
+## Cut-out puppet animation — Session A (plan, 2026-11-08)
+
+**Matt chose cut-out ("puppet") animation** after AI frame-by-frame generation proved unreliable (repeated poses, invented limbs, outfit drift). Gemini refused the part-isolation edits (safety filter), so the parts are cut from one base image by code.
+
+**Pipeline:**
+- **Source art:** `assets/source/player_1/rig/base.*`, one side-view standing image on magenta (from Matt).
+- **`assets/source/player_1/rig/rig_def.json`** (I author it by inspecting the image):
+  - Part outlines as polygons in base-image pixels: torso+head, upper arm, forearm, thigh, shin, foot.
+  - Joint pivots (hip, shoulder, elbow, knee, ankle), parents, draw order.
+  - A torso "fill" region behind the near arm.
+- **`tools/rig_import.py`:**
+  - Removes the magenta (with despill for JPEG fringes), cuts each part with overlapping joint caps, and fills the torso area hidden by the arm (numpy diffusion fill; OpenCV isn't installed).
+  - Scales to game size and writes `assets/sprites/players/player_1/rig/*.png` plus `rig.json`.
+- **`src/rendering/puppet.py`:**
+  - Forward kinematics in base-image coordinates. At rest every part sits exactly where it was cut, so each part is just "rotate about my pivot, then apply my parent".
+  - Then maps to the screen with facing flip, gravity rotation and squash/stretch.
+  - Renderer-agnostic: it outputs per-part quads. Far limbs reuse the near art, drawn behind and darkened.
+- **Clips as data:** `assets/data/animations/player_puppet.json`, keyframed joint angles for idle (breathing) and walk (the same cycle as the pose guide; speed scales with movement), plus single-pose jump rising/peak/falling and land.
+- **Integration:**
+  - `PlayerAnimator` loads the puppet if the rig exists and draws it on the software path.
+  - `world_draw` draws it on the GPU path through a new `SpriteBatch.draw_quad`.
+  - `main._build_gfx` adds the rig parts to the atlas.
+  - With no rig present, the existing sprites are used unchanged.
+
+**Files:** `tools/rig_import.py` (new), `assets/source/player_1/rig/*` (new), `src/rendering/puppet.py` (new), `assets/data/animations/player_puppet.json` (new), `src/rendering/animation.py`, `src/rendering/gpu/sprite_batch.py`, `src/rendering/gpu/world_draw.py`, `main.py`, tests.
+
+**Session A ✅ done 2026-11-08** (walk, idle, jump, land on both renderers; 846 tests).
+
+**Session B (next):** rotation brace, time dilation, hit/death clips, flash/squash polish, tuning with Matt.
+Also for B: export a PNG of the base pose from Gemini (JPEG edges are slightly soft); an import-time preview sheet for checking cuts.
+
+---
+
 ## Node map rework: two columns (decided by Matt, 2026-11-07; build after the QA pass)
 
 **Why:** the node map crams every owned item onto one "ITEMS:" line truncated at 70 characters, so with several items most are cut off, and nothing says what an item does. The M4 playtest judges whether the build system is fun, so testers must be able to read their build.
