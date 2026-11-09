@@ -136,10 +136,10 @@
         "far_hip": -12,
         "far_knee": -22,
         "far_ankle": 10,
-        "near_shoulder": 15,
-        "far_shoulder": 5,
-        "near_elbow": 100,
-        "far_elbow": 95,
+        "near_shoulder": 70,
+        "far_shoulder": -45,
+        "near_elbow": 85,
+        "far_elbow": 30,
         "torso": -4
       }
     },
@@ -152,10 +152,10 @@
         "far_hip": 28,
         "far_knee": -68,
         "far_ankle": 25,
-        "near_shoulder": 25,
-        "far_shoulder": 10,
-        "near_elbow": 110,
-        "far_elbow": 105,
+        "near_shoulder": 40,
+        "far_shoulder": -30,
+        "near_elbow": 80,
+        "far_elbow": 45,
         "torso": -6
       }
     },
@@ -168,10 +168,10 @@
         "far_hip": -8,
         "far_knee": -16,
         "far_ankle": 8,
-        "near_shoulder": 35,
-        "far_shoulder": -20,
-        "near_elbow": 70,
-        "far_elbow": 55,
+        "near_shoulder": 20,
+        "far_shoulder": -15,
+        "near_elbow": 60,
+        "far_elbow": 50,
         "torso": -2
       }
     },
@@ -183,10 +183,10 @@
         "far_hip": 36,
         "far_knee": -78,
         "far_ankle": 42,
-        "near_shoulder": 30,
-        "far_shoulder": 0,
-        "near_elbow": 60,
-        "far_elbow": 50,
+        "near_shoulder": 35,
+        "far_shoulder": -5,
+        "near_elbow": 55,
+        "far_elbow": 45,
         "torso": -14
       }
     }
