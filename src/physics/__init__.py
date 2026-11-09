@@ -14,6 +14,7 @@ from src.physics.gravity import (
     get_player_physics_size,
     clamp_terminal_velocity,
     combined_gravity_mult,
+    faces_right_when_moving,
     gravity_is_vertical,
     gravity_speed,
     rotate_gravity_ccw,
@@ -35,6 +36,6 @@ __all__ = [
     "rotate_gravity_ccw", "gravity_is_vertical", "gravity_speed",
     "apply_gravity", "clamp_terminal_velocity", "get_player_physics_size",
     "check_ground_adjacent", "resolve_collisions", "push_out_of_movers",
-    "combined_gravity_mult", "find_safe_position", "try_rotate", "validate_player",
+    "combined_gravity_mult", "faces_right_when_moving", "find_safe_position", "try_rotate", "validate_player",
     "apply_lateral_movement", "apply_jump_impulse", "apply_jump_cut",
 ]

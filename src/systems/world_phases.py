@@ -20,7 +20,8 @@ from constants import (
 )
 from src.physics import (
     apply_gravity, apply_jump_cut, apply_jump_impulse, apply_lateral_movement,
-    clamp_terminal_velocity, combined_gravity_mult, gravity_is_vertical, gravity_speed,
+    clamp_terminal_velocity, combined_gravity_mult, faces_right_when_moving, gravity_is_vertical,
+    gravity_speed,
     push_out_of_movers, resolve_collisions, rotate_gravity_ccw, validate_player,
 )
 from src.systems.combat import check_hit, compute_knockback
@@ -95,13 +96,19 @@ def apply_input(world: World, inp: InputFrame, ev: StepEvents) -> None:
 
 
 def _apply_held_movement(p: object, inp: InputFrame) -> None:
-    """Map held keys onto the lateral axis for the current gravity."""
+    """Map held keys onto the lateral axis for the current gravity, and face the way we move.
+
+    Facing is decided in the character's own frame (faces_right_when_moving), so
+    the walk never runs backwards on the ceiling or walls.
+    """
     if gravity_is_vertical(p.gravity_dir):
         p.move_input = inp.move_x
-        if inp.move_x:
-            p.facing_right = inp.move_x > 0
+        move = (inp.move_x, 0)
     else:
         p.move_input = inp.move_y
+        move = (0, inp.move_y)
+    if move != (0, 0):
+        p.facing_right = faces_right_when_moving(p.gravity_dir, *move)
 
 
 def integrate(world: World, ev: StepEvents) -> None:

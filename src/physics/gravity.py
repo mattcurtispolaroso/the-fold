@@ -40,6 +40,27 @@ def rotate_gravity_ccw(gravity_dir: GravityDir) -> GravityDir:
     return (dy, -dx)
 
 
+# Screen direction the character faces when facing_right is True, per gravity.
+# The sprite/puppet is drawn in its own frame and rotated to gravity (down 0°,
+# up 180°, right +90°, left −90°, counter-clockwise), so its local +x lands here.
+FACING_AXIS: dict[GravityDir, tuple[int, int]] = {
+    GRAVITY_DOWN: (1, 0),
+    GRAVITY_UP: (-1, 0),
+    GRAVITY_RIGHT: (0, -1),
+    GRAVITY_LEFT: (0, 1),
+}
+
+
+def faces_right_when_moving(gravity_dir: GravityDir, move_x: int, move_y: int) -> bool:
+    """True if moving along screen (move_x, move_y) means facing_right in the character's frame.
+
+    On the ceiling the character is upside down, so moving screen-right means
+    facing local-left; on walls 'right' is up or down the screen.
+    """
+    ax, ay = FACING_AXIS[gravity_dir]
+    return move_x * ax + move_y * ay > 0
+
+
 def get_player_physics_size(gravity_dir: GravityDir) -> tuple[int, int]:
     """Return (width, height) for the player physics rect given gravity direction."""
     if gravity_is_vertical(gravity_dir):

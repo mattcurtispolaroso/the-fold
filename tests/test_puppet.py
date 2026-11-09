@@ -256,3 +256,46 @@ class TestDrawQuadGPU(unittest.TestCase):
         self.assertEqual(int(px[2, 2, 3]), 0)
         for res in (fbo, batch, atlas, ctx):
             res.release()
+
+
+class TestWalkDirectionEveryGravity(unittest.TestCase):
+    """The walk must never run backwards: legs swing toward the direction of motion,
+    in all 4 gravity orientations and both directions (Matt, 2026-11-08)."""
+
+    def test_facing_axis_matches_renderer_rotation(self) -> None:
+        """physics FACING_AXIS == where the renderer's gravity rotation sends local +x."""
+        from src.physics.gravity import FACING_AXIS
+        from src.rendering.puppet import GRAVITY_ANGLE
+        for g, (ax, ay) in FACING_AXIS.items():
+            a = math.radians(GRAVITY_ANGLE[g])
+            self.assertAlmostEqual(math.cos(a), ax, places=6, msg=str(g))   # local (1,0) → (cos, -sin)
+            self.assertAlmostEqual(-math.sin(a), ay, places=6, msg=str(g))
+
+    def test_legs_swing_toward_motion(self) -> None:
+        """Hold each direction in each gravity; the forward swing points along the velocity."""
+        from src.systems.events import EventBus
+        from src.systems.input_frame import InputFrame
+        from src.systems.items import load_item_registry
+        from src.systems.world import World
+
+        class _Log:
+            def __getattr__(self, _n):
+                return lambda *a, **k: None
+
+        rig = _rig()
+        w = World(load_item_registry(ROOT, _Log()), EventBus())
+        w.load_level(os.path.join(ROOT, "levels", "level_01.json"))
+        p = w.player
+        for g in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            p.set_gravity(g)
+            for move in (1, -1):
+                p.vx = p.vy = 0.0
+                for _ in range(10):
+                    w.step(InputFrame(move_x=move, move_y=move))
+                vel = (p.vx, 0.0) if g[1] != 0 else (0.0, p.vy)   # lateral component only
+                place = ScreenPlacement((0.0, 0.0), facing_right=p.facing_right, gravity_dir=g)
+                rest = {q.part: q.center for q in rig.layout({}, place) if not q.far}
+                fwd = {q.part: q.center for q in rig.layout({"near_hip": 30}, place) if not q.far}
+                swing = (fwd["foot"][0] - rest["foot"][0], fwd["foot"][1] - rest["foot"][1])
+                self.assertGreater(swing[0] * vel[0] + swing[1] * vel[1], 0.0,
+                                   f"moonwalk: gravity {g}, input {move}, facing_right={p.facing_right}")
