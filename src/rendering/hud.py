@@ -80,7 +80,7 @@ def draw_debug_overlay(
     )
     screen.blit(ai_surf, (10, screen_height - 60))
     feel_surf = font.render(f"[F4] JUMP: {active_feel().name}", True, (255, 220, 120))
-    screen.blit(feel_surf, (10, screen_height - 90))
+    screen.blit(feel_surf, (10, screen_height - 130))
 
 
 def draw_flash_overlay(

@@ -15,7 +15,7 @@ import math
 
 import pygame
 
-from constants import COLLISION_SUBSTEP_FRACTION, EPSILON
+from constants import COLLISION_SUBSTEP_FRACTION, CORNER_CORRECTION_PX, EPSILON
 from src.physics.gravity import GravityDir, gravity_is_vertical
 
 
@@ -167,6 +167,41 @@ def collision_substeps(vx: float, vy: float, player_w: float, player_h: float) -
     return max(1, math.ceil(max(abs(vx), abs(vy)) / max_step))
 
 
+def corner_nudge(
+    px: float, py: float, rise: float,
+    player_w: float, player_h: float,
+    platforms: list[pygame.Rect],
+    gravity_dir: GravityDir,
+) -> tuple[float, float]:
+    """Slide the player sideways around a corner their head is about to clip.
+
+    `rise` is this pass's velocity along the gravity axis. Only acts when moving
+    against gravity, when every solid in the way can be cleared by the same
+    slide of CORNER_CORRECTION_PX or less, and when the spot it leads to is
+    free. Otherwise the position comes back unchanged and the head hits as usual.
+    """
+    vertical = gravity_is_vertical(gravity_dir)
+    if rise * (gravity_dir[1] if vertical else gravity_dir[0]) >= -EPSILON:
+        return px, py
+    ahead = pygame.Rect(px - player_w / 2, py - player_h / 2, player_w, player_h)
+    ahead.move_ip(*((0, rise) if vertical else (rise, 0)))
+    hits = [platforms[i] for i in ahead.collidelistall(platforms)]
+    if not hits:
+        return px, py
+    if vertical:
+        slides = (min(r.left for r in hits) - ahead.right, max(r.right for r in hits) - ahead.left)
+    else:
+        slides = (min(r.top for r in hits) - ahead.bottom, max(r.bottom for r in hits) - ahead.top)
+    here = pygame.Rect(px - player_w / 2, py - player_h / 2, player_w, player_h)
+    for slide in sorted(slides, key=abs):
+        step = (slide, 0) if vertical else (0, slide)
+        clear = (here.move(step).collidelist(platforms) < 0
+                 and ahead.move(step).collidelist(platforms) < 0)
+        if abs(slide) <= CORNER_CORRECTION_PX and clear:
+            return px + step[0], py + step[1]
+    return px, py
+
+
 def push_out_of_movers(
     px: float, py: float,
     player_w: float, player_h: float,
@@ -212,11 +247,13 @@ def resolve_collisions(
     for _ in range(n):
         if vertical:
             px, svx = _resolve_axis_x(px, py, svx, player_w, player_h, platforms)
+            px, py = corner_nudge(px, py, svy, player_w, player_h, platforms, gravity_dir)
             py, svy, hit_ground = _resolve_gravity_y(
                 px, py, svy, player_w, player_h, platforms, gravity_dir,
             )
         else:
             py, svy = _resolve_axis_y(px, py, svy, player_w, player_h, platforms)
+            px, py = corner_nudge(px, py, svx, player_w, player_h, platforms, gravity_dir)
             px, svx, hit_ground = _resolve_gravity_x(
                 px, py, svx, player_w, player_h, platforms, gravity_dir,
             )

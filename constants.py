@@ -79,6 +79,9 @@ PEAK_GRAVITY_MULT: float = 2.5       # gravity multiplier near jump peak while j
 PEAK_GRAVITY_MULT_RELEASED: float = 2.5  # same, when jump is not held (or it isn't a jump)
 PEAK_SPEED_THRESHOLD: float = 2.0    # speed below which peak gravity kicks in
 
+# --- Jump Corner Correction ---
+CORNER_CORRECTION_PX: int = 12       # clip a corner with the head by this much or less: slide around it
+
 # --- Jump Presets (development: F4 with the F3 overlay open; see src/physics/feel_presets.py) ---
 # Missing values fall back to the constants above, so "Today" is exactly the current feel.
 # Gentle / Middle / Snappy keep today's ~231 px full jump and get there faster.
