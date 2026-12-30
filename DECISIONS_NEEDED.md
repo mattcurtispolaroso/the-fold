@@ -1,5 +1,17 @@
 # Decisions Needed — Code Quality Audit
 
+## Movement session: Celeste-style feel (plan, 2026-12-30)
+
+Approved plan: `MOVEMENT_SESSION_BRIEF.md` (Matt). Files touched:
+
+- Task 0: `levels/level_05.json` to `level_08.json`
+- Task 1: `tests/test_room_solutions.py` (new)
+- Task 2: `src/physics/gravity.py`, `src/systems/input_frame.py`, `src/systems/world_phases.py`, `src/entities/player.py`, `constants.py`, `main.py`
+- Task 3: `constants.py`, `src/physics/`, `src/systems/`, `src/rendering/hud.py`, `main.py`
+- Task 4: `src/physics/collision.py`, `constants.py`
+
+Matt picks the preset after playing them.
+
 ---
 
 ## Cut-out puppet animation — Session A (plan, 2026-11-08)

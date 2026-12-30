@@ -78,6 +78,14 @@ class TestEveryLevelSpawnsGrounded(unittest.TestCase):
                 ground_along_gravity(*w.level.spawn, pw, ph, g, w.level.all_platform_rects()),
                 os.path.basename(path))
 
+    def test_spawn_data_needs_no_correction(self) -> None:
+        """The JSON spawn is clear of all geometry on its own (levels 05-08 were 18px sunk)."""
+        for path in ALL_LEVELS:
+            w = _world(path)
+            pw, ph = get_player_physics_size(tuple(w.level.gravity_start))
+            self.assertFalse(overlaps_any(*w.level.spawn, pw, ph, w.level.all_platform_rects()),
+                             os.path.basename(path))
+
     def test_player_starts_resting_on_that_surface(self) -> None:
         """After loading, the player touches the surface, inside no geometry."""
         for path in ALL_LEVELS:

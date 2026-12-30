@@ -168,3 +168,6 @@
 ## 2026-12-30: Anomaly no-repeat fix
 - `pick_anomaly_room` now shuffles all rooms once per run seed and deals one per hole node, so a run never repeats a room while unused rooms remain. Existing seeds will show different anomaly rooms than before.
 - 2 new tests in tests/test_core.py (the no-repeat test fails on the old picker). Suite green: 850 run, 804 passed, 46 skipped (headless Linux, no GPU). Re-run on the Mac to cover the skipped ones.
+
+## 2026-12-30: Movement session
+- [Task 0] Levels 05-08 spawn y 790 -> 772 (decision 11). New test: spawn data needs no engine correction. 851 tests run, green (46 GPU tests skipped, headless Linux).
