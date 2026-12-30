@@ -65,7 +65,9 @@ class Pilot:
              rotate: bool = False, dilate: bool = False) -> None:
         """Advance one physics step; `move` is along the current lateral axis."""
         before = self.p.anchor_integrity
-        ev = self.w.step(InputFrame(move_x=move, move_y=move, jump_pressed=jump, jump_released=release,
+        held = not release and (jump or self.p.jumping)   # keep the key down for a full jump
+        ev = self.w.step(InputFrame(move_x=move, move_y=move, jump_held=held, jump_pressed=jump,
+                                    jump_released=release,
                                     rotate_pressed=rotate, dilate_pressed=dilate))
         self.steps += 1
         if ev.died:

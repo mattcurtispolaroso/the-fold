@@ -265,7 +265,8 @@ def _present_hard_landing(world: World, pres: Presentation, flow: Flow) -> None:
 def _simulate(world: World, pres: Presentation, flow: Flow, inputs: InputBuffer,
               history: deque, registry: object) -> None:
     """Run every physics step owed this frame, presenting each; handle death and goal."""
-    inputs.set_held(*_held_axes(pygame.key.get_pressed()))
+    keys = pygame.key.get_pressed()
+    inputs.set_held(*_held_axes(keys), jump=any(keys[k] for k in JUMP_KEYS))
     while flow.accumulator >= PHYSICS_DT:
         pres.interp.begin_step(world.player, world.active_enemies)
         started = time.perf_counter()

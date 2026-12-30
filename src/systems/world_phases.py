@@ -111,14 +111,14 @@ def _apply_held_movement(p: object, inp: InputFrame) -> None:
         p.facing_right = faces_right_when_moving(p.gravity_dir, *move)
 
 
-def integrate(world: World, ev: StepEvents) -> None:
+def integrate(world: World, inp: InputFrame, ev: StepEvents) -> None:
     """One physics step for the player and the level."""
-    _accelerate(world)
+    _accelerate(world, inp)
     _move_and_collide(world, ev)
-    _ground_bookkeeping(world, ev)
+    _ground_bookkeeping(world, inp, ev)
 
 
-def _accelerate(world: World) -> None:
+def _accelerate(world: World, inp: InputFrame) -> None:
     """Chrono regen/drain, i-frames, lateral input and gravity."""
     p = world.player
     pressure = world.run_state.singularity_pressure
@@ -131,7 +131,8 @@ def _accelerate(world: World) -> None:
     p.iframes_timer = max(0.0, p.iframes_timer - PHYSICS_DT)
     p.vx, p.vy = apply_lateral_movement(p.vx, p.vy, p.move_input, p.gravity_dir, p.on_ground)
     if not p.on_ground:
-        p.vx, p.vy = apply_gravity(p.vx, p.vy, p.gravity_dir, p.on_ground, world.gravity_mult)
+        p.vx, p.vy = apply_gravity(p.vx, p.vy, p.gravity_dir, p.on_ground, world.gravity_mult,
+                                   jump_held=p.jumping and inp.jump_held)
         p.vx, p.vy = clamp_terminal_velocity(p.vx, p.vy, p.gravity_dir, world.gravity_mult)
 
 
@@ -164,7 +165,7 @@ def _move_and_collide(world: World, ev: StepEvents) -> None:
             ev.landed = True
 
 
-def _ground_bookkeeping(world: World, ev: StepEvents) -> None:
+def _ground_bookkeeping(world: World, inp: InputFrame, ev: StepEvents) -> None:
     """Coyote time, buffered jumps and the last safe position."""
     p = world.player
     if not p.on_ground:
@@ -177,6 +178,9 @@ def _ground_bookkeeping(world: World, ev: StepEvents) -> None:
         p.vx, p.vy = apply_jump_impulse(p.vx, p.vy, p.gravity_dir)
         p.jumping = ev.jumped = True
         p.jump_buffer_timer = p.coyote_timer = 0.0
+        if not inp.jump_held:  # tapped and let go before landing: a short hop
+            p.vx, p.vy = apply_jump_cut(p.vx, p.vy, p.gravity_dir)
+            p.jumping = False
     if p.py < world.level.level_height - p.player_h:
         p.last_safe_px, p.last_safe_py = p.px, p.py
 

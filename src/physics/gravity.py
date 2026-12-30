@@ -10,6 +10,7 @@ from constants import (
     GRAVITY_MULT_MIN,
     GRAVITY_STRENGTH,
     PEAK_GRAVITY_MULT,
+    PEAK_GRAVITY_MULT_RELEASED,
     PEAK_SPEED_THRESHOLD,
     PLAYER_PHYSICS_HEIGHT_HORIZONTAL,
     PLAYER_PHYSICS_HEIGHT_NORMAL,
@@ -96,15 +97,18 @@ def apply_gravity(
     gravity_dir: GravityDir,
     on_ground: bool,
     strength_mult: float = 1.0,
+    jump_held: bool = False,
 ) -> tuple[float, float]:
-    """Apply gravity to velocity with peak multiplier for weighty jumps.
+    """Apply gravity to velocity, with its own multiplier near the jump peak.
 
     strength_mult scales the base gravity — used for level gravity_multiplier
-    and singularity pressure scaling.
+    and singularity pressure scaling. jump_held picks which peak multiplier
+    applies: holding jump can give a floatier peak than letting go.
     """
     grav_vel = gravity_speed(vx, vy, gravity_dir)
     at_peak = not on_ground and abs(grav_vel) < PEAK_SPEED_THRESHOLD
-    mult = PEAK_GRAVITY_MULT if at_peak else 1.0
+    peak_mult = PEAK_GRAVITY_MULT if jump_held else PEAK_GRAVITY_MULT_RELEASED
+    mult = peak_mult if at_peak else 1.0
     vx += gravity_dir[0] * GRAVITY_STRENGTH * mult * strength_mult
     vy += gravity_dir[1] * GRAVITY_STRENGTH * mult * strength_mult
     return vx, vy

@@ -172,3 +172,4 @@
 ## 2026-12-30: Movement session
 - [Task 0] Levels 05-08 spawn y 790 -> 772 (decision 11). New test: spawn data needs no engine correction. 851 tests run, green (46 GPU tests skipped, headless Linux).
 - [Task 1] tests/test_room_solutions.py: scripted, state-driven solutions for 13 of 14 rooms on current physics. level_08 is walled off and unsolvable (expectedFailure test documents it). Enemies are removed in the scripts: they prove layouts. Hard landings cost 1 integrity in levels 01, 02, 03, 05 and 06. 854 tests run, green.
+- [Task 2] Peak gravity now has a held and a released multiplier (both 2.5 for now, so today's arc is unchanged). InputFrame/InputBuffer carry `jump_held`. Behaviour fix: a jump tapped and released before landing gives a short hop; it used to give a full jump. New tests/test_jump_feel.py. 859 tests run, green.

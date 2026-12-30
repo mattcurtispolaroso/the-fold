@@ -139,7 +139,7 @@ class World:
         phases.tick_timers(self)
         phases.update_zones(self, ev)
         phases.apply_input(self, inp, ev)
-        phases.integrate(self, ev)
+        phases.integrate(self, inp, ev)
         phases.snap_back(self, ev)
         phases.hazards(self, ev)
         if ev.died is not None:

@@ -4,7 +4,7 @@ Before this, key events changed the simulation the moment they arrived (jump,
 rotate, dilate), outside any physics step, so results depended on frame
 timing. Now:
 
-- Held keys (movement) are sampled once per frame.
+- Held keys (movement, jump) are sampled once per frame.
 - Edge presses (jump, jump release, rotate, dilate) accumulate in an
   InputBuffer until a physics step consumes them, so a press is never lost on
   frames with no step (hitstop, high refresh rates) and is never applied twice.
@@ -23,6 +23,7 @@ class InputFrame:
 
     move_x: int = 0            # -1 left, 0, +1 right (held)
     move_y: int = 0            # -1 up, 0, +1 down (held)
+    jump_held: bool = False    # jump key is down (held)
     jump_pressed: bool = False
     jump_released: bool = False
     rotate_pressed: bool = False
@@ -53,9 +54,9 @@ class InputBuffer:
         """Time Dilation key went down."""
         self._dilate = True
 
-    def set_held(self, move_x: int, move_y: int) -> None:
-        """Record which movement directions are held this frame."""
-        self._held = InputFrame(move_x=move_x, move_y=move_y)
+    def set_held(self, move_x: int, move_y: int, jump: bool = False) -> None:
+        """Record which movement directions, and whether jump, are held this frame."""
+        self._held = InputFrame(move_x=move_x, move_y=move_y, jump_held=jump)
 
     def take(self) -> InputFrame:
         """Input for the next physics step; pending presses are consumed (cleared)."""
