@@ -171,3 +171,4 @@
 
 ## 2026-12-30: Movement session
 - [Task 0] Levels 05-08 spawn y 790 -> 772 (decision 11). New test: spawn data needs no engine correction. 851 tests run, green (46 GPU tests skipped, headless Linux).
+- [Task 1] tests/test_room_solutions.py: scripted, state-driven solutions for 13 of 14 rooms on current physics. level_08 is walled off and unsolvable (expectedFailure test documents it). Enemies are removed in the scripts: they prove layouts. Hard landings cost 1 integrity in levels 01, 02, 03, 05 and 06. 854 tests run, green.
