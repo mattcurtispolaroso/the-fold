@@ -280,3 +280,15 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Look for seams at shoulders, elbows, hips, knees, ankles during motion (report any visible gaps)
 - [ ] Software renderer (FOLD_RENDERER=software): same puppet, no flash/squash (expected)
 - [ ] Tuning: arm swing, stride, jump poses → numbers in assets/data/animations/player_puppet.json
+
+### Movement session (2026-12-30)
+- [ ] F3 then F4: the preset name (bottom left) cycles Today → Gentle → Middle → Snappy → Today; F4 does nothing with the overlay closed
+- [ ] Each preset on level_01 and level_07: jumping, running and stopping feel right; pick one
+- [ ] Hold jump vs tap jump: clearly different heights in every preset
+- [ ] Tap jump just before landing: a short hop, not a full jump
+- [ ] A normal jump on flat ground never costs integrity in any preset
+- [ ] Clip a platform's corner with your head: you slide around it instead of stopping (all 4 gravity directions)
+- [ ] Corner slides never look like a teleport, and never push you off a ledge
+- [ ] The Overhang (anomaly_03): the double-tap of R still feels doable late in a run
+- [ ] Walk animation speed matches run speed in every preset (feet don't slide)
+- [ ] Enemy hits still knock you back far enough in the faster presets

@@ -1,74 +1,81 @@
-# Session Summary — Engine Foundation (2026-11-05)
+# Session Summary: Movement Session (2026-12-30)
 
-Follow-up to `docs/engine-audit-2026-11-05.md`. Three sessions run in order, each committed with the full suite green:
+Brief: `MOVEMENT_SESSION_BRIEF.md`. All tasks done. **No final preset chosen: that's Matt's call.** The game still starts on Today's feel.
 
-| Commit | Session |
+## Matt: do these
+
+1. **Pick a preset.** In a level, press F3 (Fn+F3 on a Mac), then F4 to switch.
+2. **Decide on level_08.** Its goal is walled in, so about half of all runs can't be won. A tested fix is in `DECISIONS_NEEDED.md`.
+3. **Run `python test_game.py` on the Mac.** This session ran on Linux without a graphics card, so 46 GPU tests were skipped.
+
+## What was built
+
+| Task | Result |
 |---|---|
-| `fe6692d` | 1 — Physics hardening |
-| `e433f0f` | 2 — Smoothness |
-| `42e2d50` | 3 — World and determinism (refactor; on a branch, then fast-forwarded to main) |
+| 0. Spawns | Levels 05-08 spawn on the floor; decision 11 closed |
+| 1. Solve tests | Scripts for 13 rooms; level_08 proven unsolvable |
+| 2. Peak gravity | Separate multipliers for held and released jumps |
+| 3. Presets | Today, Gentle, Middle, Snappy; F4 to switch |
+| 4. Corner correction | Slides up to 12 px around a corner, all 4 orientations |
+| 5. Room recheck | Tables below |
 
-**Tests:** 770 → **814**, all passing.
+**Changes to Today's feel:** corner correction is on, and a jump tapped just before landing is now a short hop (it was a full jump). The jump arc itself is unchanged.
 
----
+## Presets as measured in the game
 
-## What was completed
+| | Today | Gentle | Middle | Snappy |
+|---|---|---|---|---|
+| Full jump height | 231 px | 232 px | 232 px | 231 px |
+| Air time | 1.67 s | 1.32 s | 1.12 s | 0.88 s |
+| Running jump distance | 500 px | 498 px | 502 px | 488 px |
+| Quick tap height | 62 px | 86 px | 94 px | 106 px |
 
-### Session 1 — Physics hardening (all 5 audit bugs fixed)
-- **Gravity rotation never enters geometry.** The player is moved to the nearest spot where the rotated hitbox fits. If there's none, the rotation is refused: no chrono cost, no cooldown, a tiny "blocked" shake.
-- **Moving platforms push the player** sideways instead of teleporting them on top.
-- **No slip at platform turnarounds.** Riding uses the platform's real per-step displacement, and fast vertical platforms carry the player.
-- **Gravity is capped at 5×** and logged when clamped. Collision is sub-stepped, so nothing tunnels at any speed.
-- **Post-step validation** fixes NaN and in-geometry states and logs them as `PHYSICS VIOLATION` in `logs/crash_log.txt`.
-- **A real engine fuzz test,** mutation-tested: it fails when the old bugs are put back.
+Taps go higher in the faster presets. If small hops feel hard to control, lower `JUMP_CUT_MULTIPLIER`.
 
-### Session 2 — Smoothness
-- **Render interpolation** between 60 Hz physics steps for the player, enemies and platforms. On-screen motion is more than 5× steadier on measured jittery frame times.
-- **vsync on,** and the render cap raised from 60 to 240. The physics rate is unchanged.
-- **The camera is frame-rate independent:**
-  - Follow and zoom ease the same way at any frame rate.
-  - A continuous dead zone, so there's no jolt when the camera starts following.
-  - The post-rotation re-centre truly centres.
-  - Shake is smooth noise rather than per-frame jitter.
+## Rooms by preset
 
-### Session 3 — World and determinism
-- **`World.step(InputFrame)`** owns all simulation on the fixed step, including ability, item and cooldown timers, so hitstop now freezes them too.
-- **Input is buffered and applied by the physics step,** so results don't depend on frame timing.
-- **A `GameState` enum** replaces the string states.
-- **`main()` went from 633 lines to 38.**
-- **`snapshot()` / `restore()`:** identical inputs give identical results, outcomes match at 30, 60 and 144 fps, and replays reproduce exactly. **The Closed Loop rewind is now buildable.**
+Scripted solutions, enemies removed. "-1" means one integrity lost, always to a hard landing.
 
-### Bugs found along the way (beyond the audit)
-1. **The Penrose Diagram and Event Horizon never worked in real play.** The item system held a stale run-state object after every run start. Fixed.
-2. **Levels 05–08 spawn the player 18 px inside the floor.** The engine now corrects respawns.
-3. **Respawn never refreshed the "last safe position"** used as the crush fallback. Fixed.
-4. **Nested GPU timer queries could raise GL errors** (found in TA-7). Made safe.
+| Room | Today | Gentle | Middle | Snappy |
+|---|---|---|---|---|
+| level_01 The Dividing Wall | solved, -1 | solved, -1 | solved, -1 | solved, -1 |
+| level_02 Flip Up | solved, -1 | solved, -1 | solved, -1 | solved, -1 |
+| level_03 Side Step | solved, -1 | solved, -1 | solved, -1 | solved |
+| level_04 The Frozen Gate | solved | solved | solved | solved |
+| level_05 The Inverter | solved, -1 | solved, -1 | solved, -1 | solved, -1 |
+| level_06 The Fault Line | solved, -1 | solved, -1 | solved, -1 | solved, -1 |
+| level_07 Convergence Point | solved | solved | solved | solved |
+| level_08 The Threshold | **impossible** | **impossible** | **impossible** | **impossible** |
+| anomaly_01 Maintenance Crawlway | solved | solved | solved | solved |
+| anomaly_02 Orbital Approach | solved | solved | solved | solved |
+| anomaly_03 The Overhang | solved | solved | solved | solved, tight |
+| anomaly_04 The Undercroft | solved | solved | solved | solved |
+| anomaly_05 The Crossing | solved | solved | solved | solved |
+| anomaly_06 The Wall | solved | solved | solved | solved |
 
----
+With live enemies, an automated search also beat all 13 rooms under every preset without taking a hit. Each room was then rerun at the latest node it can appear, where gravity is stronger. The only problem was The Overhang.
 
-## What was skipped, and why
-- **The load-time clamp on gravity-zone JSON.** `level_data.py` is at 295 of its 300 lines, and the runtime clamp on the combined multiplier already covers every source.
-- **Old unused imports in 8 files** outside these sessions. Harmless, and left so the refactor didn't touch unrelated files.
-- **120 Hz on the MacBook's own screen.** macOS only gives windowed OpenGL 60 Hz; 120 Hz on ProMotion is Metal-only. External 120/144 Hz monitors, and Windows, now run at full rate.
+**The Overhang gets tighter with faster presets.** Roughly how much of the ceiling works as a starting point for the double-tap:
 
----
+| Node | Today | Gentle | Middle | Snappy |
+|---|---|---|---|---|
+| 2 (first anomaly) | 300 px | 310 px | 280 px | 50 px |
+| 8 (last anomaly) | 280 px | 210 px | 140 px | none |
 
-## Needs human review (Matt)
-1. **Two design calls made conservatively** (`DECISIONS_NEEDED.md`, Session 1):
-   - A refused rotation costs nothing and gives a tiny shake.
-   - Being crushed by a platform puts you back at your last safe spot **with no damage**. Should crushing cost integrity?
-2. **Level data:** should levels 05–08's `"spawn"` y-value change from 790 to 772? The engine compensates either way.
-3. **Feel check in play:**
-   - Is jump, rotate and dilate still as responsive? They're now applied at the next 60 Hz step, at most 16 ms later.
-   - Is motion visibly smoother?
-   - Is the new camera dead zone and shake right?
-4. **`qa_checklist.md`** has new sections for all three sessions. Penrose and Event Horizon especially are worth a first real test.
+On Snappy at node 8 the room can still be beaten, but only with extra jumps. Snappy would need a shorter rotation cooldown or an edit to this room. Today, Gentle and Middle need no level edits.
 
----
+## Did any puzzle get easier?
 
-## What the next session should tackle
-- **Play it.** These sessions changed how the game *feels* (smoothness, camera, input timing). A 10-minute run is the real test.
-- **Then back to the game.** The foundation is now sound for layering. Strong options:
-  - The M4 external playtest kit.
-  - Audio v1 (the game is still silent).
-  - **The Closed Loop rewind.** It's a planned ultimate, and with `World.snapshot()` it's now a natural next feature: keep a ring buffer of snapshots and restore one 10 s back.
+- **Rotation puzzles hold.** An exhaustive search found no way through level_02, anomaly_01 or anomaly_03 without rotating, under any preset. level_01 and level_06 found none within the search time, which is weaker evidence.
+- **level_04 never needed Time Dilation,** even before this session. The roadmap says it does. See `DECISIONS_NEEDED.md`.
+- Eight rooms could already be finished without pressing R: levels 03, 04, 05 and 07, and anomalies 02, 04, 05 and 06.
+
+## Not checked
+
+- How it feels. All of this was measured, not played.
+- GPU rendering and the F4 key in a real window.
+- Enemy balance. Enemies keep their speed while the player gets faster, so the faster presets probably make fights easier. Knockback was not retuned.
+
+## Next session
+
+Lock in the chosen preset, remove the switcher, make any level edits Matt approves, then run `PLAYTEST_BUILD_BRIEF.md`.

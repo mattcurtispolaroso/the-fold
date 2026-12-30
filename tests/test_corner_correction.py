@@ -7,7 +7,9 @@ import unittest
 import pygame
 
 import constants as C
-from src.physics import GRAVITY_DOWN, GRAVITY_LEFT, GRAVITY_RIGHT, GRAVITY_UP, get_player_physics_size, resolve_collisions
+from src.physics import (
+    GRAVITY_DOWN, GRAVITY_LEFT, GRAVITY_RIGHT, GRAVITY_UP, get_player_physics_size, resolve_collisions,
+)
 
 ALL_GRAVITIES = (GRAVITY_DOWN, GRAVITY_UP, GRAVITY_LEFT, GRAVITY_RIGHT)
 CX, CY = 1000, 1000

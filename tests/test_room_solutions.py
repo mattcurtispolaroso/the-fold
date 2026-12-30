@@ -19,6 +19,7 @@ import pygame
 
 from constants import AIR_DECEL, DECEL
 from src.physics import GRAVITY_DOWN, GRAVITY_RIGHT, GRAVITY_UP, GravityDir, gravity_is_vertical
+from src.physics import feel_presets
 from src.systems.events import EventBus
 from src.systems.input_frame import InputFrame
 from src.systems.world import World
@@ -220,7 +221,7 @@ def _anomaly_02(p: Pilot) -> None:
 
 def _anomaly_03(p: Pilot) -> None:
     """Walk the ceiling over the pillar, double-tap R to flip down, walk to the goal."""
-    p.walk_to(620)                   # well past the pillar: the first turn drifts back left
+    p.walk_to(740)                   # well past the pillar: the first turn drifts back left
     p.rotate_to(GRAVITY_DOWN)
     p.settle()
     p.run_to_goal(1)
@@ -301,6 +302,16 @@ class TestRoomSolutions(unittest.TestCase):
             with self.subTest(room=room):
                 result = run_room(room)
                 self.assertTrue(result.solved, result.reason)
+
+    def test_scripted_solutions_work_under_every_preset(self) -> None:
+        """A retuned jump must not break a room."""
+        self.addCleanup(feel_presets.set_active, feel_presets.active().name)
+        for preset in feel_presets.PRESETS:
+            feel_presets.set_active(preset)
+            for room in SCRIPTS:
+                with self.subTest(preset=preset, room=room):
+                    result = run_room(room)
+                    self.assertTrue(result.solved, result.reason)
 
     def test_goals_are_not_walled_off(self) -> None:
         """Spawn and goal share the same open space (level_08 is covered below)."""

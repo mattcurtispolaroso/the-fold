@@ -15,11 +15,15 @@ Matt picks the preset after playing them.
 ### Needs Matt: two level problems found by the solve tests (2026-12-30)
 
 1. **level_08 "The Threshold" cannot be finished.** The goal area (x 740-1760, y 40-580) is closed on every side: ceiling, wall at x=700-740 (y 40-640), slab at y=580-620, right wall. Nothing can get in. Node 7 picks level_07 or level_08, so about 50% of runs cannot be won. Unchanged since the room was added in M8c.
-   - Option A (recommended): shorten the slab so it starts at x=900 instead of 740. The player goes under the wall, enters the inverted zone and falls up into the goal area.
+   - Option A (recommended): shorten the slab so it starts at x=900 instead of 740 (width 860). Tested in a scratch copy: a script finishes the room under all four presets by falling right under the wall, turning gravity up, and entering through the new opening.
    - Option B: remove level_08 from the pool until it is redesigned.
    - Not edited this session, per the brief.
 2. **level_04 "The Frozen Gate" does not need Time Dilation.** A search found solutions without it, both with rotation and with plain jumping. ROADMAP M2 says the room is unsolvable without it. The brief asked for that to stay true, but it already wasn't.
    - Decide whether the room should be redesigned to require it.
+
+### Needs Matt: pick a jump preset
+
+Play them: F3 to open the overlay (Fn+F3 on a Mac), then F4 to switch. Room results are in `SUMMARY.md`. Leaning: Middle or Gentle. Snappy makes The Overhang (anomaly_03) very tight late in a run.
 
 ---
 

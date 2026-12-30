@@ -123,7 +123,7 @@ Done when: a ~10 min run from start to singularity or death is completable. **Ga
 ## This sprint (max 3 tasks)
 - [x] (signed off by Matt 2026-11-07, see `qa_checklist.md`) QA pass on the GPU build: play a full run against the qa_checklist sections added 2026-11-05 (TA-2…TA-7, Engine Sessions 1–3). Done = every item ticked or filed as a bug; vertical slice signed off or rejected.
 - [x] (done 2026-12-30) Decision + data cleanup: decide crush damage; fix levels 05–08 spawn y 790→772. Done = decisions logged, navigability tests green, no respawn nudge needed (test: spawn valid without correction).
-- [ ] **Movement session (Celeste reference).** Brief: `MOVEMENT_SESSION_BRIEF.md`. Three parts:
+- [ ] **Movement session (Celeste reference).** Built 2026-12-30, waiting for Matt to pick a preset (F4 with F3 open; results in `SUMMARY.md`). Brief: `MOVEMENT_SESSION_BRIEF.md`. Three parts:
   - Retune the jump. `PEAK_GRAVITY_MULT` is 2.5, so gravity gets *stronger* at the peak; Celeste halves it there while jump is held. A full jump lasts about 1.65 s. Halving peak gravity alone would stretch it to about 2.4 s, so retune gravity, `JUMP_SPEED` and `MAX_MOVE_SPEED` together. Hold jump height near the current ~223 px so existing rooms stay close to solvable.
   - Add jump corner correction: clipping a corner with the head nudges the player around it, in all 4 gravity orientations.
   - Recheck all 14 rooms (8 levels, 6 anomaly) against the new arc, including `HARD_LAND_VELOCITY` damage.
@@ -170,6 +170,8 @@ Full plan in `docs/tech-art-plan.md`. Runs alongside the M-series. Each TA modul
 - ~~VFX particles visual tuning~~ — done in TA-7 (specs in constants.py `VFX_*`); give them a look in play
 
 ## Known bugs / open items
+- **level_08 "The Threshold" cannot be finished** (goal is walled in) | about half of all runs are unwinnable | **must be fixed before the playtest**; tested fix in `DECISIONS_NEEDED.md`, awaiting Matt
+- level_04 can be solved without Time Dilation (M2 says it can't) | puzzle doesn't teach what it should | design decision in `DECISIONS_NEEDED.md`
 - Up/W doubles as move and jump in horizontal gravity | annoying, may cause unintended jumps | deliberately left as is for now (see Decisions log)
 - Helmet sprite files referenced in constants.py do not exist | cosmetic (placeholder renders)
 - Amber glow overlay not implemented | deferred — needs `EXOSKELETON_GLOW_PATH` art asset (glow reference image showing exoskeleton path on black background)
