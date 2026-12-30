@@ -121,9 +121,9 @@ Done when: a ~10 min run from start to singularity or death is completable. **Ga
 **TA — Tech Art Pipeline** ✅ Built 2026-11-05 (TA-0–TA-7; TA-8 optional/post-launch). Vertical-slice sign-off pending Matt's in-game review.
 
 ## This sprint (max 3 tasks)
-- [ ] QA pass on the GPU build: play a full run against the qa_checklist sections added 2026-11-05 (TA-2…TA-7, Engine Sessions 1–3). Done = every item ticked or filed as a bug; vertical slice signed off or rejected.
+- [x] (signed off by Matt 2026-11-07, see `qa_checklist.md`) QA pass on the GPU build: play a full run against the qa_checklist sections added 2026-11-05 (TA-2…TA-7, Engine Sessions 1–3). Done = every item ticked or filed as a bug; vertical slice signed off or rejected.
 - [ ] Decision + data cleanup: decide crush damage; fix levels 05–08 spawn y 790→772. Done = decisions logged, navigability tests green, no respawn nudge needed (test: spawn valid without correction).
-- [ ] **Movement session (Celeste reference).** Three parts:
+- [ ] **Movement session (Celeste reference).** Brief: `MOVEMENT_SESSION_BRIEF.md`. Three parts:
   - Retune the jump. `PEAK_GRAVITY_MULT` is 2.5, so gravity gets *stronger* at the peak; Celeste halves it there while jump is held. A full jump lasts about 1.65 s. Halving peak gravity alone would stretch it to about 2.4 s, so retune gravity, `JUMP_SPEED` and `MAX_MOVE_SPEED` together. Hold jump height near the current ~223 px so existing rooms stay close to solvable.
   - Add jump corner correction: clipping a corner with the head nudges the player around it, in all 4 gravity orientations.
   - Recheck all 14 rooms (8 levels, 6 anomaly) against the new arc, including `HARD_LAND_VELOCITY` damage.
@@ -131,7 +131,7 @@ Done when: a ~10 min run from start to singularity or death is completable. **Ga
   No dash: gravity rotation is the signature move. Done = Matt signs off the feel in play, all 14 rooms confirmed solvable, tests green.
 
 ### Up next (in order)
-- [ ] **Anomaly no-repeat fix.** `pick_anomaly_room` picks with repeats allowed, so about 72% of runs show the same room twice (4 slots, 6 rooms). Done = a seeded run never repeats an anomaly room while unused rooms remain; determinism test still passes.
+- [x] (done 2026-12-30) **Anomaly no-repeat fix.** `pick_anomaly_room` picked with repeats allowed, so about 72% of runs showed the same room twice (4 slots, 6 rooms). Done = a seeded run never repeats an anomaly room while unused rooms remain; determinism test still passes.
 - [ ] M4 playtest kit + run: tester brief, observation sheet, 2–3 external testers on a built .app/.exe. Done = notes in docs/, go / redesign / cut decision logged.
 
 ### After the M4 gate (only if it's a go, in order)

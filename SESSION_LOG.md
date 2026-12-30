@@ -164,3 +164,7 @@
 - Visual iterations: (1) a pale "hip wedge" showed during walk → near leg now drawn in front of the torso; (2) "zombie" jump arms → shoulders toned down. Mirroring verified numerically (facing left = exact mirror, diff 0.00).
 - 846 tests pass (23 new in tests/test_puppet.py). Real GPU window run and 3,000 headless frames clean; puppet software draw ≈0.5 ms/frame.
 - Bug (Matt asked to check): the walk ran backwards ("moonwalk") on the ceiling in both directions and on walls in one direction. Pre-existing (old sprites had it too): facing was only updated in floor/ceiling gravity and was applied in the character's own frame, which is upside down on the ceiling. Fix: physics FACING_AXIS + faces_right_when_moving(); world_phases sets facing in the character's frame for every gravity. Regression test drives all 4 gravities × 2 directions through World + puppet (mutation-checked: fails on the old logic), plus a test that FACING_AXIS matches the renderer's rotation convention. 848 tests pass.
+
+## 2026-12-30: Anomaly no-repeat fix
+- `pick_anomaly_room` now shuffles all rooms once per run seed and deals one per hole node, so a run never repeats a room while unused rooms remain. Existing seeds will show different anomaly rooms than before.
+- 2 new tests in tests/test_core.py (the no-repeat test fails on the old picker). Suite green: 850 run, 804 passed, 46 skipped (headless Linux, no GPU). Re-run on the Mac to cover the skipped ones.

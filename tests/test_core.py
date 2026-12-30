@@ -1581,6 +1581,23 @@ class TestLevelGenerator(unittest.TestCase):
         results = {pick_anomaly_room(0, idx) for idx in range(20)}
         self.assertGreater(len(results), 1)
 
+    def test_run_never_repeats_an_anomaly_room(self):
+        """Every hole node in a run gets a different room while unused rooms remain."""
+        from constants import NODE_SEQUENCE
+        from src.systems.level_generator import pick_anomaly_room, ANOMALY_LEVELS
+        holes = [i for i, node in enumerate(NODE_SEQUENCE) if node == "hole"]
+        for seed in range(500):
+            rooms = [pick_anomaly_room(seed, idx) for idx in holes]
+            self.assertEqual(len(set(rooms)), min(len(holes), len(ANOMALY_LEVELS)), f"seed {seed}")
+
+    def test_every_anomaly_room_can_appear_in_every_slot(self):
+        """The no-repeat order must not lock any room out of any hole node."""
+        from constants import NODE_SEQUENCE
+        from src.systems.level_generator import pick_anomaly_room, ANOMALY_LEVELS
+        for idx in (i for i, node in enumerate(NODE_SEQUENCE) if node == "hole"):
+            seen = {pick_anomaly_room(seed, idx) for seed in range(500)}
+            self.assertEqual(seen, set(ANOMALY_LEVELS), f"node {idx}")
+
     def test_all_anomaly_rooms_loadable(self):
         from src.systems.level_generator import ANOMALY_LEVELS
         from src.levels.level_data import LevelData
