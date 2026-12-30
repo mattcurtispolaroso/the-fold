@@ -81,6 +81,33 @@ Randomized node maps, black/white hole uncertainty, build combinatorics, charact
 
 The physics of spacetime in this world never change and are never randomized. Players can learn and master them completely. **This is non-negotiable.**
 
+### Puzzle Room Rules
+
+Randomize the run, author the puzzles. Seeds choose which puzzle rooms appear and in what order; they never generate a puzzle layout.
+
+- Every puzzle (anomaly) room is hand-built around one idea with one intended solution.
+- Every puzzle room ships with a scripted `World.step` test that proves the intended solution works.
+- A run never repeats a puzzle room while unused rooms remain.
+- Rotated copies of a room must pass the same solve test. Never assume a mirrored copy is solvable: R only turns gravity counter-clockwise.
+- No randomly placed enemies in puzzle rooms. An enemy appears there only if it is an authored part of the puzzle.
+
+### Enemy Placement Rules
+
+Combat rooms may vary enemies by seed. The level author marks spawn slots with allowed enemy types, and the run seed fills them from a difficulty budget set by node position. Never spawn at arbitrary positions. (Planned for after the M4 gate; until then enemies stay fixed in level JSON.)
+
+### Movement Reference — Celeste
+
+Movement should feel responsive and forgiving.
+
+- Keep coyote time, jump buffering and variable jump height.
+- Target lighter gravity at the jump peak while jump is held, and corner correction in all 4 orientations.
+- No dash. Gravity rotation is the signature move.
+- Any change to the jump arc or run speed requires rechecking that every room is still solvable.
+
+### Time Mechanics Reference — Braid
+
+Each room explores one time idea in depth instead of stacking several. A room may contain objects with their own time rule, such as platforms Time Dilation can't freeze. Those rules are authored, consistent everywhere and visibly marked, so the Physics Rule above still holds. Rewind is post-launch.
+
 ### Platform
 
 Mac + Windows, shipping on Steam. One time purchase.
@@ -91,7 +118,9 @@ Solo developer, 3 hours per week. Prototype first, always. Never build what isn'
 
 ### Current Phase
 
-**Phase 0 — Foundation, finishing up (milestones M0 and M1 in `ROADMAP.md`).** Modules 1-3 and the stability infrastructure are done; Module 13 (sprites/animation) is in progress. Focus is making movement and gravity rotation feel great. After M1, work proceeds in vertical slices (M2 onward) as defined in `ROADMAP.md`, not module by module. Do not suggest or implement features beyond the current milestone until instructed.
+**M4 gate — external playtest (see `ROADMAP.md`).** M0–M3 and M5–M8 are built, along with tech art TA-0 to TA-7 and the engine foundation. M4 is built too, but its gate hasn't run: 2–3 outside players must complete a full run before new content starts.
+
+Allowed before the gate: everything under "This sprint" and "Up next" in `ROADMAP.md`, including the movement session and the anomaly no-repeat fix. Items under "After the M4 gate" wait for a logged go decision. Work proceeds in vertical slices, not module by module. Do not suggest or implement features beyond that until instructed. If this section and `ROADMAP.md` disagree, `ROADMAP.md` wins.
 
 ## Resource Systems
 
@@ -297,8 +326,8 @@ Read this before making any structural decisions to ensure all work is consisten
 
 This is a long-term project being built incrementally over many sessions. Every module listed below will eventually be built. When making any structural decision — naming, file location, class design, data format — consider how it will fit into the complete architecture. Never make a local decision that solves today's problem but blocks a future module. When in doubt, build the more flexible version.
 
-**CURRENT PHASE: Phase 0 — Foundation (finishing)**
-Done: Module 1 (Physics), Module 2 (Level Architecture), Module 3 (Camera), stability infrastructure. In progress: Module 13 (Sprite and Animation).
+**CURRENT PHASE: M4 gate — external playtest**
+Status lives in `ROADMAP.md`, not here. The phase labels on the modules below are the original plan: most Phase 1–3 modules now have at least a first version, so check `src/` before assuming something is unbuilt. Not started: Module 12 (Audio), Module 19 (Steam). Partial: Module 11 (only the anomaly room picker exists), Module 13 (animation works; final art still in progress).
 Build order follows the milestones in `ROADMAP.md` (thin vertical slices), not module numbers. Do not implement features from future modules — but do not make decisions that prevent them either.
 
 ### Complete Module Map
@@ -344,7 +373,7 @@ Planned artifacts: Kerr Ring, Penrose Diagram, Hawking Emitter, Chronometer, Rov
 Procedurally generated star chart run map. Node types: Combat, Anomaly Puzzle, Hole Encounter (black or white — identical appearance from outside), Merchant, Rest Point. Navigation and selection UI. Difficulty scaling by distance from start toward singularity. Convergence cult controlled nodes with distinct visual marker. Location: `src/systems/node_map.py`
 
 **Module 11 — Procedural Level Generation (Phase 2)**
-Rule-based level generation from room templates. Templates defined in JSON. Rooms connect based on gravity orientation compatibility. Difficulty parameters fed from node position. Cult territory rooms have distinct visual language. All generated levels guaranteed valid in at least 2 gravity orientations. Location: `src/systems/level_generator.py`
+Rule-based generation of combat rooms from room templates, plus selection and ordering of hand-built puzzle rooms. Never generates puzzle layouts (see Puzzle Room Rules). Templates defined in JSON. Rooms connect based on gravity orientation compatibility. Difficulty parameters fed from node position. Cult territory rooms have distinct visual language. All generated combat levels guaranteed valid in at least 2 gravity orientations. Location: `src/systems/level_generator.py`
 
 #### SYSTEMS LAYER — infrastructure supporting everything
 

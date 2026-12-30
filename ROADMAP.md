@@ -25,7 +25,7 @@ A retrofuturistic 1962 roguelite platformer where you bend gravity and time, and
 Stop building by layer. Build **thin vertical slices**, each ending in something playable, and put a go/no-go "is the loop fun?" gate after the first full run (M4). Content breadth (items, enemies, procgen, polish) comes only after that gate.
 
 ## Current milestone
-**M4 gate — external playtest** (next). Every milestone since M4 was built before the "is it fun?" gate ran. Tech-art and engine foundations are now done; nothing else should start until 2–3 outside players have played a full run. (Rewind/Audio sit behind this gate.)
+**M4 gate — external playtest** (next). Every milestone since M4 was built before the "is it fun?" gate ran. Tech-art and engine foundations are now done; nothing else should start until 2–3 outside players have played a full run. (Rewind/Audio sit behind this gate.) **Two exceptions, approved 2026-12-30:** the movement session and the anomaly no-repeat fix run first, because poor jump feel or a repeated puzzle room would muddy the "is it fun?" answer.
 
 **M4: First Run**
 
@@ -123,7 +123,21 @@ Done when: a ~10 min run from start to singularity or death is completable. **Ga
 ## This sprint (max 3 tasks)
 - [ ] QA pass on the GPU build: play a full run against the qa_checklist sections added 2026-11-05 (TA-2…TA-7, Engine Sessions 1–3). Done = every item ticked or filed as a bug; vertical slice signed off or rejected.
 - [ ] Decision + data cleanup: decide crush damage; fix levels 05–08 spawn y 790→772. Done = decisions logged, navigability tests green, no respawn nudge needed (test: spawn valid without correction).
+- [ ] **Movement session (Celeste reference).** Three parts:
+  - Retune the jump. `PEAK_GRAVITY_MULT` is 2.5, so gravity gets *stronger* at the peak; Celeste halves it there while jump is held. A full jump lasts about 1.65 s. Halving peak gravity alone would stretch it to about 2.4 s, so retune gravity, `JUMP_SPEED` and `MAX_MOVE_SPEED` together. Hold jump height near the current ~223 px so existing rooms stay close to solvable.
+  - Add jump corner correction: clipping a corner with the head nudges the player around it, in all 4 gravity orientations.
+  - Recheck all 14 rooms (8 levels, 6 anomaly) against the new arc, including `HARD_LAND_VELOCITY` damage.
+
+  No dash: gravity rotation is the signature move. Done = Matt signs off the feel in play, all 14 rooms confirmed solvable, tests green.
+
+### Up next (in order)
+- [ ] **Anomaly no-repeat fix.** `pick_anomaly_room` picks with repeats allowed, so about 72% of runs show the same room twice (4 slots, 6 rooms). Done = a seeded run never repeats an anomaly room while unused rooms remain; determinism test still passes.
 - [ ] M4 playtest kit + run: tester brief, observation sheet, 2–3 external testers on a built .app/.exe. Done = notes in docs/, go / redesign / cut decision logged.
+
+### After the M4 gate (only if it's a go, in order)
+1. **Time-immune platforms.** A per-platform flag for movers that Time Dilation can't freeze, with a clear visual marker. Reference: Braid's objects that ignore rewind.
+2. **More anomaly rooms:** 6 → 15–20, following the Puzzle Room Rules in `CLAUDE.md`. Test whether rotating a room 90° preserves its solution; if it does, use rotations as cheap variety. Don't assume mirrored rooms work, because R only turns gravity counter-clockwise.
+3. **Enemy spawn slots in combat rooms.** Levels mark slots with allowed enemy types; the run seed fills them from a difficulty budget set by node position.
 
 ## TA milestone track (tech art pipeline)
 
@@ -177,7 +191,7 @@ Full plan in `docs/tech-art-plan.md`. Runs alongside the M-series. Each TA modul
 1. **Cadence.** 19 modules at 3 hr/week is multi-year. The M4 gate exists to avoid sinking that time into an unproven loop.
 2. **Art pipeline.** AI-generated painterly sprites must stay consistent across animation frames. Use placeholders for everything non-player until M4.
 3. **Determinism.** Time dilation and the Closed Loop rewind need a fixed-step, snapshot-able simulation. ~~Locked in at M1/M2~~ (it wasn't, per the engine audit). **Actually done 2026-11-05 (Engine Session 3):** `World.step` + `snapshot()/restore()`, verified by determinism and replay tests.
-4. **Procgen.** "Valid in 2+ gravity orientations" is the hardest algorithmic piece. Hand-authored templates first.
+4. **Procgen.** "Valid in 2+ gravity orientations" is the hardest algorithmic piece. Hand-authored templates first. Scope cut 2026-12-30: generation covers combat rooms and the choice and order of puzzle rooms, never puzzle layouts.
 
 ## Backlog (parked, not commitments)
 Cult enemies (Witness, Ordained, Architect); Archivist and Diplomat characters; Closed Loop rewind ultimate; spatial audio; controller rumble; Steam integration; Codex; amber glow overlay (needs `EXOSKELETON_GLOW_PATH` art asset); node map visual upgrade (star chart glyphs instead of text list); more anomaly rooms (currently 6); **level pathfinding validator** — BFS/flood-fill that simulates player movement (all 4 gravity orientations, jump arcs, moving platform positions) from spawn to goal for each level file; currently we use geometry-only checks (option 2, `tests/test_level_navigability.py`) which verify reachable positions exist but do not trace the navigation path — needed when procedural level generation (M11) ships.
@@ -191,6 +205,8 @@ Decided 2026-11-05: develop on Mac in a single codebase and defer packaging. Kee
 ### Design ideas parking lot (unscoped, not committed)
 - **Chrono degradation across levels** — cumulative chrono use degrades the reserve cap or regen rate across subsequent levels, making runs harder as the player burns more resource. Creates a "spend now vs. protect for later" arc across the run, not just within a level.
 - **Environmental black holes / disrupted pixels** — levels seeded with small black holes that visually corrupt nearby pixels and geometry, creating additional hazard layers. Thematically grounded (singularity proximity warps space). Could be cosmetic-only at first, then gain gameplay consequences (disrupted platforms, suppressed abilities in radius).
+
+- **Cross-room consequences** — what the player does in one anomaly room alters a later node. From a design friend's note on Braid "messing with future levels"; ask which moment in Braid they meant before scoping. Would need per-run flags on `RunState`.
 
 ## Decisions needed from Matt
 1. ~~Re-order to vertical slices?~~ Decided: yes.
@@ -233,6 +249,9 @@ Decided 2026-11-05: develop on Mac in a single codebase and defer packaging. Kee
 - 2026-11-05: Debug overlay moved backquote → F3 (Matt). level_01 lighting brightened after review (Matt).
 - 2026-11-05: Cross-platform: one codebase, native Mac + Windows packaging deferred to ship prep.
 - 2026-11-05: Engine foundation (audit → 3 sessions): gravity capped 5×, collision sub-stepped, rotation refused when no room, render interpolation + vsync, World.step owns all simulation on the fixed step, input buffered to the step, snapshot/restore. Rewind remains post-launch per 2026-10-31 scope.
+- 2026-12-30: Design feedback from a game designer friend reviewed and adopted (Matt). (1) Randomize the run, author the puzzles; Module 11 scope cut to match. (2) Anomaly rooms stay hand-built, one idea each, no repeats within a run. (3) Enemies in combat rooms move to seeded spawn slots; none are randomly placed in puzzle rooms. (4) Celeste is the movement reference, without the dash. (5) Braid is the time-mechanics reference; time-immune platforms come first, rewind stays post-launch.
+- 2026-12-30: Movement session and anomaly no-repeat fix go ahead of the M4 playtest, as exceptions to the gate rule (Matt).
+
 ## Last session
 Date: 2026-11-05
 Did: TA-2→TA-7 tech art; F3 overlay; lighting tuned; PyInstaller spec fixed (numpy, shaders); cross-platform strategy; render-module refactor; engine audit + physics hardening, smoothness, World/determinism (main() 633→38 lines). Found+fixed: Penrose/Event Horizon dead, stale last-safe.
