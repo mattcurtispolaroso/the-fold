@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 import pygame
 
 from constants import (
-    COYOTE_TIME, GRAVITY_OFFDEFAULT_DRAIN, GRAVITY_ROTATION_COST, HARD_LAND_VELOCITY,
+    COYOTE_TIME, GRAVITY_OFFDEFAULT_DRAIN, GRAVITY_ROTATION_COST,
     JUMP_BUFFER_TIME, PHYSICS_DT, ROTATION_COOLDOWN, SINGULARITY_ABILITY_COST_MAX_MULT,
     SINGULARITY_CHRONO_REGEN_MIN_MULT, SINGULARITY_GRAVITY_MAX_MULT, TIME_DILATION_COST,
     VALIDATION_EJECT_SEARCH_PX,
@@ -24,6 +24,7 @@ from src.physics import (
     gravity_speed,
     push_out_of_movers, resolve_collisions, rotate_gravity_ccw, validate_player,
 )
+from src.physics.feel_presets import active as active_feel
 from src.systems.combat import check_hit, compute_knockback
 from src.systems.events import GameEvent
 from src.systems.input_frame import InputFrame
@@ -159,7 +160,7 @@ def _move_and_collide(world: World, ev: StepEvents) -> None:
     ev.violations.extend(state.issues)
     ev.crushed = state.crushed
     if not was_grounded and p.on_ground:
-        if fall_speed >= HARD_LAND_VELOCITY:
+        if fall_speed >= active_feel().hard_land_velocity:
             ev.hard_landed = True
         else:
             ev.landed = True

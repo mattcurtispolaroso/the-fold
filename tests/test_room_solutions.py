@@ -220,7 +220,7 @@ def _anomaly_02(p: Pilot) -> None:
 
 def _anomaly_03(p: Pilot) -> None:
     """Walk the ceiling over the pillar, double-tap R to flip down, walk to the goal."""
-    p.walk_to(470)
+    p.walk_to(620)                   # well past the pillar: the first turn drifts back left
     p.rotate_to(GRAVITY_DOWN)
     p.settle()
     p.run_to_goal(1)

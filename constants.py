@@ -79,6 +79,23 @@ PEAK_GRAVITY_MULT: float = 2.5       # gravity multiplier near jump peak while j
 PEAK_GRAVITY_MULT_RELEASED: float = 2.5  # same, when jump is not held (or it isn't a jump)
 PEAK_SPEED_THRESHOLD: float = 2.0    # speed below which peak gravity kicks in
 
+# --- Jump Presets (development: F4 with the F3 overlay open; see src/physics/feel_presets.py) ---
+# Missing values fall back to the constants above, so "Today" is exactly the current feel.
+# Gentle / Middle / Snappy keep today's ~231 px full jump and get there faster.
+DEFAULT_JUMP_PRESET: str = "Today"
+JUMP_PRESETS: dict[str, dict[str, float]] = {
+    "Today": {},
+    "Gentle": {"gravity": 0.38, "jump_speed": 12.95, "move_speed": 6.3, "accel": 1.9, "decel": 1.3,
+               "air_accel": 0.65, "air_decel": 0.4, "peak_mult_held": 0.5, "peak_mult_released": 1.0,
+               "hard_land_velocity": 21.7},
+    "Middle": {"gravity": 0.506, "jump_speed": 14.95, "move_speed": 7.5, "accel": 2.25, "decel": 1.5,
+               "air_accel": 0.9, "air_decel": 0.56, "peak_mult_held": 0.5, "peak_mult_released": 1.0,
+               "hard_land_velocity": 25.3},
+    "Snappy": {"gravity": 0.768, "jump_speed": 18.4, "move_speed": 9.2, "accel": 2.75, "decel": 1.85,
+               "air_accel": 1.35, "air_decel": 0.85, "peak_mult_held": 0.5, "peak_mult_released": 1.0,
+               "hard_land_velocity": 30.7},
+}
+
 # --- Player Physics Rect ---
 PLAYER_PHYSICS_WIDTH_NORMAL: int = 64    # width when gravity is DOWN or UP
 PLAYER_PHYSICS_HEIGHT_NORMAL: int = 96   # height when gravity is DOWN or UP

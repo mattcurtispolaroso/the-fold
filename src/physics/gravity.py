@@ -8,9 +8,6 @@ from __future__ import annotations
 from constants import (
     GRAVITY_MULT_MAX,
     GRAVITY_MULT_MIN,
-    GRAVITY_STRENGTH,
-    PEAK_GRAVITY_MULT,
-    PEAK_GRAVITY_MULT_RELEASED,
     PEAK_SPEED_THRESHOLD,
     PLAYER_PHYSICS_HEIGHT_HORIZONTAL,
     PLAYER_PHYSICS_HEIGHT_NORMAL,
@@ -18,6 +15,7 @@ from constants import (
     PLAYER_PHYSICS_WIDTH_NORMAL,
     TERMINAL_VELOCITY,
 )
+from src.physics import feel_presets
 
 # Gravity direction constants — unit vectors.
 GRAVITY_DOWN: tuple[int, int] = (0, 1)
@@ -107,10 +105,11 @@ def apply_gravity(
     """
     grav_vel = gravity_speed(vx, vy, gravity_dir)
     at_peak = not on_ground and abs(grav_vel) < PEAK_SPEED_THRESHOLD
-    peak_mult = PEAK_GRAVITY_MULT if jump_held else PEAK_GRAVITY_MULT_RELEASED
+    feel = feel_presets.active()
+    peak_mult = feel.peak_mult_held if jump_held else feel.peak_mult_released
     mult = peak_mult if at_peak else 1.0
-    vx += gravity_dir[0] * GRAVITY_STRENGTH * mult * strength_mult
-    vy += gravity_dir[1] * GRAVITY_STRENGTH * mult * strength_mult
+    vx += gravity_dir[0] * feel.gravity * mult * strength_mult
+    vy += gravity_dir[1] * feel.gravity * mult * strength_mult
     return vx, vy
 
 

@@ -14,6 +14,7 @@ import pygame
 import constants as C
 from constants import LAND_ANIM_DURATION
 from src.physics import gravity_speed
+from src.physics.feel_presets import active as active_feel
 from src.rendering.helmet import HelmetOverlay, _apply_gravity_rotation, _load_sprite
 from src.rendering.puppet import ScreenPlacement
 from src.rendering.puppet_anim import PuppetAnimator
@@ -194,7 +195,7 @@ class PlayerAnimator:
             self._walk_frame = 0
             return
 
-        speed_t = min(self._lateral_speed / C.MAX_MOVE_SPEED, 1.0)
+        speed_t = min(self._lateral_speed / active_feel().move_speed, 1.0)
         current_fps = _lerp(C.WALK_ANIM_MIN_FPS, C.WALK_ANIM_MAX_FPS, speed_t)
         frame_dur = 1.0 / current_fps
 

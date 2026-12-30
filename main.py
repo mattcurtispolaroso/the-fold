@@ -29,7 +29,7 @@ from constants import (
 from src.data.items import OwnedItem
 from src.data.save_manager import SaveManager
 from src.entities.player import Player
-from src.physics import gravity_is_vertical
+from src.physics import feel_presets, gravity_is_vertical
 from src.rendering.animation import PlayerAnimator, determine_player_state
 from src.rendering.camera import Camera
 from src.rendering.gpu.atlas import RuntimeAtlas
@@ -403,6 +403,8 @@ def _on_playing_key(key: int, world: World, pres: Presentation, flow: Flow,
         _enter_level(world, pres, flow, inputs, LEVELS[flow.current_level_idx])
     elif key == pygame.K_F3:
         flow.debug_draw = not flow.debug_draw
+    elif flow.debug_draw and key == pygame.K_F4:
+        pres.logger.log_event(f"Jump preset: {feel_presets.cycle().name}")
     elif flow.debug_draw and gpu_post is not None and post_pass_for_key(key):
         gpu_post.toggle(post_pass_for_key(key))
     elif flow.debug_draw and key == REDUCED_EFFECTS_KEY:

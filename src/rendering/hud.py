@@ -12,6 +12,7 @@ import pygame
 import constants as C
 from src.entities.player import Player
 from src.levels.level_renderer import LevelRenderer
+from src.physics.feel_presets import active as active_feel
 from src.rendering.animation import PlayerAnimator, PlayerState
 
 _BLACK = (0, 0, 0)
@@ -78,6 +79,8 @@ def draw_debug_overlay(
         f"AI {player.anchor_integrity}/{C.ANCHOR_INTEGRITY_MAX}", True, (255, 180, 80),
     )
     screen.blit(ai_surf, (10, screen_height - 60))
+    feel_surf = font.render(f"[F4] JUMP: {active_feel().name}", True, (255, 220, 120))
+    screen.blit(feel_surf, (10, screen_height - 90))
 
 
 def draw_flash_overlay(

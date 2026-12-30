@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 import pygame
 
 import constants as C
+from src.physics.feel_presets import active as active_feel
 from src.rendering.puppet import PartQuad, Rig, ScreenPlacement, darkened, draw_software
 
 Pose = dict[str, float]
@@ -115,7 +116,7 @@ class PuppetAnimator:
             self.clip_name, self.time = name, 0.0
         rate = 1.0
         if self.clip_name == "walk":
-            rate = max(WALK_MIN_RATE, min(abs(lateral_speed) / C.MAX_MOVE_SPEED, 1.0))
+            rate = max(WALK_MIN_RATE, min(abs(lateral_speed) / active_feel().move_speed, 1.0))
         self.time += dt * rate
         self._blend = min(1.0, self._blend + dt / C.PUPPET_BLEND_TIME)
         self.pose = blend(self._from, self.current_target(), smoothstep(self._blend))
