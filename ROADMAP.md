@@ -132,7 +132,8 @@ Done when: a ~10 min run from start to singularity or death is completable. **Ga
 
 ### Up next (in order)
 - [x] (done 2026-12-30) **Anomaly no-repeat fix.** `pick_anomaly_room` picked with repeats allowed, so about 72% of runs showed the same room twice (4 slots, 6 rooms). Done = a seeded run never repeats an anomaly room while unused rooms remain; determinism test still passes.
-- [ ] M4 playtest kit + run: tester brief, observation sheet, 2–3 external testers on a built .app/.exe. Done = notes in docs/, go / redesign / cut decision logged.
+- [ ] **Playtest build.** Brief: `PLAYTEST_BUILD_BRIEF.md`. Run after the movement session and its follow-up. Developer keys off in the built app, Esc needs two presses, two-column node map (decided 2026-11-07), health carries over between rooms (decision 12), fresh app build. Done = Matt plays a full run in the built app.
+- [ ] M4 playtest run (kit written 2026-12-30: `docs/playtest/`): clear the build blockers in `run-guide.md`, then 2–3 external testers on a built .app/.exe. Done = notes in docs/, go / redesign / cut decision logged.
 
 ### After the M4 gate (only if it's a go, in order)
 1. **Time-immune platforms.** A per-platform flag for movers that Time Dilation can't freeze, with a clear visual marker. Reference: Braid's objects that ignore rewind.
@@ -221,6 +222,8 @@ Decided 2026-11-05: develop on Mac in a single codebase and defer packaging. Kee
 10. ~~**Refused rotation feedback**~~ Decided 2026-11-07 (Matt): keep (no cost + tiny shake).
 11. **Levels 05–08 spawn JSON 790→772?** (Recommendation: yes; the engine fix stays as a safety net.)
 
+12. ~~**Health between rooms**~~ Decided 2026-12-30 (Matt): carry over; chrono still refills. Built in `PLAYTEST_BUILD_BRIEF.md` Task 3. Background: `Player.reset()` refills integrity to 3 whenever a room loads. That wipes the white hole's heal and the black hole's −1 integrity, so holes only affect fold stability. Carrying it over puts health at stake in the hole gamble. It makes runs harder, so check a run is still winnable.
+
 ## Decisions log
 - 2026-10-31: roadmap drafted.
 - 2026-10-31: re-ordered around vertical slices; Audio, UI, Save and most Phase 2/3 work sit behind the M4 go/no-go gate.
@@ -251,6 +254,7 @@ Decided 2026-11-05: develop on Mac in a single codebase and defer packaging. Kee
 - 2026-11-05: Engine foundation (audit → 3 sessions): gravity capped 5×, collision sub-stepped, rotation refused when no room, render interpolation + vsync, World.step owns all simulation on the fixed step, input buffered to the step, snapshot/restore. Rewind remains post-launch per 2026-10-31 scope.
 - 2026-12-30: Design feedback from a game designer friend reviewed and adopted (Matt). (1) Randomize the run, author the puzzles; Module 11 scope cut to match. (2) Anomaly rooms stay hand-built, one idea each, no repeats within a run. (3) Enemies in combat rooms move to seeded spawn slots; none are randomly placed in puzzle rooms. (4) Celeste is the movement reference, without the dash. (5) Braid is the time-mechanics reference; time-immune platforms come first, rewind stays post-launch.
 - 2026-12-30: Movement session and anomaly no-repeat fix go ahead of the M4 playtest, as exceptions to the gate rule (Matt).
+- 2026-12-30: Integrity carries over between rooms (Matt). Chrono still refills each room. New runs and respawns after a death start at 3; white holes restore 3; black holes take 1 but never below 1.
 
 ## Last session
 Date: 2026-11-05

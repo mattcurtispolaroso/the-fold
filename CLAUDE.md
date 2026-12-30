@@ -120,7 +120,7 @@ Solo developer, 3 hours per week. Prototype first, always. Never build what isn'
 
 **M4 gate — external playtest (see `ROADMAP.md`).** M0–M3 and M5–M8 are built, along with tech art TA-0 to TA-7 and the engine foundation. M4 is built too, but its gate hasn't run: 2–3 outside players must complete a full run before new content starts.
 
-Allowed before the gate: everything under "This sprint" and "Up next" in `ROADMAP.md`, including the movement session and the anomaly no-repeat fix. Items under "After the M4 gate" wait for a logged go decision. Work proceeds in vertical slices, not module by module. Do not suggest or implement features beyond that until instructed. If this section and `ROADMAP.md` disagree, `ROADMAP.md` wins.
+Allowed before the gate: everything under "This sprint" and "Up next" in `ROADMAP.md`, including the movement session, the anomaly no-repeat fix and the playtest build. Items under "After the M4 gate" wait for a logged go decision. Work proceeds in vertical slices, not module by module. Do not suggest or implement features beyond that until instructed. If this section and `ROADMAP.md` disagree, `ROADMAP.md` wins.
 
 ## Resource Systems
 
