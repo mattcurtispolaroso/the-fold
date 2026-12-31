@@ -403,6 +403,24 @@ NODE_SEQUENCE: tuple = (
     "singularity"
 )
 
+# --- Star chart routes (G1) ---
+# The run is a chart of RUN_MAP_DEPTH playable depths plus the singularity, so a
+# run is still 9 nodes long and singularity_pressure is unchanged.
+RUN_MAP_DEPTH: int = 8                     # playable depths before the singularity
+RUN_MAP_LANES: int = 3                     # nodes per depth
+RUN_MAP_SIDE_LINK_CHANCE: float = 0.5      # a node also links to a neighbouring lane above
+RUN_MAP_ALL_COMBAT_DEPTHS: int = 1         # first depths are all combat (first room gives a reward)
+RUN_MAP_HOLE_CHANCE: float = 0.35          # per node after the opening depths
+RUN_MAP_REST_CHANCE: float = 0.15          # per node, only inside the rest depth window
+RUN_MAP_REST_MIN_DEPTH: int = 2            # 0-based: rests from the 3rd depth...
+RUN_MAP_REST_MAX_DEPTH: int = 6            # ...to the 7th, at most one per depth
+RUN_MAP_WHITE_HOLE_CHANCE: float = 0.5     # holes look identical; this is the hidden odds
+COMBAT_LEVELS_PER_TIER: int = 2            # depths 0-1 use levels 0-1, depths 2-3 use 2-3, ...
+
+# --- Rest points (G1) ---
+REST_FULL_HEAL_MAX_PRESSURE: float = 0.6   # at or above this pressure a rest heals only...
+REST_LATE_HEAL: int = 1                    # ...this much integrity (CLAUDE.md: near the singularity rest heals less)
+
 # --- Hole Encounter (M4b) ---
 WHITE_HOLE_STABILITY_RESTORE: float = 15.0   # fold_stability restored on white hole
 BLACK_HOLE_STABILITY_COST: float = 10.0      # fold_stability lost on black hole
