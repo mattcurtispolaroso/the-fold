@@ -127,5 +127,25 @@ class TestCombatLevels(unittest.TestCase):
                             self.assertNotEqual(a.level_idx, b.level_idx)
 
 
+
+class TestRouteStatsTool(unittest.TestCase):
+    """tools/route_stats.py enumerates valid routes."""
+
+    def test_routes_are_complete_and_follow_links(self) -> None:
+        from tools.route_stats import routes
+        m = RunMap.generate(4)
+        found = routes(m)
+        self.assertGreaterEqual(len(found), C.RUN_MAP_LANES)
+        for route in found:
+            self.assertEqual(len(route), C.RUN_MAP_DEPTH)
+            for (d, a), (_, b) in zip(route, route[1:]):
+                self.assertIn(b, m.node(d, a).links)
+
+    def test_summary_runs(self) -> None:
+        from tools.route_stats import summarize
+        s = summarize(5)
+        self.assertEqual(s["seeds"], 5)
+
+
 if __name__ == "__main__":
     unittest.main()
