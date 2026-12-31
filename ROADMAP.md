@@ -26,15 +26,15 @@ Build **thin vertical slices**, each ending in something playable. A go/no-go "i
 
 ## Where the project is (2026-12-31)
 
-A complete 9-node run is playable from start screen to win or "RUN OVER". It is not yet validated by outside players.
+A complete 9-node run is playable from start screen to win or "RUN OVER", routed through a star chart. It is not yet validated by outside players.
 
 | Area | State |
 |---|---|
 | Physics: 4 gravity orientations, coyote time, jump buffer, variable jump, corner correction, fixed 60 Hz step | Done |
 | Simulation: `World.step(InputFrame)`, snapshot/restore, determinism tests | Done |
 | Levels: 8 combat levels, 6 anomaly rooms, gravity zones, moving platforms. Every room has a scripted solve test. | Done |
-| Run loop: node map (text), hole encounters, reward pick-1-of-3, death/win screens, save + meta-progression | Done |
-| Resources: `anchor_integrity` (carries over between rooms), `chrono_reserve`, `fold_stability` | Done |
+| Run loop: star chart route choice (G1), optional hole encounters, rest points, reward pick-1-of-3, death/win screens, save + meta-progression | Done; G1 awaiting Matt's play |
+| Resources: `anchor_integrity` (carries over between rooms, built 2026-12-31), `chrono_reserve`, `fold_stability` | Done |
 | Enemies: Temporal Echo, Fold Predator, The Anchored (fixed in level JSON) | Done |
 | Items: 1 ability (Time Dilation), 6 modifiers, 3 artifacts, 3 resonances (JSON) | Done |
 | GPU renderer: parallax, lights, post stack, distortion, feel framework, particles. A software fallback is kept green. | Done |
@@ -42,13 +42,15 @@ A complete 9-node run is playable from start screen to win or "RUN OVER". It is 
 | Room-turn presentation (the room turns, gravity always points down on screen) | Prototype, on by default, decision 13 open |
 | Jump feel presets (Today / Gentle / Middle / Snappy, J to switch) | Built, waiting for Matt's pick |
 | Audio (Module 12), Steam (Module 19) | Not started |
-| Tests | 885 passing (2026-12-31) |
+| Tests | 934 passing (2026-12-31) |
 
 ## Current milestone
 
 **M4 gate: external playtest.** Every milestone since M4 was built before the "is it fun?" gate ran. Nothing new starts until 2–3 outside players have played a full run.
 
 **Approved exceptions (2026-12-30):** the movement session and the anomaly no-repeat fix run first. Poor jump feel or a repeated puzzle room would muddy the answer.
+
+**Approved exception (2026-12-31):** G1 star chart routes, so testers can judge the hole gamble as a real choice. Built the same day.
 
 ## This sprint (max 3 tasks)
 
@@ -61,6 +63,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER". It is 
 - [ ] **Decision 13: does the room turn, or the player?** The prototype is built and the room turns by default (V switches). Done = Matt decides after playing both.
   - If the room turns: remove the switch, and update Core Mechanic 2 in `CLAUDE.md` to say the background stays put.
   - If the player turns: delete `src/rendering/room_view.py` and its tests.
+- [ ] **G1 star chart: play and sign off.** Built 2026-12-31 (`SUMMARY.md`). Done = Matt plays a run, judges whether route choice and optional holes are interesting, and approves or changes the defaults in `constants.py` ("Star chart routes", "Rest points").
 - [ ] **Jump arm pose.** Puppet jump arms read as "zombie arms". Style B (running split) is in; Matt hasn't signed it off. The values live in `assets/data/animations/player_puppet.json`. Done = Matt approves the pose in play.
 
 ## Up next (in order)
@@ -68,7 +71,8 @@ A complete 9-node run is playable from start screen to win or "RUN OVER". It is 
 1. **Playtest build.** Brief: `PLAYTEST_BUILD_BRIEF.md`. Starts only after the sprint above, because both change `main.py`.
    - Developer keys off in the built app.
    - Esc needs two presses to quit.
-   - Two-column node map (spec in `DECISIONS_NEEDED.md`, decided 2026-11-07).
+   - Two-column node map (spec in `DECISIONS_NEEDED.md`, decided 2026-11-07). The left column is now the G1 star chart (`star_chart.draw_chart()` draws into any rectangle).
+   - Health carry-over (brief Task 3) is already done.
    - Fresh app build.
 
    Done = Matt plays a full run in the built app.
@@ -141,6 +145,7 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 - **Parallax placeholder ghosting.** The ship appears in both the blurred sky layer and the sharp far layer and drifts apart.
   - Deferred until layered art exists: drop `sky`/`far`/`mid` PNGs into `assets/backgrounds/layers/` (no code change).
   - Interim option: render `background.png` as one sharp layer (~15 min).
+- **Run balance after G1 (unplayed).** A combat-only route can earn up to 8 rewards (was 4), a route can skip every hole, and integrity now carries over (harder). Check runs are still winnable and tense.
 - **Enemy balance under faster presets.** Enemies keep their speed while the player gets faster, and knockback was not retuned.
 - **Size budget**
   - `src/rendering/camera.py` is 324 lines (over the 300 cap).
@@ -194,8 +199,10 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 
 - **Date:** 2026-12-31
 - **Did:**
-  - Room-turn prototype (`room_view.py`), now on by default.
-  - J and V replace F4 and F5 (macOS intercepted them), with on-screen messages.
-  - Before that (2026-12-30): movement session (solve tests for all 14 rooms, peak gravity split, presets, corner correction), level_08 fixed, anomaly no-repeat, playtest kit, health carries over.
-- **Tests:** 885 passing.
-- **Next up:** Matt picks a jump preset and decides room turn vs player turn → lock-in session → playtest build → M4 playtest.
+  - G1 star chart routes: seeded 8 × 3 chart, route choice on the node map, optional holes, rest points.
+  - Health carry-over (decision 12) actually built. It had been marked done but wasn't.
+  - Information Paradox no longer heals at the integrity floor.
+  - Agent docs added: `AGENTS.md`, `ARCHITECTURE.md`, `CHANGELOG.md`; Art Bible conflicts logged.
+  - Earlier the same day: room-turn prototype, J and V switches.
+- **Tests:** 934 passing.
+- **Next up:** Matt plays G1, picks a jump preset, decides room turn vs player turn → lock-in session → playtest build → M4 playtest.
