@@ -282,7 +282,7 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Tuning: arm swing, stride, jump poses → numbers in assets/data/animations/player_puppet.json
 
 ### Movement session (2026-12-30)
-- [ ] F3 then F4: the preset name (bottom left) cycles Today → Gentle → Middle → Snappy → Today; F4 does nothing with the overlay closed
+- [ ] J cycles Today → Gentle → Middle → Snappy → Today, with a message on screen
 - [ ] Each preset on level_01 and level_07: jumping, running and stopping feel right; pick one
 - [ ] Hold jump vs tap jump: clearly different heights in every preset
 - [ ] Tap jump just before landing: a short hop, not a full jump
@@ -294,7 +294,7 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Enemy hits still knock you back far enough in the faster presets
 
 ### Room turn prototype (2026-12-31)
-- [ ] F3 then F5 switches between "TURNS: player" and "TURNS: room"; close F3 and the choice sticks
+- [ ] The room turns by default; V switches between room and player, with a message on screen
 - [ ] Room mode: R tips the room, the background stays still, the player is always upright
 - [ ] Room mode: A/D always move left/right on screen, W and Space both jump, in all 4 gravities
 - [ ] Holding D while pressing R: does the direction change feel fair?

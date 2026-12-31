@@ -1,4 +1,4 @@
-"""Room turn: rotate the room on screen so gravity always points down (prototype, F5).
+"""Room turn: rotate the room on screen so gravity always points down (prototype, V key).
 
 Presentation only. Physics, levels and enemies stay in world space; renderers
 turn finished screen positions about the screen centre just before drawing. The

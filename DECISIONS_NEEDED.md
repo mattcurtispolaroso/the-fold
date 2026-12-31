@@ -20,7 +20,7 @@ Matt picks the preset after playing them.
 
 ### Needs Matt: pick a jump preset
 
-Play them: F3 to open the overlay (Fn+F3 on a Mac), then F4 to switch. Room results are in `SUMMARY.md`. Leaning: Middle or Gentle. Snappy makes The Overhang (anomaly_03) very tight late in a run.
+Play them: press J in a level to switch. Room results are in `SUMMARY.md`. Leaning: Middle or Gentle. Snappy makes The Overhang (anomaly_03) very tight late in a run.
 
 ---
 

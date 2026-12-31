@@ -9,7 +9,7 @@
 **Fix in the build (these can ruin a session).** All covered by `PLAYTEST_BUILD_BRIEF.md`:
 - [ ] **Tab skips to another level** at any time during play. Disable it.
 - [ ] **F grants free items.** Set `DEBUG_ITEMS` to `False` in `constants.py`.
-- [ ] **F3, F4 and the number-key toggles** (debug overlay, jump presets, effects). Disable them.
+- [ ] **F3, J, V and the number-key toggles** (debug overlay, jump presets, effects). Disable them.
 - [ ] **Esc quits instantly** with no confirmation. Add one, or disable Esc for the playtest build.
 
 **Finish first:**

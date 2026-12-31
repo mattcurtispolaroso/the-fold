@@ -184,3 +184,4 @@
 - In room-turn mode A/D and left/right always mean left/right on screen, and W/up only jumps (removes the overlap noted in Known bugs).
 - The camera may show 80 px past a room's edge once turned, so the player isn't under the HUD.
 - Works in both renderers (the software one skips the rotation zoom while turned). 13 new tests in tests/test_room_view.py. Full suite: 885 run, 0 skipped, green, including GPU tests under a software OpenGL driver.
+- Follow-up: F4 and F5 never reached the game on Matt's Mac (no presses in game_log.txt; macOS likely intercepts them). Replaced with J (jump preset) and V (room turn), no overlay needed, with an on-screen message. The room now turns by default. Checked by driving the real main() with key events. 885 tests, green.

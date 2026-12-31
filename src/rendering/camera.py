@@ -109,7 +109,8 @@ class Camera:
 
         # Room turn (prototype), and the scroll position of the un-turned background
         self.view = RoomView()
-        self._backdrop: tuple[float, float] | None = None   # None = same as offset
+        # None = same as offset; set on the first update once the starting position is known
+        self._backdrop: tuple[float, float] | None = None
 
         # Running time for smooth shake noise
         self._time: float = 0.0
@@ -143,6 +144,8 @@ class Camera:
 
     def update(self, target_x: float, target_y: float, dt: float) -> None:
         """Update camera position toward target with dead zone and lerp."""
+        if self.view.enabled and self._backdrop is None:
+            self._backdrop = (-self.x + self.screen_w / 2, -self.y + self.screen_h / 2)
         before = (self.x, self.y)
         speed = self._current_follow_speed()
         self.view.update(dt)

@@ -4,7 +4,7 @@ Brief: `MOVEMENT_SESSION_BRIEF.md`. All tasks done. **No final preset chosen: th
 
 ## Matt: do these
 
-1. **Pick a preset.** In a level, press F3 (Fn+F3 on a Mac), then F4 to switch.
+1. **Pick a preset.** In a level, press J to switch (changed from F4 on 2026-12-31).
 2. ~~Decide on level_08.~~ Fixed after the session: see below.
 3. ~~Run `python test_game.py` on the Mac.~~ The 46 GPU tests skipped here were run on 2026-12-31 with a software OpenGL driver: all pass.
 

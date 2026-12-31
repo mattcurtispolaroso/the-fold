@@ -123,7 +123,7 @@ Done when: a ~10 min run from start to singularity or death is completable. **Ga
 ## This sprint (max 3 tasks)
 - [x] (signed off by Matt 2026-11-07, see `qa_checklist.md`) QA pass on the GPU build: play a full run against the qa_checklist sections added 2026-11-05 (TA-2…TA-7, Engine Sessions 1–3). Done = every item ticked or filed as a bug; vertical slice signed off or rejected.
 - [x] (done 2026-12-30) Decision + data cleanup: decide crush damage; fix levels 05–08 spawn y 790→772. Done = decisions logged, navigability tests green, no respawn nudge needed (test: spawn valid without correction).
-- [ ] **Movement session (Celeste reference).** Built 2026-12-30, waiting for Matt to pick a preset (F4 with F3 open; results in `SUMMARY.md`). Brief: `MOVEMENT_SESSION_BRIEF.md`. Three parts:
+- [ ] **Movement session (Celeste reference).** Built 2026-12-30, waiting for Matt to pick a preset (J switches while playing; results in `SUMMARY.md`). Brief: `MOVEMENT_SESSION_BRIEF.md`. Three parts:
   - Retune the jump. `PEAK_GRAVITY_MULT` is 2.5, so gravity gets *stronger* at the peak; Celeste halves it there while jump is held. A full jump lasts about 1.65 s. Halving peak gravity alone would stretch it to about 2.4 s, so retune gravity, `JUMP_SPEED` and `MAX_MOVE_SPEED` together. Hold jump height near the current ~223 px so existing rooms stay close to solvable.
   - Add jump corner correction: clipping a corner with the head nudges the player around it, in all 4 gravity orientations.
   - Recheck all 14 rooms (8 levels, 6 anomaly) against the new arc, including `HARD_LAND_VELOCITY` damage.
@@ -225,7 +225,7 @@ Decided 2026-11-05: develop on Mac in a single codebase and defer packaging. Kee
 11. ~~**Levels 05–08 spawn JSON 790→772**~~ Done 2026-12-30: spawns now rest on the floor; the engine's correction stays as a safety net.
 
 12. ~~**Health between rooms**~~ Decided 2026-12-30 (Matt): carry over; chrono still refills. Built in `PLAYTEST_BUILD_BRIEF.md` Task 3. Background: `Player.reset()` refills integrity to 3 whenever a room loads. That wipes the white hole's heal and the black hole's −1 integrity, so holes only affect fold stability. Carrying it over puts health at stake in the hole gamble. It makes runs harder, so check a run is still winnable.
-13. **Does the room turn, or the player?** Prototype built 2026-12-31 (F5 with F3 open, off by default). Matt leans toward the room turning with the background staying still. Decide after playing both, before the M4 playtest. If the room turns: make it the default, remove the switch, and update Core Mechanic 2 in `CLAUDE.md` to say the background stays put.
+13. **Does the room turn, or the player?** Prototype built 2026-12-31: the room turns by default, V switches while playing. Matt leans toward the room turning with the background staying still. Decide after playing both, before the M4 playtest. If the room turns: make it the default, remove the switch, and update Core Mechanic 2 in `CLAUDE.md` to say the background stays put.
 
 ## Decisions log
 - 2026-10-31: roadmap drafted.

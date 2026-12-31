@@ -82,7 +82,9 @@ PEAK_SPEED_THRESHOLD: float = 2.0    # speed below which peak gravity kicks in
 # --- Jump Corner Correction ---
 CORNER_CORRECTION_PX: int = 12       # clip a corner with the head by this much or less: slide around it
 
-# --- Jump Presets (development: F4 with the F3 overlay open; see src/physics/feel_presets.py) ---
+TOAST_DURATION: float = 2.0           # seconds a switch message stays on screen
+
+# --- Jump Presets (development: J switches while playing; see src/physics/feel_presets.py) ---
 # Missing values fall back to the constants above, so "Today" is exactly the current feel.
 # Gentle / Middle / Snappy keep today's ~231 px full jump and get there faster.
 DEFAULT_JUMP_PRESET: str = "Today"
@@ -360,8 +362,8 @@ CHRONO_REGEN_IDLE: float = 0.0    # per second while idle (passive play earns no
 GRAVITY_ROTATION_COST: float = 10.0     # chrono spent per rotation; blocks rotation if insufficient
 ROTATION_COOLDOWN: float = 0.4          # seconds before another rotation is allowed
 
-# --- Room Turn (prototype: F5 with the F3 overlay open; see src/rendering/room_view.py) ---
-ROOM_TURNS_DEFAULT: bool = False      # False: the player turns. True: the room turns, gravity is always down
+# --- Room Turn (prototype: V switches while playing; see src/rendering/room_view.py) ---
+ROOM_TURNS_DEFAULT: bool = True       # False: the player turns. True: the room turns, gravity is always down
 ROOM_TURN_DURATION: float = 0.3       # seconds for one turn; keep under ROTATION_COOLDOWN
 ROOM_TURN_FLOOR_MARGIN: float = 80.0  # px the camera may show past the room's edge once turned, so
                                       # the player isn't standing under the HUD

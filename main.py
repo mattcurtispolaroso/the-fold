@@ -26,6 +26,7 @@ from constants import (
     PHYSICS_WATCHDOG_THRESHOLD_MS, ROTATE_SHAKE_DURATION, ROTATE_SHAKE_INTENSITY,
     ROTATION_BLOCKED_SHAKE_DURATION, ROTATION_BLOCKED_SHAKE_INTENSITY, ROTATION_FLASH_DURATION,
     SCREEN_HEIGHT, SCREEN_WIDTH, VFX_POOL_SIZE, VSYNC_ENABLED, WHITE_HOLE_STABILITY_RESTORE,
+    TOAST_DURATION,
 )
 from src.data.items import OwnedItem
 from src.data.save_manager import SaveManager
@@ -46,7 +47,8 @@ from src.rendering.gpu.post_stack import PostStack
 from src.rendering.gpu.sprite_batch import SpriteBatch
 from src.rendering.gpu.world_draw import gpu_draw_world
 from src.rendering.hud import (
-    draw_debug_overlay, draw_flash_overlay, draw_fold_tint, draw_hud, draw_impact_flash, draw_world,
+    draw_debug_overlay, draw_flash_overlay, draw_fold_tint, draw_hud, draw_impact_flash,
+    draw_toast, draw_world,
 )
 from src.rendering.interpolation import RenderInterpolator, step_alpha
 from src.rendering.loader import load_background, load_font
@@ -94,6 +96,8 @@ class Flow:
     accumulator: float = 0.0          # physics time owed (fixed-step accumulator)
     flash_timer: float = 0.0          # rotation flash overlay
     impact_flash_timer: float = 0.0   # hard-landing flash overlay
+    toast: str = ""                   # message for a development switch
+    toast_timer: float = 0.0
     hole_timer: float = 0.0
     hole_is_white: bool = False
     reward_offers: list = field(default_factory=list)
@@ -335,6 +339,7 @@ def _present_frame(world: World, pres: Presentation, flow: Flow, frame_dt: float
     """Per-frame presentation after stepping: interpolation, camera, feel, animation, timers."""
     flow.flash_timer = max(0.0, flow.flash_timer - frame_dt)
     flow.impact_flash_timer = max(0.0, flow.impact_flash_timer - frame_dt)
+    flow.toast_timer = max(0.0, flow.toast_timer - frame_dt)
     pres.particles.update(frame_dt)
     p = world.player
     flow.render_alpha = step_alpha(flow.accumulator, PHYSICS_DT)
@@ -404,6 +409,12 @@ def _on_reward_key(key: int, world: World, flow: Flow, registry: object) -> None
     flow.pending_node_advance = False
 
 
+def _toast(flow: Flow, pres: Presentation, text: str) -> None:
+    """Show a short message on screen and log it."""
+    flow.toast, flow.toast_timer = text, TOAST_DURATION
+    pres.logger.log_event(text)
+
+
 def _on_playing_key(key: int, world: World, pres: Presentation, flow: Flow,
                     inputs: InputBuffer, gpu_post: PostStack | None, registry: object) -> None:
     """Gameplay keys become InputBuffer presses; debug keys act immediately."""
@@ -412,11 +423,12 @@ def _on_playing_key(key: int, world: World, pres: Presentation, flow: Flow,
         _enter_level(world, pres, flow, inputs, LEVELS[flow.current_level_idx])
     elif key == pygame.K_F3:
         flow.debug_draw = not flow.debug_draw
-    elif flow.debug_draw and key == pygame.K_F4:
-        pres.logger.log_event(f"Jump preset: {feel_presets.cycle().name}")
-    elif flow.debug_draw and key == pygame.K_F5:
+    elif key == pygame.K_j:
+        _toast(flow, pres, f"JUMP: {feel_presets.cycle().name}   (J to switch)")
+    elif key == pygame.K_v:
         pres.camera.set_room_turns(not pres.camera.view.enabled)
-        pres.logger.log_event(f"Room turns: {pres.camera.view.enabled}")
+        turns = "ROOM" if pres.camera.view.enabled else "PLAYER"
+        _toast(flow, pres, f"R TURNS THE {turns}   (V to switch)")
     elif flow.debug_draw and gpu_post is not None and post_pass_for_key(key):
         gpu_post.toggle(post_pass_for_key(key))
     elif flow.debug_draw and key == REDUCED_EFFECTS_KEY:
@@ -506,6 +518,8 @@ def _draw_overlays(surf: pygame.Surface, gfx: Gfx, world: World, pres: Presentat
     draw_impact_flash(surf, s["impact"], flow.impact_flash_timer * fx)
     draw_hud(surf, gfx.font, world.player, td.active_timer, td.cooldown_timer, WIDTH, HEIGHT,
              in_anomaly=world.anomaly_pending)
+    if flow.toast_timer > 0.0:
+        draw_toast(surf, gfx.font, flow.toast)
     if flow.debug_draw:
         draw_debug_overlay(surf, gfx.font, world.player, pres.camera.offset, HEIGHT,
                            pres.camera.view)

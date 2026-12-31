@@ -119,7 +119,7 @@ class TestBufferedJump(unittest.TestCase):
 
 
 class TestPresets(unittest.TestCase):
-    """The switchable presets (F4)."""
+    """The switchable presets (J)."""
 
     def tearDown(self) -> None:
         """Never leak a preset into other tests."""
@@ -182,18 +182,16 @@ class TestPresets(unittest.TestCase):
         w.load_level(os.path.join(ROOT, "levels", "anomaly_03.json"), anomaly=True)
         self.assertEqual(feel_presets.active().name, "Middle")
 
-    def test_f4_only_works_with_the_debug_overlay_open(self) -> None:
-        """F4 is a development key."""
+    def test_j_switches_and_says_so(self) -> None:
+        """J works without the debug overlay and shows a message."""
         import pygame
 
         import main
         pres, flow = mock.Mock(), main.Flow(state=main.GameState.PLAYING)
         args = (mock.Mock(), pres, flow, InputBuffer(), None, None)
-        main._on_playing_key(pygame.K_F4, *args)
-        self.assertEqual(feel_presets.active().name, "Today")
-        flow.debug_draw = True
-        main._on_playing_key(pygame.K_F4, *args)
+        main._on_playing_key(pygame.K_j, *args)
         self.assertEqual(feel_presets.active().name, "Gentle")
+        self.assertIn("Gentle", flow.toast)
 
 
 if __name__ == "__main__":

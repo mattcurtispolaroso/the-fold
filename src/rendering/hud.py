@@ -85,10 +85,10 @@ def draw_debug_overlay(
         f"AI {player.anchor_integrity}/{C.ANCHOR_INTEGRITY_MAX}", True, (255, 180, 80),
     )
     screen.blit(ai_surf, (10, screen_height - 60))
-    feel_surf = font.render(f"[F4] JUMP: {active_feel().name}", True, (255, 220, 120))
+    feel_surf = font.render(f"[J] JUMP: {active_feel().name}", True, (255, 220, 120))
     screen.blit(feel_surf, (10, screen_height - 130))
     turns = "room" if view.enabled else "player"
-    turn_surf = font.render(f"[F5] TURNS: {turns}", True, (255, 220, 120))
+    turn_surf = font.render(f"[V] TURNS: {turns}", True, (255, 220, 120))
     screen.blit(turn_surf, (10, screen_height - 160))
 
 
@@ -116,6 +116,15 @@ def draw_impact_flash(
     alpha = int(C.HARD_LAND_FLASH_MAX_ALPHA * (flash_timer / C.HARD_LAND_FLASH_DURATION))
     flash_surf.fill((*C.HARD_LAND_FLASH_COLOR, alpha))
     screen.blit(flash_surf, (0, 0))
+
+
+def draw_toast(screen: pygame.Surface, font: pygame.font.Font, text: str) -> None:
+    """A short message near the top centre (development switches)."""
+    label = font.render(text, True, (255, 220, 120))
+    box = label.get_rect(midtop=(screen.get_width() // 2, C.HUD_PIP_Y + 40)).inflate(24, 14)
+    pygame.draw.rect(screen, (10, 14, 22), box)
+    pygame.draw.rect(screen, (255, 220, 120), box, 1)
+    screen.blit(label, label.get_rect(center=box.center))
 
 
 def draw_hud(

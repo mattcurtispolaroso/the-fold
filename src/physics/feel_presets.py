@@ -1,6 +1,6 @@
 """The active jump/run tuning, switchable while playing (movement session, 2026-12-30).
 
-A development tool: Matt compares presets in game (F4 with the F3 overlay open)
+A development tool: Matt compares presets in game (J while playing)
 and picks one. A preset only changes when someone presses the key, never by
 itself, so the Physics Rule in CLAUDE.md holds. Once one is chosen, its values
 move into the plain constants and this module goes away.

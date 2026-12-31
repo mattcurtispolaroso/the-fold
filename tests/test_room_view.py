@@ -1,4 +1,4 @@
-"""Room turn (F5 prototype): the room rotates on screen, the background and HUD do not."""
+"""Room turn (V-key prototype): the room rotates on screen, the background and HUD do not."""
 from __future__ import annotations
 
 import math
@@ -88,7 +88,7 @@ class TestRoomView(unittest.TestCase):
         self.assertAlmostEqual(view.angle, math.pi / 2)
 
     def test_disabled_never_turns(self) -> None:
-        """The default mode stays exactly level."""
+        """Turning the player leaves the room exactly level."""
         view = RoomView(enabled=False)
         for g in ALL_GRAVITIES:
             view.turn_to(g)
@@ -124,7 +124,7 @@ class TestCameraWithRoomTurn(unittest.TestCase):
         self.assertLess(cam.backdrop_offset[0], before[0] - 200)
         self.assertAlmostEqual(cam.backdrop_offset[1], before[1], delta=1.0)
 
-    def test_default_mode_is_unchanged(self) -> None:
+    def test_fixed_room_mode_is_unchanged(self) -> None:
         """With the room fixed, the background uses the plain camera offset."""
         cam = _camera(False)
         for i in range(60):
@@ -162,17 +162,18 @@ class TestRoomTurnInMain(unittest.TestCase):
         self.assertEqual(main._held_axes(defaultdict(bool, {pygame.K_d: True}), view), (1, 0))
         self.assertEqual(main._held_axes(defaultdict(bool, {pygame.K_w: True}), view), (0, -1))
 
-    def test_f5_toggles_only_with_the_overlay_open(self) -> None:
-        """F5 is a development key."""
+    def test_v_toggles_and_says_so(self) -> None:
+        """V works without the debug overlay and shows a message."""
         pres, flow = mock.Mock(camera=Camera(800, 600)), main.Flow(state=main.GameState.PLAYING)
         args = (mock.Mock(), pres, flow, InputBuffer(), None, None)
-        main._on_playing_key(pygame.K_F5, *args)
+        self.assertTrue(pres.camera.view.enabled)   # on by default
+        main._on_playing_key(pygame.K_v, *args)
         self.assertFalse(pres.camera.view.enabled)
-        flow.debug_draw = True
-        main._on_playing_key(pygame.K_F5, *args)
+        self.assertIn("PLAYER", flow.toast)
+        self.assertGreater(flow.toast_timer, 0.0)
+        main._on_playing_key(pygame.K_v, *args)
         self.assertTrue(pres.camera.view.enabled)
-        main._on_playing_key(pygame.K_F5, *args)
-        self.assertFalse(pres.camera.view.enabled)
+        self.assertIn("ROOM", flow.toast)
 
 
 class TestShaderTurn(unittest.TestCase):
