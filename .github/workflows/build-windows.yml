@@ -1,0 +1,39 @@
+# Builds The Fold for Windows on GitHub Actions, for the pre-playtest Windows smoke test.
+#
+# Runs only when started by hand: GitHub → Actions → "Build Windows" → Run workflow.
+# Download "the-fold-windows" from the run page, copy it to a real Windows PC and
+# play a run. The tests run first (headless, software renderer) so a broken
+# commit never produces an .exe.
+name: Build Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"   # matches the dev environment (Conda base, Python 3.9)
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests (headless)
+        env:
+          SDL_VIDEODRIVER: dummy
+          FOLD_RENDERER: software
+        run: python test_game.py
+
+      - name: Build the .exe
+        run: build\build_windows.bat
+        shell: cmd
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: the-fold-windows
+          path: dist/The Fold.exe
+          if-no-files-found: error
