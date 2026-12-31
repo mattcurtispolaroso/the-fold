@@ -396,13 +396,6 @@ TIME_DILATION_POST_EFFECT_WAIT: float = 2.0  # seconds AFTER effect ends before 
                                               # total recharge = DURATION + POST_EFFECT_WAIT = 5.0s
 TIME_DILATION_FACTOR: float = 0.0            # platform time scale while active (0 = frozen)
 
-# --- Node Map (M4b) ---
-NODE_SEQUENCE: tuple = (
-    "combat", "hole", "combat", "hole",
-    "combat", "hole", "combat", "hole",
-    "singularity"
-)
-
 # --- Star chart routes (G1) ---
 # The run is a chart of RUN_MAP_DEPTH playable depths plus the singularity, so a
 # run is still 9 nodes long and singularity_pressure is unchanged.

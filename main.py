@@ -56,9 +56,10 @@ from src.rendering.interpolation import RenderInterpolator, step_alpha
 from src.rendering.loader import load_background, load_font
 from src.rendering.room_view import RoomView
 from src.rendering.screens import (
-    draw_death_screen, draw_hole_screen, draw_node_map, draw_reward_screen, draw_start_screen,
+    draw_death_screen, draw_hole_screen, draw_rest_screen, draw_reward_screen, draw_start_screen,
     draw_win_screen,
 )
+from src.rendering.star_chart import draw_node_map
 from src.rendering.vfx import ParticlePool
 from src.systems.events import EventBus, GameEvent
 from src.systems.game_state import GameState
@@ -67,12 +68,15 @@ from src.systems.items import load_item_registry
 from src.systems.items.offers import generate_offers
 from src.systems.level_generator import pick_anomaly_room
 from src.systems.logging_manager import LoggingManager
+from src.systems.rest import apply_rest, rest_heal_amount
 from src.systems.world import StepEvents, World
 
 WIDTH, HEIGHT = SCREEN_WIDTH, SCREEN_HEIGHT
 JUMP_KEYS = (pygame.K_SPACE, pygame.K_UP, pygame.K_w)
 REWARD_KEYS = {pygame.K_1: 0, pygame.K_2: 1, pygame.K_3: 2, pygame.K_4: 3}
 REWARD_SKIP_KEYS = (pygame.K_s, pygame.K_0)
+MAP_LEFT_KEYS = (pygame.K_LEFT, pygame.K_a)
+MAP_RIGHT_KEYS = (pygame.K_RIGHT, pygame.K_d)
 SOFTWARE_ZOOM_EPSILON = 0.005  # software path only scales the world surface beyond this zoom
 
 # When frozen by PyInstaller, _MEIPASS holds bundled read-only data (assets,
@@ -104,6 +108,8 @@ class Flow:
     hole_is_white: bool = False
     reward_offers: list = field(default_factory=list)
     pending_node_advance: bool = False
+    map_lane: int | None = None       # lane highlighted on the star chart (None: default)
+    rest_healed: int = 0              # integrity gained at the last rest point
     current_level_idx: int = 0
     watchdog_strikes: int = 0
     render_alpha: float = 1.0
@@ -378,7 +384,8 @@ def _on_enter_key(world: World, pres: Presentation, flow: Flow, inputs: InputBuf
         flow.accumulator = 0.0
     elif flow.state is GameState.NODE_MAP:
         if not rs.at_singularity and not rs.has_chosen:
-            rs.choose(rs.choices()[0])
+            rs.choose(_selected_lane(rs, flow))
+            flow.map_lane = None
         node_type = rs.current_node_type
         if node_type is NodeType.COMBAT:
             flow.current_level_idx = rs.combat_level_for_current_node()
@@ -387,8 +394,14 @@ def _on_enter_key(world: World, pres: Presentation, flow: Flow, inputs: InputBuf
             _enter_level(world, pres, flow, inputs,
                          pick_anomaly_room(rs.run_seed, rs.holes_entered_before_current()),
                          anomaly=True)
+        elif node_type is NodeType.REST:
+            flow.rest_healed = apply_rest(world.player, rs.singularity_pressure)
+            flow.state = GameState.REST
         elif node_type is NodeType.SINGULARITY:
             flow.state = GameState.WIN
+    elif flow.state is GameState.REST:
+        rs.advance_node()
+        flow.state = GameState.NODE_MAP
     elif flow.state in (GameState.DEAD, GameState.WIN):
         meta.record_run(won=flow.state is GameState.WIN, fold_stability=rs.fold_stability,
                         nodes_reached=rs.current_node_idx)
@@ -397,6 +410,28 @@ def _on_enter_key(world: World, pres: Presentation, flow: Flow, inputs: InputBuf
         rs.is_active = False
         flow.current_level_idx = 0
         world.load_level(LEVELS[0], announce=False)
+
+
+def _selected_lane(rs: object, flow: Flow) -> int | None:
+    """The highlighted star-chart lane: the player's pick, else straight ahead, else the middle."""
+    if rs.at_singularity:
+        return None
+    choices = rs.choices()
+    if flow.map_lane in choices:
+        return flow.map_lane
+    if rs.path and rs.path[-1] in choices:
+        return rs.path[-1]
+    return choices[len(choices) // 2]
+
+
+def _on_map_key(key: int, rs: object, flow: Flow) -> None:
+    """A/D or Left/Right move the highlight between the reachable nodes."""
+    lane = _selected_lane(rs, flow)
+    if lane is None:
+        return
+    choices = rs.choices()
+    step = -1 if key in MAP_LEFT_KEYS else 1 if key in MAP_RIGHT_KEYS else 0
+    flow.map_lane = choices[max(0, min(len(choices) - 1, choices.index(lane) + step))]
 
 
 def _on_reward_key(key: int, world: World, flow: Flow, registry: object) -> None:
@@ -467,6 +502,8 @@ def _handle_events(world: World, pres: Presentation, flow: Flow, inputs: InputBu
             _on_enter_key(world, pres, flow, inputs, meta, save_manager)
         elif flow.state is GameState.REWARD:
             _on_reward_key(event.key, world, flow, registry)
+        elif flow.state is GameState.NODE_MAP:
+            _on_map_key(event.key, world.run_state, flow)
         elif flow.state is GameState.PLAYING:
             _on_playing_key(event.key, world, pres, flow, inputs, gpu_post, registry)
     return True
@@ -504,7 +541,12 @@ def _draw_menu_screen(surf: pygame.Surface, gfx: Gfx, world: World, flow: Flow, 
     if flow.state is GameState.START:
         draw_start_screen(surf, f, WIDTH, HEIGHT, meta)
     elif flow.state is GameState.NODE_MAP:
-        draw_node_map(surf, f, rs, WIDTH, HEIGHT, registry=registry)
+        draw_node_map(surf, f, rs, WIDTH, HEIGHT, registry=registry,
+                      selected_lane=_selected_lane(rs, flow),
+                      integrity=world.player.anchor_integrity,
+                      rest_heal=rest_heal_amount(rs.singularity_pressure))
+    elif flow.state is GameState.REST:
+        draw_rest_screen(surf, f, flow.rest_healed, world.player.anchor_integrity, WIDTH, HEIGHT)
     elif flow.state is GameState.REWARD:
         draw_reward_screen(surf, f, flow.reward_offers, rs.fold_stability, WIDTH, HEIGHT,
                            at_modifier_cap=at_modifier_cap)

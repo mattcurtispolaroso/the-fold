@@ -17,5 +17,6 @@ class GameState(Enum):
     PLAYING = auto()
     REWARD = auto()
     HOLE_ENCOUNTER = auto()
+    REST = auto()
     DEAD = auto()
     WIN = auto()
