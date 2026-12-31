@@ -5,7 +5,7 @@ Brief: `MOVEMENT_SESSION_BRIEF.md`. All tasks done. **No final preset chosen: th
 ## Matt: do these
 
 1. **Pick a preset.** In a level, press F3 (Fn+F3 on a Mac), then F4 to switch.
-2. **Decide on level_08.** Its goal is walled in, so about half of all runs can't be won. A tested fix is in `DECISIONS_NEEDED.md`.
+2. ~~Decide on level_08.~~ Fixed after the session: see below.
 3. **Run `python test_game.py` on the Mac.** This session ran on Linux without a graphics card, so 46 GPU tests were skipped.
 
 ## What was built
@@ -13,7 +13,7 @@ Brief: `MOVEMENT_SESSION_BRIEF.md`. All tasks done. **No final preset chosen: th
 | Task | Result |
 |---|---|
 | 0. Spawns | Levels 05-08 spawn on the floor; decision 11 closed |
-| 1. Solve tests | Scripts for 13 rooms; level_08 proven unsolvable |
+| 1. Solve tests | Scripts for 13 rooms; level_08 proven unsolvable (since fixed and scripted) |
 | 2. Peak gravity | Separate multipliers for held and released jumps |
 | 3. Presets | Today, Gentle, Middle, Snappy; F4 to switch |
 | 4. Corner correction | Slides up to 12 px around a corner, all 4 orientations |
@@ -45,7 +45,7 @@ Scripted solutions, enemies removed. "-1" means one integrity lost, always to a 
 | level_05 The Inverter | solved, -1 | solved, -1 | solved, -1 | solved, -1 |
 | level_06 The Fault Line | solved, -1 | solved, -1 | solved, -1 | solved, -1 |
 | level_07 Convergence Point | solved | solved | solved | solved |
-| level_08 The Threshold | **impossible** | **impossible** | **impossible** | **impossible** |
+| level_08 The Threshold (after the fix) | solved, -1 | solved, -1 | solved, -1 | solved, -1 |
 | anomaly_01 Maintenance Crawlway | solved | solved | solved | solved |
 | anomaly_02 Orbital Approach | solved | solved | solved | solved |
 | anomaly_03 The Overhang | solved | solved | solved | solved, tight |
@@ -63,6 +63,8 @@ With live enemies, an automated search also beat all 13 rooms under every preset
 | 8 (last anomaly) | 280 px | 210 px | 140 px | none |
 
 On Snappy at node 8 the room can still be beaten, but only with extra jumps. Snappy would need a shorter rotation cooldown or an edit to this room. Today, Gentle and Middle need no level edits.
+
+**level_08 was impossible** when this session ran: its goal was walled in, and about half of all runs drew it at node 7. Matt approved the fix the same day (slab starts at x=900 instead of 740). At node 7 gravity the simple scripted route costs 2 integrity in hard landings, but a search with live enemies found routes on every preset that cost none.
 
 ## Did any puzzle get easier?
 

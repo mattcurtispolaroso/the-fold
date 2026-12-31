@@ -208,6 +208,19 @@ def _level_07(p: Pilot) -> None:
     p.run_to_goal(1)
 
 
+def _level_08(p: Pilot) -> None:
+    """Fall sideways under the wall, flip up, enter the inverted chamber, jump to the goal."""
+    p.walk_to(400)
+    p.rotate_to(GRAVITY_RIGHT)
+    p.settle()                       # far wall, below the slab
+    p.rotate_to(GRAVITY_UP)
+    p.settle()                       # underside of the slab
+    p.walk_to(840)                   # off its left end, up into the chamber
+    p.settle()
+    p.walk_to(1715)
+    p.jump_to(1715)
+
+
 def _anomaly_01(p: Pilot) -> None:
     """Too tall for the crawlway standing up: go through sideways."""
     p.rotate_to(GRAVITY_RIGHT)
@@ -253,6 +266,7 @@ def _anomaly_06(p: Pilot) -> None:
 SCRIPTS: dict[str, Callable[[Pilot], None]] = {
     "level_01": _level_01, "level_02": _level_02, "level_03": _level_03, "level_04": _level_04,
     "level_05": _level_05, "level_06": _level_06, "level_07": _level_07,
+    "level_08": _level_08,
     "anomaly_01": _anomaly_01, "anomaly_02": _anomaly_02, "anomaly_03": _anomaly_03,
     "anomaly_04": _anomaly_04, "anomaly_05": _anomaly_05, "anomaly_06": _anomaly_06,
 }
@@ -314,19 +328,10 @@ class TestRoomSolutions(unittest.TestCase):
                     self.assertTrue(result.solved, result.reason)
 
     def test_goals_are_not_walled_off(self) -> None:
-        """Spawn and goal share the same open space (level_08 is covered below)."""
+        """Spawn and goal share the same open space (level_08 was sealed until 2026-12-30)."""
         for room in SCRIPTS:
             with self.subTest(room=room):
                 self.assertTrue(goal_is_connected(room))
-
-    @unittest.expectedFailure
-    def test_level_08_goal_is_reachable(self) -> None:
-        """KNOWN BUG: The Threshold's goal is sealed in by the ceiling, wall, slab and right edge.
-
-        Needs a level edit (DECISIONS_NEEDED.md, 2026-12-30). When it is fixed this
-        reports "unexpected success": remove the decorator and add a script.
-        """
-        self.assertTrue(goal_is_connected("level_08"))
 
 
 if __name__ == "__main__":

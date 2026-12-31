@@ -170,7 +170,7 @@ Full plan in `docs/tech-art-plan.md`. Runs alongside the M-series. Each TA modul
 - ~~VFX particles visual tuning~~ — done in TA-7 (specs in constants.py `VFX_*`); give them a look in play
 
 ## Known bugs / open items
-- **level_08 "The Threshold" cannot be finished** (goal is walled in) | about half of all runs are unwinnable | **must be fixed before the playtest**; tested fix in `DECISIONS_NEEDED.md`, awaiting Matt
+- ~~level_08 "The Threshold" cannot be finished (goal walled in, about half of all runs unwinnable)~~ fixed 2026-12-30: slab shortened to open the goal chamber
 - level_04 can be solved without Time Dilation (M2 says it can't) | puzzle doesn't teach what it should | design decision in `DECISIONS_NEEDED.md`
 - Up/W doubles as move and jump in horizontal gravity | annoying, may cause unintended jumps | deliberately left as is for now (see Decisions log)
 - Helmet sprite files referenced in constants.py do not exist | cosmetic (placeholder renders)
@@ -257,6 +257,7 @@ Decided 2026-11-05: develop on Mac in a single codebase and defer packaging. Kee
 - 2026-12-30: Design feedback from a game designer friend reviewed and adopted (Matt). (1) Randomize the run, author the puzzles; Module 11 scope cut to match. (2) Anomaly rooms stay hand-built, one idea each, no repeats within a run. (3) Enemies in combat rooms move to seeded spawn slots; none are randomly placed in puzzle rooms. (4) Celeste is the movement reference, without the dash. (5) Braid is the time-mechanics reference; time-immune platforms come first, rewind stays post-launch.
 - 2026-12-30: Movement session and anomaly no-repeat fix go ahead of the M4 playtest, as exceptions to the gate rule (Matt).
 - 2026-12-30: Integrity carries over between rooms (Matt). Chrono still refills each room. New runs and respawns after a death start at 3; white holes restore 3; black holes take 1 but never below 1.
+- 2026-12-30: level_08's slab shortened (x 740 → 900) so the room can be finished (Matt).
 
 ## Last session
 Date: 2026-11-05
