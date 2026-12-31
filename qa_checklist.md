@@ -292,3 +292,12 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] The Overhang (anomaly_03): the double-tap of R still feels doable late in a run
 - [ ] Walk animation speed matches run speed in every preset (feet don't slide)
 - [ ] Enemy hits still knock you back far enough in the faster presets
+
+### Room turn prototype (2026-12-31)
+- [ ] F3 then F5 switches between "TURNS: player" and "TURNS: room"; close F3 and the choice sticks
+- [ ] Room mode: R tips the room, the background stays still, the player is always upright
+- [ ] Room mode: A/D always move left/right on screen, W and Space both jump, in all 4 gravities
+- [ ] Holding D while pressing R: does the direction change feel fair?
+- [ ] The Overhang: is the double-tap of R readable, or disorienting?
+- [ ] Ten minutes in room mode: any queasiness?
+- [ ] Rooms that start sideways or upside down (anomaly_02, 03, 04) look right-way-up in room mode: is that a loss?

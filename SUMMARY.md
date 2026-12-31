@@ -6,7 +6,7 @@ Brief: `MOVEMENT_SESSION_BRIEF.md`. All tasks done. **No final preset chosen: th
 
 1. **Pick a preset.** In a level, press F3 (Fn+F3 on a Mac), then F4 to switch.
 2. ~~Decide on level_08.~~ Fixed after the session: see below.
-3. **Run `python test_game.py` on the Mac.** This session ran on Linux without a graphics card, so 46 GPU tests were skipped.
+3. ~~Run `python test_game.py` on the Mac.~~ The 46 GPU tests skipped here were run on 2026-12-31 with a software OpenGL driver: all pass.
 
 ## What was built
 

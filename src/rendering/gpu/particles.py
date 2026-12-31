@@ -35,6 +35,7 @@ class ParticleRenderer:
         self._prog = ctx.program(vertex_shader=load_shader("particle.vert"),
                                  fragment_shader=load_shader("particle.frag"))
         self._prog["u_resolution"].value = (float(resolution[0]), float(resolution[1]))
+        self.set_view((1.0, 0.0))
         self._prog["u_soft_edge"].value = C.PARTICLE_SOFT_EDGE
         self._prog["u_glow_core"].value = C.PARTICLE_GLOW_CORE
         self._instances = array.array("f", [0.0] * (capacity * INSTANCE_FLOATS))
@@ -47,6 +48,10 @@ class ParticleRenderer:
         ])
         self.draw_calls: int = 0
         self.last_count: int = 0
+
+    def set_view(self, cos_sin: tuple[float, float]) -> None:
+        """Turn particle positions about the screen centre; (1, 0) = level."""
+        self._prog["u_view"].value = cos_sin
 
     def draw(self, pool: ParticlePool, cam_offset: tuple[float, float]) -> int:
         """Draw every live particle into the bound framebuffer; return how many.

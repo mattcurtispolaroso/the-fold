@@ -15,7 +15,7 @@ Files: `constants.py`, `main.py`, tests
 
 - Add one `DEV_KEYS` switch. It's **on** when running from source and **off** in the built app (`sys.frozen`).
 - Let an environment variable override it both ways: `FOLD_DEV_KEYS=1` or `0`. That lets Matt check the tester version from the terminal.
-- When it's off, these do nothing: Tab (skip level), F (free items), F3 (debug overlay), the number-key effect toggles, and any key the movement session added.
+- When it's off, these do nothing: Tab (skip level), F (free items), F3 (debug overlay), the number-key effect toggles, F4 (jump presets) and F5 (room turn), if they still exist.
 - Replace `DEBUG_ITEMS` with this switch, so there's only one setting to get right.
 - Number keys and S must still work on the reward screen.
 - **Esc:** when dev keys are off, the first press shows "Press Esc again to quit" for 2 seconds, and only a second press in that window quits. Applies on every screen. Closing the window still quits straight away.

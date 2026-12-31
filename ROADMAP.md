@@ -225,6 +225,7 @@ Decided 2026-11-05: develop on Mac in a single codebase and defer packaging. Kee
 11. ~~**Levels 05–08 spawn JSON 790→772**~~ Done 2026-12-30: spawns now rest on the floor; the engine's correction stays as a safety net.
 
 12. ~~**Health between rooms**~~ Decided 2026-12-30 (Matt): carry over; chrono still refills. Built in `PLAYTEST_BUILD_BRIEF.md` Task 3. Background: `Player.reset()` refills integrity to 3 whenever a room loads. That wipes the white hole's heal and the black hole's −1 integrity, so holes only affect fold stability. Carrying it over puts health at stake in the hole gamble. It makes runs harder, so check a run is still winnable.
+13. **Does the room turn, or the player?** Prototype built 2026-12-31 (F5 with F3 open, off by default). Matt leans toward the room turning with the background staying still. Decide after playing both, before the M4 playtest. If the room turns: make it the default, remove the switch, and update Core Mechanic 2 in `CLAUDE.md` to say the background stays put.
 
 ## Decisions log
 - 2026-10-31: roadmap drafted.

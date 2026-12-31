@@ -17,6 +17,7 @@ import constants as C
 from src.levels.light_data import LightDef, LightKind
 from src.rendering.gpu.layer import FULLSCREEN_QUAD
 from src.rendering.gpu.shader_source import load_shader
+from src.rendering.room_view import RoomView, turn
 
 # Cone bounds that make smoothstep() return 1 for every direction (point lights)
 POINT_LIGHT_CONE: tuple[float, float] = (-2.0, -1.0)
@@ -54,11 +55,13 @@ def spot_cone(spread_deg: float) -> tuple[float, float]:
     return (math.cos(half), math.cos(half * C.LIGHT_SPOT_INNER_FRAC))
 
 
-def pack_lights(lights: list[LightDef], cam_offset: tuple[float, float]) -> PackedLights:
+def pack_lights(lights: list[LightDef], cam_offset: tuple[float, float],
+                view: RoomView | None = None, size: tuple[int, int] = (0, 0)) -> PackedLights:
     """Convert world-space lights to padded screen-space uniform arrays.
 
     The first ambient light sets the ambient term (LIGHT_DEFAULT_AMBIENT if
-    none). At most LIGHT_SHADER_SLOTS point/spot lights are packed.
+    none). At most LIGHT_SHADER_SLOTS point/spot lights are packed. `view` turns
+    them with the room about the centre of a `size` screen.
     """
     ambients = [l for l in lights if l.kind is LightKind.AMBIENT]
     emitters = [l for l in lights if l.kind is not LightKind.AMBIENT][:C.LIGHT_SHADER_SLOTS]
@@ -70,10 +73,15 @@ def pack_lights(lights: list[LightDef], cam_offset: tuple[float, float]) -> Pack
     ox, oy = cam_offset
     for light in emitters:
         is_spot = light.kind is LightKind.SPOT
-        packed.positions += [light.x + ox, light.y + oy]
+        x, y = light.x + ox, light.y + oy
+        direction = spot_direction(light.angle)
+        if view is not None:
+            x, y = view.point(x, y, size)
+            direction = turn(*direction, view.cos_sin)
+        packed.positions += [x, y]
         packed.colors += [c * light.intensity for c in light.color]
         packed.radii.append(light.radius)
-        packed.dirs += list(spot_direction(light.angle)) if is_spot else [1.0, 0.0]
+        packed.dirs += list(direction) if is_spot else [1.0, 0.0]
         packed.cones += list(spot_cone(light.spread)) if is_spot else list(POINT_LIGHT_CONE)
     _pad(packed, C.LIGHT_SHADER_SLOTS - packed.count)
     return packed
@@ -123,11 +131,13 @@ class LightBuffer:
         level_lights: list[LightDef],
         player_pos: tuple[float, float],
         cam_offset: tuple[float, float],
+        view: RoomView | None = None,
     ) -> moderngl.Texture | None:
         """Render this frame's light buffer; return None when the level is unlit."""
         if not level_lights:
             return None
-        packed = pack_lights(level_lights + [make_player_light(*player_pos)], cam_offset)
+        packed = pack_lights(level_lights + [make_player_light(*player_pos)], cam_offset,
+                             view, self.size)
         self._upload(packed)
         self.fbo.use()
         self._quad_vao.render(moderngl.TRIANGLE_STRIP)

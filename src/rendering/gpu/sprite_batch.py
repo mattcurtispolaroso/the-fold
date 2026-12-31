@@ -96,6 +96,7 @@ class SpriteBatch:
             fragment_shader=frag_src,
         )
         self._prog["u_resolution"].value = resolution
+        self.set_view((1.0, 0.0))
         self._prog["u_texture"] = 0
 
         self._vbo: moderngl.Buffer = ctx.buffer(
@@ -119,6 +120,10 @@ class SpriteBatch:
     # ------------------------------------------------------------------
     # Frame lifecycle
     # ------------------------------------------------------------------
+
+    def set_view(self, cos_sin: tuple[float, float]) -> None:
+        """Turn everything flushed from now on about the screen centre; (1, 0) = level."""
+        self._prog["u_view"].value = cos_sin
 
     def begin(self) -> None:
         """Reset quad counter for a new frame."""

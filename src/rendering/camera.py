@@ -26,6 +26,7 @@ from constants import (
     SCREEN_HEIGHT,
     SCREEN_WIDTH,
 )
+from src.rendering.room_view import RoomView, turn
 
 
 @dataclass
@@ -57,6 +58,13 @@ def _beyond_dead_zone(delta: float, dead_zone: float) -> float:
     if delta < -dead_zone:
         return delta + dead_zone
     return 0.0
+
+
+def _clamp_axis(pos: float, half: float, low: float, high: float, side: float) -> float:
+    """Keep a view of ±half inside [low, high]; centre rooms a sideways view can't fill."""
+    if side > 0.0 and high - low < 2.0 * half:
+        return (low + high) / 2.0
+    return max(low + half, min(high - half, pos))
 
 
 class Camera:
@@ -99,6 +107,10 @@ class Camera:
         # Gravity rotation re-centre
         self._recentre_timer: float = 0.0
 
+        # Room turn (prototype), and the scroll position of the un-turned background
+        self.view = RoomView()
+        self._backdrop: tuple[float, float] | None = None   # None = same as offset
+
         # Running time for smooth shake noise
         self._time: float = 0.0
 
@@ -121,16 +133,22 @@ class Camera:
             return
         half_w = self.screen_w / (2.0 * self._zoom)
         half_h = self.screen_h / (2.0 * self._zoom)
-        self.x = max(self._bound_left + half_w, min(self._bound_right - half_w, self.x))
-        self.y = max(self._bound_top + half_h, min(self._bound_bottom - half_h, self.y))
+        side = self.view.cos_sin[1] ** 2    # 0 = level, 1 = room on its side: extents swap
+        view_w, view_h = half_w + (half_h - half_w) * side, half_h + (half_w - half_h) * side
+        pad = constants.ROOM_TURN_FLOOR_MARGIN * min(1.0, 1.0 - self.view.cos_sin[0])  # 0 when level
+        self.x = _clamp_axis(self.x, view_w, self._bound_left - pad, self._bound_right + pad, side)
+        self.y = _clamp_axis(self.y, view_h, self._bound_top - pad, self._bound_bottom + pad, side)
 
     # --- Follow ---
 
     def update(self, target_x: float, target_y: float, dt: float) -> None:
         """Update camera position toward target with dead zone and lerp."""
+        before = (self.x, self.y)
         speed = self._current_follow_speed()
+        self.view.update(dt)
         self._follow(target_x, target_y, dt, speed)
         self._clamp_to_bounds()
+        self._scroll_backdrop(before)
         self._update_shake(dt)
         self._update_punch(dt)
         self._update_zoom(dt)
@@ -155,9 +173,32 @@ class Camera:
         recentring = self._recentre_timer > 0
         dz_x = 0.0 if recentring else CAMERA_DEAD_ZONE_X
         dz_y = 0.0 if recentring else CAMERA_DEAD_ZONE_Y
+        if self.view.cos_sin[1] ** 2 > 0.5:   # room on its side: screen axes swap
+            dz_x, dz_y = dz_y, dz_x
         k = 1.0 - math.exp(-speed * dt)
         self.x += _beyond_dead_zone(target_x - self.x, dz_x) * k
         self.y += _beyond_dead_zone(target_y - self.y, dz_y) * k
+
+    # --- Room Turn ---
+
+    def set_room_turns(self, enabled: bool) -> None:
+        """Switch between turning the room and turning the player."""
+        self._backdrop = self.backdrop_offset if enabled else None
+        self.view.set_enabled(enabled)
+
+    def _scroll_backdrop(self, before: tuple[float, float]) -> None:
+        """Scroll the background by how the view moved on screen, so a turn never moves it."""
+        if self._backdrop is None:
+            return
+        dx, dy = turn(before[0] - self.x, before[1] - self.y, self.view.cos_sin)
+        self._backdrop = (self._backdrop[0] + dx, self._backdrop[1] + dy)
+
+    @property
+    def backdrop_offset(self) -> tuple[float, float]:
+        """Offset that scrolls the background layers (same as `offset` unless the room turns)."""
+        if self._backdrop is None:
+            return self.offset
+        return (self._backdrop[0] + self._shake_offset_x, self._backdrop[1] + self._shake_offset_y)
 
     # --- Gravity Rotation ---
 

@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 
 import constants as C
 from src.rendering.gpu.feel_effects import Hitstop, SpriteFlash, Squash, squash_scale
+from src.rendering.room_view import RoomView
 
 if TYPE_CHECKING:
     from src.rendering.camera import Camera
@@ -64,10 +65,13 @@ def zoomed_screen_point(
     cam_offset: tuple[float, float],
     size: tuple[int, int],
     zoom: float,
+    view: RoomView | None = None,
 ) -> tuple[float, float]:
-    """World point → screen pixels (Y down), including zoom about the screen centre."""
+    """World point → screen pixels (Y down), including room turn and zoom about the centre."""
     cx, cy = size[0] / 2.0, size[1] / 2.0
     sx, sy = x + cam_offset[0], y + cam_offset[1]
+    if view is not None:
+        sx, sy = view.point(sx, sy, size)
     return (cx + (sx - cx) * zoom, cy + (sy - cy) * zoom)
 
 
@@ -209,7 +213,8 @@ class Feel:
         return self.intensity
 
     def distortion_params(self, cam_offset: tuple[float, float],
-                          size: tuple[int, int], zoom: float = 1.0) -> DistortionParams:
+                          size: tuple[int, int], zoom: float = 1.0,
+                          view: RoomView | None = None) -> DistortionParams:
         """Convert active effects to shader parameters in GL framebuffer pixels.
 
         `zoom` is the camera zoom applied at composite time (scaled about the
@@ -223,13 +228,13 @@ class Feel:
         for r in self.ripples:
             radius_frac, amp_frac = ripple_envelope(r.progress)
             amplitude = min(r.strength * C.RIPPLE_AMPLITUDE_PX * amp_frac, C.DISTORTION_MAX_OFFSET_PX)
-            sx, sy = zoomed_screen_point(r.x, r.y, cam_offset, size, zoom)
+            sx, sy = zoomed_screen_point(r.x, r.y, cam_offset, size, zoom, view)
             params.ripples.append((sx, height - sy,
                                    radius_frac * C.RIPPLE_MAX_RADIUS_PX * zoom, amplitude * k))
             peak = max(peak, min(r.strength, 1.0) * amp_frac)
         if self.bend_age is not None:
             amount = bend_envelope(self.bend_age / C.BEND_DURATION)
-            gx, gy = self.bend_dir
+            gx, gy = (0, 1) if view is not None and view.enabled else self.bend_dir
             params.bend = (float(gx), float(-gy), amount * C.BEND_AMPLITUDE_PX * k)
             peak = max(peak, amount)
         params.aberration = peak * C.ABERRATION_MAX_PX * k

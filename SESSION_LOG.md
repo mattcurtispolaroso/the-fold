@@ -177,3 +177,10 @@
 - [Task 4] Jump corner correction: src/physics/collision.py `corner_nudge`, CORNER_CORRECTION_PX = 12. Only while moving against gravity, only into free space (walls and moving platforms count as solid), never when falling. New tests/test_corner_correction.py covers both sides, 4 orientations, the size limit, blocked slides and a 4,000-scene fuzz. Applies to every preset, including Today. 872 tests run, green.
 - [Task 5] 873 tests run, green. Solve scripts now run under all 4 presets in the test suite. Also checked outside the suite: a search solver with live enemies (13/13 rooms, every preset, no hits taken), late-run gravity, and a random-input run at 5x gravity (no physics violations). The Overhang script now walks further before turning. Results in SUMMARY.md.
 - [Follow-up] level_08 fixed (Matt approved): slab x 740 -> 900, width 1020 -> 860. The expected-failure test is gone; a script now covers the room under all 4 presets. Search with live enemies at node 7: solvable on every preset with no damage. 872 tests run, green (46 GPU tests skipped).
+
+## 2026-12-31: Room turn prototype
+- New src/rendering/room_view.py. With F3 open, F5 switches between turning the player (default, unchanged) and turning the room so gravity always points down. Presentation and controls only: physics, levels and solve scripts are untouched.
+- The room (platforms, enemies, lights, particles, ripples) turns in 0.3 s; background layers and HUD stay still. The background scrolls by on-screen camera movement, so a turn never shifts it. Reduced-effects mode cuts instantly.
+- In room-turn mode A/D and left/right always mean left/right on screen, and W/up only jumps (removes the overlap noted in Known bugs).
+- The camera may show 80 px past a room's edge once turned, so the player isn't under the HUD.
+- Works in both renderers (the software one skips the rotation zoom while turned). 13 new tests in tests/test_room_view.py. Full suite: 885 run, 0 skipped, green, including GPU tests under a software OpenGL driver.

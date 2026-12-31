@@ -360,6 +360,12 @@ CHRONO_REGEN_IDLE: float = 0.0    # per second while idle (passive play earns no
 GRAVITY_ROTATION_COST: float = 10.0     # chrono spent per rotation; blocks rotation if insufficient
 ROTATION_COOLDOWN: float = 0.4          # seconds before another rotation is allowed
 
+# --- Room Turn (prototype: F5 with the F3 overlay open; see src/rendering/room_view.py) ---
+ROOM_TURNS_DEFAULT: bool = False      # False: the player turns. True: the room turns, gravity is always down
+ROOM_TURN_DURATION: float = 0.3       # seconds for one turn; keep under ROTATION_COOLDOWN
+ROOM_TURN_FLOOR_MARGIN: float = 80.0  # px the camera may show past the room's edge once turned, so
+                                      # the player isn't standing under the HUD
+
 # --- Gravity Off-Default Drain ---
 # Chrono drains while in non-default gravity; when chrono hits 0, gravity snaps back.
 # Net movement regen (15/s) exceeds drain early game (+5/s), but near singularity

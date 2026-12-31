@@ -7,6 +7,7 @@ animation), runs the screen flow (GameState), and renders.
 """
 from __future__ import annotations
 
+import math
 import os
 import sys
 import time
@@ -49,6 +50,7 @@ from src.rendering.hud import (
 )
 from src.rendering.interpolation import RenderInterpolator, step_alpha
 from src.rendering.loader import load_background, load_font
+from src.rendering.room_view import RoomView
 from src.rendering.screens import (
     draw_death_screen, draw_hole_screen, draw_node_map, draw_reward_screen, draw_start_screen,
     draw_win_screen,
@@ -128,10 +130,15 @@ def _open_gl_window(width: int, height: int) -> pygame.Surface:
     return pygame.display.set_mode((width, height), flags)
 
 
-def _held_axes(keys: object) -> tuple[int, int]:
-    """(move_x, move_y) from held keys: A/D or ←/→, and W/S or ↑/↓."""
+def _held_axes(keys: object, view: RoomView | None = None) -> tuple[int, int]:
+    """(move_x, move_y) from held keys: A/D or ←/→, and W/S or ↑/↓.
+
+    When the room turns, left/right always means left/right on screen and W/↑ only jumps.
+    """
     move_x = -1 if (keys[pygame.K_LEFT] or keys[pygame.K_a]) else (
         1 if (keys[pygame.K_RIGHT] or keys[pygame.K_d]) else 0)
+    if view is not None and view.enabled:
+        return view.world_axes(move_x)
     move_y = -1 if (keys[pygame.K_UP] or keys[pygame.K_w]) else (
         1 if (keys[pygame.K_DOWN] or keys[pygame.K_s]) else 0)
     return move_x, move_y
@@ -202,6 +209,7 @@ def _reset_presentation(world: World, pres: Presentation, flow: Flow) -> None:
     pres.interp.snap()
     pres.camera.set_bounds(world.level.level_width, world.level.level_height)
     pres.camera.x, pres.camera.y = world.level.spawn
+    pres.camera.view.snap(tuple(world.player.gravity_dir))
     pres.feel.reset()
     _update_helmet(world, pres)
     flow.accumulator = flow.flash_timer = 0.0
@@ -224,6 +232,7 @@ def _present_step(ev: StepEvents, world: World, pres: Presentation, flow: Flow) 
         pres.logger.log_physics_violation("gravity", f"combined multiplier clamped to {world.gravity_mult:.2f}")
     if ev.rotated is not None:
         pres.camera.on_gravity_rotate()
+        pres.camera.view.turn_to(tuple(p.gravity_dir), instant=pres.feel.reduced_effects)
         pres.feel.rotation_cinematic()
         pres.feel.shake(ROTATE_SHAKE_INTENSITY, ROTATE_SHAKE_DURATION)
         pres.feel.gravity_bend(p.gravity_dir)
@@ -266,7 +275,7 @@ def _simulate(world: World, pres: Presentation, flow: Flow, inputs: InputBuffer,
               history: deque, registry: object) -> None:
     """Run every physics step owed this frame, presenting each; handle death and goal."""
     keys = pygame.key.get_pressed()
-    inputs.set_held(*_held_axes(keys), jump=any(keys[k] for k in JUMP_KEYS))
+    inputs.set_held(*_held_axes(keys, pres.camera.view), jump=any(keys[k] for k in JUMP_KEYS))
     while flow.accumulator >= PHYSICS_DT:
         pres.interp.begin_step(world.player, world.active_enemies)
         started = time.perf_counter()
@@ -405,6 +414,9 @@ def _on_playing_key(key: int, world: World, pres: Presentation, flow: Flow,
         flow.debug_draw = not flow.debug_draw
     elif flow.debug_draw and key == pygame.K_F4:
         pres.logger.log_event(f"Jump preset: {feel_presets.cycle().name}")
+    elif flow.debug_draw and key == pygame.K_F5:
+        pres.camera.set_room_turns(not pres.camera.view.enabled)
+        pres.logger.log_event(f"Room turns: {pres.camera.view.enabled}")
     elif flow.debug_draw and gpu_post is not None and post_pass_for_key(key):
         gpu_post.toggle(post_pass_for_key(key))
     elif flow.debug_draw and key == REDUCED_EFFECTS_KEY:
@@ -495,7 +507,8 @@ def _draw_overlays(surf: pygame.Surface, gfx: Gfx, world: World, pres: Presentat
     draw_hud(surf, gfx.font, world.player, td.active_timer, td.cooldown_timer, WIDTH, HEIGHT,
              in_anomaly=world.anomaly_pending)
     if flow.debug_draw:
-        draw_debug_overlay(surf, gfx.font, world.player, pres.camera.offset, HEIGHT)
+        draw_debug_overlay(surf, gfx.font, world.player, pres.camera.offset, HEIGHT,
+                           pres.camera.view)
 
 
 def _render_gpu_world(gfx: Gfx, world: World, pres: Presentation, flow: Flow) -> None:
@@ -503,16 +516,19 @@ def _render_gpu_world(gfx: Gfx, world: World, pres: Presentation, flow: Flow) ->
     cam, lvl = pres.camera, world.level
     gfx.parallax.profiling = flow.debug_draw
     gfx.parallax.begin_frame()
-    gfx.parallax.draw_image_layers(cam.offset, lvl.level_data.layer_scrolls)
+    gfx.parallax.draw_image_layers(cam.backdrop_offset, lvl.level_data.layer_scrolls)
+    gfx.batch.set_view(cam.view.cos_sin)
+    gfx.particles.set_view(cam.view.cos_sin)
     with gfx.parallax.target("play"):
         gpu_draw_world(gfx.batch, gfx.atlas, lvl, world.active_enemies, pres.animator,
                        world.player, flow.player_state, cam.offset, pres.feel,
                        pres.interp, flow.render_alpha)
         gfx.particles.draw(pres.particles, cam.offset)
+    gfx.batch.set_view((1.0, 0.0))
     with gfx.parallax.timed(LIGHT_TIMING_KEY):
-        light_tex = gfx.lights.render(lvl.level_data.lights, flow.draw_pos, cam.offset)
+        light_tex = gfx.lights.render(lvl.level_data.lights, flow.draw_pos, cam.offset, cam.view)
     gfx.parallax.composite(gfx.post.begin_scene(), light_tex, cam.zoom)
-    gfx.post.set_distortion(pres.feel.distortion_params(cam.offset, (WIDTH, HEIGHT), cam.zoom))
+    gfx.post.set_distortion(pres.feel.distortion_params(cam.offset, (WIDTH, HEIGHT), cam.zoom, cam.view))
     gfx.post.render(gfx.gpu_ctx.ctx.screen)
     stability = world.run_state.fold_stability
     if stability < FOLD_TINT_THRESHOLD:
@@ -529,9 +545,31 @@ def _render_gpu_world(gfx: Gfx, world: World, pres: Presentation, flow: Flow) ->
     gfx.batch.draw_fullscreen_surface(hud)
 
 
+def _render_software_turned_room(gfx: Gfx, world: World, pres: Presentation, flow: Flow) -> None:
+    """Software path with the room turned: still background, rotated room (no rotation zoom)."""
+    cam = pres.camera
+    side = math.ceil(math.hypot(WIDTH, HEIGHT))    # big enough that no corner is empty mid-turn
+    room = gfx.surfaces.setdefault("room", pygame.Surface((side, side)))
+    room.set_colorkey((0, 0, 0))
+    offset = (cam.offset[0] + (side - WIDTH) / 2, cam.offset[1] + (side - HEIGHT) / 2)
+    draw_world(room, None, world.level, world.active_enemies, pres.animator, world.player,
+               flow.player_state, offset, flow.debug_draw, flow.draw_pos)
+    pres.particles.draw(room, offset)
+    turned = pygame.transform.rotate(room, -math.degrees(cam.view.angle))
+    gfx.screen.fill((0, 0, 0))
+    if gfx.background:
+        gfx.screen.blit(gfx.background, (0, 0))
+    gfx.screen.blit(turned, turned.get_rect(center=(WIDTH // 2, HEIGHT // 2)))
+
+
 def _render_software_world(gfx: Gfx, world: World, pres: Presentation, flow: Flow) -> None:
     """Software path: world (scaled during the rotation zoom), particles, tint, overlays."""
     cam, screen = pres.camera, gfx.screen
+    if cam.view.angle != 0.0:
+        _render_software_turned_room(gfx, world, pres, flow)
+        draw_fold_tint(screen, gfx.surfaces["tint"], world.run_state.fold_stability)
+        _draw_overlays(screen, gfx, world, pres, flow)
+        return
     args = (gfx.background, world.level, world.active_enemies, pres.animator, world.player,
             flow.player_state, cam.offset, flow.debug_draw, flow.draw_pos)
     if abs(cam.zoom - 1.0) > SOFTWARE_ZOOM_EPSILON:

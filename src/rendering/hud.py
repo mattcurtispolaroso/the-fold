@@ -14,6 +14,7 @@ from src.entities.player import Player
 from src.levels.level_renderer import LevelRenderer
 from src.physics.feel_presets import active as active_feel
 from src.rendering.animation import PlayerAnimator, PlayerState
+from src.rendering.room_view import RoomView
 
 _BLACK = (0, 0, 0)
 _BLUE = (50, 80, 180)
@@ -58,16 +59,21 @@ def draw_debug_overlay(
     player: Player,
     cam_offset: tuple[float, float],
     screen_height: int,
+    view: RoomView | None = None,
 ) -> None:
     """Draw physics collision rect and resource bars (debug mode only)."""
+    view = view or RoomView(enabled=False)
+    size = screen.get_size()
     ox, oy = cam_offset
     dr = pygame.Rect(
         int(player.px - player.player_w / 2 + ox),
         int(player.py - player.player_h / 2 + oy),
         player.player_w, player.player_h,
     )
-    pygame.draw.rect(screen, (255, 0, 0), dr, 2)
-    pygame.draw.circle(screen, (0, 255, 0), (int(player.px + ox), int(player.py + oy)), 4)
+    corners = [view.point(*c, size) for c in (dr.topleft, dr.topright, dr.bottomright, dr.bottomleft)]
+    pygame.draw.polygon(screen, (255, 0, 0), corners, 2)
+    centre = view.point(player.px + ox, player.py + oy, size)
+    pygame.draw.circle(screen, (0, 255, 0), (int(centre[0]), int(centre[1])), 4)
     cr_pct = player.chrono_reserve / C.CHRONO_RESERVE_MAX
     pygame.draw.rect(screen, (40, 40, 60), (10, screen_height - 30, 200, 14))
     pygame.draw.rect(screen, (80, 180, 255), (10, screen_height - 30, int(200 * cr_pct), 14))
@@ -81,6 +87,9 @@ def draw_debug_overlay(
     screen.blit(ai_surf, (10, screen_height - 60))
     feel_surf = font.render(f"[F4] JUMP: {active_feel().name}", True, (255, 220, 120))
     screen.blit(feel_surf, (10, screen_height - 130))
+    turns = "room" if view.enabled else "player"
+    turn_surf = font.render(f"[F5] TURNS: {turns}", True, (255, 220, 120))
+    screen.blit(turn_surf, (10, screen_height - 160))
 
 
 def draw_flash_overlay(
