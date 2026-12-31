@@ -301,3 +301,20 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] The Overhang: is the double-tap of R readable, or disorienting?
 - [ ] Ten minutes in room mode: any queasiness?
 - [ ] Rooms that start sideways or upside down (anomaly_02, 03, 04) look right-way-up in room mode: is that a loss?
+
+### G1 Star chart routes (2026-12-31)
+- [ ] Start a run: the star chart shows 8 rows of 3 nodes and the singularity on top; the middle bottom node is highlighted
+- [ ] A/D and Left/Right move the highlight only between nodes you can reach; it stops at the ends
+- [ ] Nodes reachable from the highlighted one light up; the route you've travelled is a thick bright line
+- [ ] The description under the chart matches the highlighted node (combat reward, anomaly risk, rest heal)
+- [ ] Anomaly nodes all look identical: nothing on the chart hints white or black
+- [ ] Pick a combat node: it plays a level of the right difficulty; the reward screen follows
+- [ ] Pick an anomaly node: it plays a puzzle room, then reveals white or black; no room repeats in a run
+- [ ] Pick a rest node: the rest screen shows the heal; it heals fully early, +1 from row 6 on; stability doesn't change
+- [ ] Integrity carries over between rooms (take a hit, finish the room, check the header on the chart)
+- [ ] A black hole at 1 integrity leaves you at 1, not 0
+- [ ] Dying (integrity 0) respawns you with 3 integrity and costs 15 stability
+- [ ] After row 8, ENTER faces the singularity and shows the win screen
+- [ ] Owned items still show on the chart screen
+- [ ] Is choosing a route interesting? Do you ever take an anomaly on purpose? (the point of G1)
+- [ ] GPU and software renderers both show the chart correctly

@@ -28,7 +28,7 @@ Files: `src/rendering/screens.py`, `constants.py`, `main.py`, tests
 Full spec: "Node map rework: two columns" in `DECISIONS_NEEDED.md` (Matt, 2026-11-07). In short:
 
 - **Header:** title, integrity, chrono, fold stability
-- **Left:** the 9 nodes, past ones greyed, current one highlighted
+- **Left:** the star chart (G1, 2026-12-31). `star_chart.draw_chart()` already draws into any rectangle; give it the left column instead of the old 9-line list
 - **Right:** abilities with chrono costs, then modifiers (n/6) with name, rank and description, then artifacts with name and description
 - **Fit:** 9 items at 800×600, names in the current font size, descriptions smaller, wrapped to 1–2 lines
 
@@ -42,6 +42,8 @@ Screens must stay pure draws: pass values in, and never import from systems.
 **Tests:** 9 items with the longest descriptions fit on screen, nothing is cut off, and an empty build draws cleanly. Save screenshots of the empty, 3-item and 9-item versions to `docs/playtest/screens/` for Matt to review.
 
 ## Task 3: Health carries over between rooms
+
+**Done 2026-12-31** in the G1 session (commit 665c744). Skip this task.
 
 Files: `src/entities/player.py`, `src/systems/world.py`, `main.py`, tests
 

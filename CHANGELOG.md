@@ -14,6 +14,25 @@ Detail lives elsewhere:
 
 ---
 
+## 2026-12-31: G1 Star chart routes
+
+**Built**
+- **Star chart** (`src/data/run_map.py`): each run is a seeded chart of 8 depths × 3 lanes, then the singularity. Nodes are combat, anomaly (hole) or rest; links run straight up and sometimes to a neighbouring lane, never crossing. The run is still 9 nodes, so the pressure curve is unchanged.
+- **Route choice:** the node map is now the chart (`src/rendering/star_chart.py`). A/D pick among reachable nodes, ENTER commits. Holes are now an optional, blind risk instead of fixed slots.
+- **Rest points** (`src/systems/rest.py`): restore integrity fully, or +1 near the singularity (pressure ≥ 0.6). Never restore fold stability.
+- **Integrity carries over between rooms** (decision 12, finally built). New runs and death respawns restore 3; black holes never drop below 1.
+- Combat level difficulty follows depth; a route never plays the same level twice in a row. Anomaly rooms are dealt per hole the route enters, so the no-repeat rule holds for any route.
+
+**Fixed**
+- Integrity was refilled on every room load, wiping white-hole heals and black-hole damage. The docs wrongly said carry-over was built.
+- Information Paradox could heal at the integrity floor; it now restores exactly what the black hole took.
+
+**Decided**
+- G1 built ahead of the M4 playtest (Matt), so testers can judge the hole gamble as a real choice.
+- Chart shape, node mix, rest heal and combat tiers: conservative defaults, listed in `DECISIONS_NEEDED.md` for Matt to change.
+
+Tests: 934 passing.
+
 ## 2026-12-31: Room-turn prototype
 
 **Built**
@@ -43,7 +62,7 @@ Tests: 885 passing.
 - **Jump presets:** Today / Gentle / Middle / Snappy (`src/physics/feel_presets.py`). Default is Today (the arc is unchanged).
 - **Corner correction:** up to 12 px around a corner when moving against gravity, in all 4 orientations (`collision.corner_nudge`).
 - **Anomaly picker:** `pick_anomaly_room` shuffles once per seed and deals without repeats.
-- **Health carry-over:** integrity carries over between rooms.
+- **Health carry-over:** decided and specced (`PLAYTEST_BUILD_BRIEF.md` Task 3). It was not actually built until 2026-12-31 (G1 session).
 - **Playtest kit and briefs**
   - Playtest kit in `docs/playtest/`.
   - `PLAYTEST_BUILD_BRIEF.md`.

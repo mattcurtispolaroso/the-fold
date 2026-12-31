@@ -2,11 +2,11 @@
 
 How the code is put together today, and the rules that keep it that way. Read this before any structural change. The intended final module map (Modules 1–19) is in `CLAUDE.md` under "Full Module Architecture". This file describes what actually exists.
 
-Snapshot: 2026-12-31.
-- `src/`: ~7,750 lines.
+Snapshot: 2026-12-31 (after G1).
+- `src/`: ~8,100 lines.
 - `main.py`: 728 lines.
 - `constants.py`: 459 lines.
-- Tests: 885.
+- Tests: 934.
 
 ## 1. Big picture
 
@@ -56,11 +56,11 @@ src/
   levels/             level_data (load + validate JSON), level_renderer, light_data
   entities/           player, enemy (Temporal Echo), fold_predator, anchored
   systems/            world, world_phases, world_snapshot, input_frame, game_state,
-                      events, combat, spacetime, level_generator, logging_manager,
+                      events, combat, spacetime, level_generator, rest, logging_manager,
                       items/ (registry, manager, effects, offers)
-  data/               run_state, save_manager, items (pure dataclasses / IO)
+  data/               run_state, run_map (star chart + its seeded generator), save_manager, items
   rendering/          camera, interpolation, animation, puppet, puppet_anim, helmet,
-                      hud, screens, vfx, room_view, sprite_sheet, loader
+                      hud, screens, star_chart, vfx, room_view, sprite_sheet, loader
   rendering/gpu/      context, atlas, sprite_batch, world_draw, layer, layer_images,
                       light_buffer, post_stack, lut, feel, feel_effects, particles,
                       shader_source, debug_overlay
@@ -105,13 +105,16 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
 - Edge presses are never lost, even when several render frames pass between steps.
 
 **Flow:**
-- `GameState` (START, NODE_MAP, PLAYING, REWARD, HOLE_ENCOUNTER, DEAD, WIN) is a small state machine held in `main.py`'s `Flow`.
+- `GameState` (START, NODE_MAP, PLAYING, REWARD, HOLE_ENCOUNTER, REST, DEAD, WIN) is a small state machine held in `main.py`'s `Flow`.
 - `World` simulates only in PLAYING.
 
-**Run structure:**
-- `RunState` (in `src/data/run_state.py`) tracks fold stability, node index and seed.
-- `constants.NODE_SEQUENCE` defines 9 nodes: combat and hole alternating, then the singularity.
-- Hole nodes draw an anomaly room from `level_generator.pick_anomaly_room`, which shuffles once per seed and never repeats a room while unused ones remain.
+**Run structure (star chart, G1):**
+- `RunState` (in `src/data/run_state.py`) tracks fold stability, the depth reached (`current_node_idx`), the seed, the chart (`run_map`) and the route (`path`, one lane per depth).
+- `RunMap.generate(seed)` (in `src/data/run_map.py`) builds 8 depths × 3 lanes of `MapNode`s (combat, hole or rest), then the singularity. Each node links straight up and sometimes to a neighbouring lane, so every node is reachable and links never cross. Combat nodes carry their level (tier follows depth); hole nodes carry their hidden white/black outcome.
+- On the node map the player picks among `RunState.choices()` (A/D, ENTER). `choose()` raises on an unreachable lane. The run is always 9 nodes long, so `singularity_pressure` is unchanged.
+- Hole nodes load an anomaly room from `level_generator.pick_anomaly_room(seed, hole_slot)`, where the slot is how many holes this route has entered. Rooms are shuffled once per seed, so none repeats while unused ones remain.
+- Rest nodes heal through `systems/rest.py` (full early, +1 from pressure 0.6), then show the REST screen.
+- **Integrity carries over between rooms** (`World.load_level` keeps it; new run and death respawn restore it). Chrono refills every room.
 
 **Items:**
 - `items/registry` loads the JSON.
@@ -166,7 +169,7 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
 - **Clips:** `puppet_anim.py` plays clips from `player_puppet.json`. Keyframed joint angles are eased, cross-faded over 0.12 s, and grounded so the lowest foot stays on the floor.
 - **Angle convention:** positive means counter-clockwise on screen, which swings a hanging limb forward. Knees are negative; a forward torso lean is negative.
 
-**Menus and HUD:** `hud.py` and `screens.py` are pure draws. Pass values in; never import systems.
+**Menus and HUD:** `hud.py`, `screens.py` and `star_chart.py` (the node map) are pure draws. Pass values in; never import systems or data. `star_chart.py` reads run state duck-typed and draws the chart into a rectangle, so a later two-column layout can reuse it.
 
 ## 6. Data and content
 
@@ -226,6 +229,7 @@ Target, from `CLAUDE.md`:
 | A modifier, artifact or resonance | Add a JSON entry in `assets/data/items/`; add an effect handler in `items/effects.py` only for a new effect type |
 | An enemy type | Add a class in `src/entities/` (patrol/detect/chase state machine, `on_gravity_rotate`, Time Dilation response), plus a type name for level JSON in `world.spawn_enemies` |
 | An animation clip | Add a clip in `player_puppet.json`, mapped in `puppet_anim.STATE_CLIPS` |
+| A node type on the star chart | Add a `NodeType`, a roll in `run_map._layer_kinds`, a shape in `star_chart._draw_shape`, and a branch in `main._on_enter_key` |
 | A tunable | Add it to `constants.py`; never a literal in logic |
 | A post effect | Add a shader in `shaders/` and a pass in `post_stack.py`, with a reduced-effects intensity |
 | Parallax art | Drop PNGs into `assets/backgrounds/layers/`; no code change |
