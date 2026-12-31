@@ -11,6 +11,7 @@ Always use the Conda base Python environment, never `/usr/bin/python3`. Run test
 ## Key Files
 
 - `ROADMAP.md` — milestones, current sprint, known bugs, decisions log. Read before starting any task.
+- `docs/art/ART_BIBLE.md` — visual style, palette, the Agent, animation and juice. Read before any art, VFX, animation or UI work. It replaces the April style guide in `PROMPT_LIBRARY.md`. It is a copy: don't edit it (the link to Matt's master is at the top). Known conflicts, ask Matt instead of picking a side: the bible keeps amber for threats and bans glow on the player, while the resource systems below use an amber suit glow for health; the bible says 1920×1080 internal, while the game runs at 800×600.
 - `main.py` — entry point and game loop orchestrator
 - `src/` — game modules (physics, levels, rendering, systems)
 - `test_game.py` — test runner; discovers all tests in `tests/` (unittest, runs headless)
