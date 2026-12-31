@@ -21,7 +21,8 @@ from constants import (
     FOLD_TINT_MAX_ALPHA, FOLD_TINT_THRESHOLD, HARD_LAND_FLASH_DURATION, HARD_LAND_HITSTOP,
     HARD_LAND_PUNCH_DURATION, HARD_LAND_PUNCH_MAGNITUDE, HARD_LAND_SQUASH, HIT_FLASH_COLOR,
     HIT_FLASH_DURATION, HIT_HITSTOP, HIT_SHAKE_DURATION, HIT_SHAKE_INTENSITY,
-    HOLE_ENCOUNTER_PHASE1_DURATION, HOLE_ENCOUNTER_PHASE2_DURATION, JUMP_STRETCH, LAND_SQUASH,
+    HOLE_ENCOUNTER_PHASE1_DURATION, HOLE_ENCOUNTER_PHASE2_DURATION, INTEGRITY_FLOOR_BETWEEN_ROOMS,
+    JUMP_STRETCH, LAND_SQUASH,
     LUT_SIZE, MAX_RENDER_FPS, MODIFIER_CAP, PHYSICS_DT, PHYSICS_WATCHDOG_ENABLED,
     PHYSICS_WATCHDOG_THRESHOLD_MS, ROTATE_SHAKE_DURATION, ROTATE_SHAKE_INTENSITY,
     ROTATION_BLOCKED_SHAKE_DURATION, ROTATION_BLOCKED_SHAKE_INTENSITY, ROTATION_FLASH_DURATION,
@@ -159,17 +160,19 @@ def _owned_item_list(run_state: object) -> list:
     return [OwnedItem(id=e["id"], rank=e.get("rank", 1)) for e in run_state.owned_items]
 
 
-def _apply_hole_consequences(run_state: object, player: object, is_white: bool) -> None:
-    """Apply resource consequences when entering a hole encounter."""
+def _apply_hole_consequences(run_state: object, player: object, is_white: bool) -> int:
+    """Apply resource consequences of a resolved hole. Returns the integrity lost (0 or 1)."""
+    before = player.anchor_integrity
     if is_white:
         player.anchor_integrity = ANCHOR_INTEGRITY_MAX
         run_state.fold_stability = min(
             FOLD_STABILITY_MAX, run_state.fold_stability + WHITE_HOLE_STABILITY_RESTORE)
     else:
-        player.anchor_integrity = max(0, player.anchor_integrity - 1)
+        player.anchor_integrity = max(INTEGRITY_FLOOR_BETWEEN_ROOMS, player.anchor_integrity - 1)
         run_state.fold_stability = max(0.0, run_state.fold_stability - BLACK_HOLE_STABILITY_COST)
         run_state.deaths += 1
         run_state.last_death_cause = "black hole"
+    return max(0, before - player.anchor_integrity)
 
 
 def _apply_offer(offer: object, run_state: object, item_manager: object, item_registry: object) -> None:
@@ -320,8 +323,8 @@ def _on_goal(world: World, flow: Flow, registry: object) -> None:
     world.bus.emit(GameEvent.ROOM_CLEARED)
     if world.anomaly_pending:
         flow.hole_is_white = rs.current_hole_is_white()
-        _apply_hole_consequences(rs, world.player, flow.hole_is_white)
-        world.bus.emit(GameEvent.HOLE_RESOLVED, is_white=flow.hole_is_white)
+        lost = _apply_hole_consequences(rs, world.player, flow.hole_is_white)
+        world.bus.emit(GameEvent.HOLE_RESOLVED, is_white=flow.hole_is_white, integrity_lost=lost)
         flow.hole_timer = HOLE_ENCOUNTER_PHASE1_DURATION + HOLE_ENCOUNTER_PHASE2_DURATION
         world.anomaly_pending = False
         flow.state = GameState.HOLE_ENCOUNTER

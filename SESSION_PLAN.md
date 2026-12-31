@@ -1,14 +1,14 @@
-# Session Plan: Movement session (2026-12-30)
+# Session Plan: G1 Star chart routes (2026-12-31)
 
-Source: `MOVEMENT_SESSION_BRIEF.md`. One commit per task.
+Plan and the conservative design choices are in `DECISIONS_NEEDED.md` → "G1 Star chart routes". One commit per task.
 
 | Task | Done when |
 |---|---|
-| 0. Spawn cleanup | Levels 05-08 spawn y = 772, valid without engine correction; decision 11 closed |
-| 1. Solve tests | All 14 rooms have a scripted solve test on current physics |
-| 2. Lighter peak gravity | Applies near the peak only while jump is held; buffered tap gives a short hop; all 4 orientations |
-| 3. Three presets | Today / Gentle / Middle / Snappy switch with F4 while F3 is open; name shown in overlay |
-| 4. Corner correction | Small head clips nudge the player around corners; both sides, all 4 orientations |
-| 5. Recheck rooms | Room x preset table in SUMMARY.md; level_04 still needs Time Dilation; rotation rooms still need rotation |
+| 0. Health carries over | Integrity survives room loads; new run / death respawn gives 3; black hole floor 1 |
+| 1. Run map data | Seeded 8 × 3 chart; every node reachable; real choice at every depth after the first |
+| 2. Run state on the map | Type, level, hole outcome, anomaly room come from the chosen path; pressure unchanged; determinism kept |
+| 3. Star chart screen | Left/Right/A/D select, ENTER commits, description shows the risk; drawn in a rect |
+| 4. Rest points | Rest heals (3, or +1 from depth 6), shows a screen, advances |
+| 5. Verify and close | Full run driven through real `main()`; docs updated |
 
-Not in scope: dash, wall jump, level edits beyond Task 0, enemies, art, choosing the final preset.
+Not in scope: merchant, hole hints, chart art.

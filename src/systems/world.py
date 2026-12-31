@@ -14,7 +14,8 @@ import logging
 from dataclasses import dataclass, field
 
 from constants import (
-    COYOTE_TIME, FOLD_STABILITY_INTEGRITY_COST, ROTATION_SAFE_SEARCH_PX, TEMPORAL_ECHO_SPEED,
+    ANCHOR_INTEGRITY_MAX, COYOTE_TIME, FOLD_STABILITY_INTEGRITY_COST, INTEGRITY_FLOOR_BETWEEN_ROOMS,
+    ROTATION_SAFE_SEARCH_PX, TEMPORAL_ECHO_SPEED,
     VALIDATION_EJECT_SEARCH_PX,
 )
 from src.data.run_state import RunState
@@ -82,10 +83,16 @@ class World:
     # --- Level and run lifecycle ---
 
     def load_level(self, path: str, anomaly: bool = False, announce: bool = True) -> None:
-        """Load a level and put the player, enemies and timers at a fresh start."""
+        """Load a level and put the player, enemies and timers at a fresh start.
+
+        Integrity carries over from the last room (Matt, decision 12); chrono
+        refills. Only a new run or a death respawn restores integrity.
+        """
+        kept_integrity = max(INTEGRITY_FLOOR_BETWEEN_ROOMS, self.player.anchor_integrity)
         self.level.load(path)
         self.anomaly_pending = anomaly
         self.respawn()
+        self.player.anchor_integrity = kept_integrity
         if announce:
             self.bus.emit(GameEvent.ROOM_ENTERED)
 
@@ -123,6 +130,7 @@ class World:
     def new_run(self, seed: int | None = None) -> None:
         """Start a fresh run. RunState is updated IN PLACE so item effects keep a live reference."""
         self.run_state.__dict__.update(RunState.new_run(seed).__dict__)
+        self.player.anchor_integrity = ANCHOR_INTEGRITY_MAX
         self.item_manager.reset()
         self.item_manager.sync_owned([])
 

@@ -352,6 +352,7 @@ TEMPORAL_ECHO_COLOR: tuple = (80, 220, 220)  # cyan
 
 # --- Anchor Integrity (personal survival — 3-hit pool) ---
 ANCHOR_INTEGRITY_MAX: int = 3
+INTEGRITY_FLOOR_BETWEEN_ROOMS: int = 1   # carried integrity never starts a room below this (decision 12)
 
 # --- Chrono Reserve (ability fuel resource) ---
 CHRONO_RESERVE_MAX: float = 100.0

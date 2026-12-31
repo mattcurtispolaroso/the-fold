@@ -1,5 +1,33 @@
 # Decisions Needed — Code Quality Audit
 
+## G1 Star chart routes (plan, 2026-12-31; Matt asked for G1)
+
+**Goal:** the run becomes a route you choose. Holes become an optional risk, and rest points appear. Run length and the difficulty curve stay as they are.
+
+**Found first:** health carry-over (decision 12) was never built, because `Player.reset()` still refills integrity on every room load. Rest points and hole damage mean nothing without it, so it's Task 0. It follows `PLAYTEST_BUILD_BRIEF.md` Task 3 exactly.
+
+| Task | Files | Done when |
+|---|---|---|
+| 0. Health carries over | `src/systems/world.py`, `main.py`, tests | Integrity survives room loads. A new run or a death respawn gives 3. Black holes never drop below 1. |
+| 1. Run map data | `src/data/run_map.py` (new), `constants.py`, tests | A seeded 8-depth × 3-lane chart; every node reachable; every layer after the first offers a real choice |
+| 2. Run state on the map | `src/data/run_state.py`, `src/systems/level_generator.py`, tests | Node type, combat level, hole outcome and anomaly room come from the chosen path; pressure curve unchanged |
+| 3. Star chart screen | `src/rendering/star_chart.py` (new), `src/rendering/screens.py`, `main.py`, tests | Left/Right (A/D) picks among reachable nodes, ENTER commits; the selected node's description shows the risk |
+| 4. Rest points | `src/systems/game_state.py`, `src/rendering/screens.py`, `main.py`, `constants.py`, tests | Choosing a rest restores integrity (less near the singularity), shows a screen, advances |
+
+**Conservative choices made (Matt can change any of them; all are constants):**
+- **Chart shape.** 8 playable depths plus the singularity, so the run is still 9 nodes long and `singularity_pressure` is unchanged. Each depth has 3 lanes. A node always links to the same lane above, and with 50% chance to one neighbouring lane.
+- **Node mix.**
+  - Depth 1 is all combat, so the first room still gives a reward.
+  - After that, each node is combat 50%, hole 35%, rest 15%.
+  - Rests appear only at depths 3–7, at most one per depth.
+  - Every depth after the first has at least two different node types.
+- **Combat difficulty follows depth,** not combat count. Depths 1–2 use levels 1–2, depths 3–4 use levels 3–4, and so on, the same tiers as before. The two depths in a tier use different levels, so a run never plays the same level twice in a row.
+- **Holes are 50/50 white/black,** seeded per node. They look identical on the chart, so the gamble stays blind. Environmental hints are G5.
+- **Rest restores integrity to 3.** From depth 6 on (pressure ≥ 0.6), it restores only +1. That's the "near the singularity, rest heals less" rule in `CLAUDE.md`. Rests never restore fold stability.
+- **Layout.** The chart is vertical, start at the bottom and singularity at the top, drawn into a rectangle. The planned two-column node map can then put it in its left column. The owned-items line stays as it is. **Note for `PLAYTEST_BUILD_BRIEF.md` Task 2:** its left column is now this chart, not a 9-line list.
+
+**Not in scope:** merchant (G4), hole hints (G5), chart art or animation (text glyphs only, per the placeholder-art decision).
+
 ## Movement session: Celeste-style feel (plan, 2026-12-30)
 
 Approved plan: `MOVEMENT_SESSION_BRIEF.md` (Matt). Files touched:

@@ -150,10 +150,15 @@ def _grant_iframes_on_phase(result: Any, ctx: EffectContext, params: dict, **_: 
 
 
 def _ctc_undo_integrity_loss(result: Any, ctx: EffectContext, params: dict, **kwargs: Any) -> None:
-    """Undo integrity loss from a black hole without spending CTC's room charge (Information Paradox)."""
+    """Undo integrity loss from a black hole without spending CTC's room charge (Information Paradox).
+
+    Restores exactly what the hole took: nothing when the integrity floor
+    already stopped the loss, so the resonance can't turn a black hole into a heal.
+    """
     is_white = bool(kwargs.get("is_white", False))
     if not is_white:
-        ctx.player.anchor_integrity = min(ctx.player.anchor_integrity + 1, 3)
+        lost = int(kwargs.get("integrity_lost", 1))
+        ctx.player.anchor_integrity = min(ctx.player.anchor_integrity + lost, 3)
 
 
 # --- Registry ---
