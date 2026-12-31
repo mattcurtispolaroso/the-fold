@@ -304,7 +304,9 @@ MAX_ACTIVE_ABILITIES: int = 10
 MODIFIER_CAP: int = 6
 HAWKING_RADIUS: float = 200.0
 PARADOX_OFFER_CHANCE: float = 0.15
-DEBUG_ITEMS: bool = True
+DEV_KEYS_ENV_VAR: str = "FOLD_DEV_KEYS"  # =1 forces developer keys on, =0 off (default: on from source, off when built)
+ESC_CONFIRM_WINDOW: float = 2.0          # seconds to press Esc again to quit when developer keys are off
+ESC_CONFIRM_TEXT: str = "Press Esc again to quit"
 ARTIFACT_COST_PENROSE_DIAGRAM: float = 10.0
 ARTIFACT_COST_KERR_RING: float = 20.0
 ARTIFACT_COST_HAWKING_EMITTER: float = 25.0

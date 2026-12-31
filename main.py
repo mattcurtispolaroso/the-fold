@@ -17,7 +17,8 @@ from dataclasses import dataclass, field
 import pygame
 
 from constants import (
-    ANCHOR_INTEGRITY_MAX, BLACK_HOLE_STABILITY_COST, DEBUG_ITEMS, FOLD_STABILITY_MAX,
+    ANCHOR_INTEGRITY_MAX, BLACK_HOLE_STABILITY_COST, ESC_CONFIRM_TEXT, ESC_CONFIRM_WINDOW,
+    FOLD_STABILITY_MAX,
     FOLD_TINT_MAX_ALPHA, FOLD_TINT_THRESHOLD, HARD_LAND_FLASH_DURATION, HARD_LAND_HITSTOP,
     HARD_LAND_PUNCH_DURATION, HARD_LAND_PUNCH_MAGNITUDE, HARD_LAND_SQUASH, HIT_FLASH_COLOR,
     HIT_FLASH_DURATION, HIT_HITSTOP, HIT_SHAKE_DURATION, HIT_SHAKE_INTENSITY,
@@ -61,6 +62,7 @@ from src.rendering.screens import (
 )
 from src.rendering.star_chart import draw_node_map
 from src.rendering.vfx import ParticlePool
+from src.systems.dev_keys import dev_keys_enabled, esc_should_quit
 from src.systems.events import EventBus, GameEvent
 from src.systems.game_state import GameState
 from src.systems.input_frame import InputBuffer
@@ -110,6 +112,8 @@ class Flow:
     pending_node_advance: bool = False
     map_lane: int | None = None       # lane highlighted on the star chart (None: default)
     rest_healed: int = 0              # integrity gained at the last rest point
+    dev_keys: bool = True             # Tab, F, F3, J, V, number toggles (off in the built app)
+    quit_confirm_timer: float = 0.0   # Esc pressed once; a second press inside this window quits
     current_level_idx: int = 0
     watchdog_strikes: int = 0
     render_alpha: float = 1.0
@@ -210,7 +214,7 @@ def _is_modifier(item_registry: object, item_id: str) -> bool:
 
 
 def _grant_debug_items(run_state: object, item_manager: object, item_registry: object) -> None:
-    """Grant one of each item at rank 1 for playtesting. Only active when DEBUG_ITEMS=True."""
+    """Grant one of each item at rank 1 for playtesting (developer key F)."""
     owned = [OwnedItem(id=defn.id, rank=1) for defn in item_registry.all_items()]
     run_state.owned_items = [{"id": o.id, "rank": o.rank} for o in owned]
     item_manager.sync_owned(owned)
@@ -349,7 +353,6 @@ def _present_frame(world: World, pres: Presentation, flow: Flow, frame_dt: float
     """Per-frame presentation after stepping: interpolation, camera, feel, animation, timers."""
     flow.flash_timer = max(0.0, flow.flash_timer - frame_dt)
     flow.impact_flash_timer = max(0.0, flow.impact_flash_timer - frame_dt)
-    flow.toast_timer = max(0.0, flow.toast_timer - frame_dt)
     pres.particles.update(frame_dt)
     p = world.player
     flow.render_alpha = step_alpha(flow.accumulator, PHYSICS_DT)
@@ -459,7 +462,20 @@ def _toast(flow: Flow, pres: Presentation, text: str) -> None:
 
 def _on_playing_key(key: int, world: World, pres: Presentation, flow: Flow,
                     inputs: InputBuffer, gpu_post: PostStack | None, registry: object) -> None:
-    """Gameplay keys become InputBuffer presses; debug keys act immediately."""
+    """Gameplay keys become InputBuffer presses; developer keys act immediately when enabled."""
+    if flow.dev_keys:
+        _on_dev_key(key, world, pres, flow, inputs, gpu_post, registry)
+    if key == pygame.K_r:
+        inputs.press_rotate()
+    if key == pygame.K_e:
+        inputs.press_dilate()
+    if key in JUMP_KEYS:
+        inputs.press_jump()
+
+
+def _on_dev_key(key: int, world: World, pres: Presentation, flow: Flow,
+                inputs: InputBuffer, gpu_post: PostStack | None, registry: object) -> None:
+    """Developer keys: level skip, overlay, presets, room turn, post toggles, free items."""
     if key == pygame.K_TAB:
         flow.current_level_idx = (flow.current_level_idx + 1) % len(LEVELS)
         _enter_level(world, pres, flow, inputs, LEVELS[flow.current_level_idx])
@@ -475,14 +491,25 @@ def _on_playing_key(key: int, world: World, pres: Presentation, flow: Flow,
         gpu_post.toggle(post_pass_for_key(key))
     elif flow.debug_draw and key == REDUCED_EFFECTS_KEY:
         pres.feel.toggle_reduced_effects()
-    elif DEBUG_ITEMS and key == pygame.K_f:
+    elif key == pygame.K_f:
         _grant_debug_items(world.run_state, world.item_manager, registry)
-    if key == pygame.K_r:
-        inputs.press_rotate()
-    if key == pygame.K_e:
-        inputs.press_dilate()
-    if key in JUMP_KEYS:
-        inputs.press_jump()
+        _toast(flow, pres, "DEV: one of every item granted")
+
+
+def _on_escape(flow: Flow, pres: Presentation) -> bool:
+    """Returns True when this Esc press should quit; otherwise arms the confirm window."""
+    if esc_should_quit(flow.dev_keys, flow.quit_confirm_timer):
+        return True
+    flow.quit_confirm_timer = ESC_CONFIRM_WINDOW
+    _toast(flow, pres, ESC_CONFIRM_TEXT)
+    flow.toast_timer = ESC_CONFIRM_WINDOW
+    return False
+
+
+def _tick_ui_timers(flow: Flow, frame_dt: float) -> None:
+    """Frame-time UI timers that run on every screen (toast, Esc confirm)."""
+    flow.toast_timer = max(0.0, flow.toast_timer - frame_dt)
+    flow.quit_confirm_timer = max(0.0, flow.quit_confirm_timer - frame_dt)
 
 
 def _handle_events(world: World, pres: Presentation, flow: Flow, inputs: InputBuffer,
@@ -497,7 +524,9 @@ def _handle_events(world: World, pres: Presentation, flow: Flow, inputs: InputBu
         if event.type != pygame.KEYDOWN:
             continue
         if event.key == pygame.K_ESCAPE:
-            return False
+            if _on_escape(flow, pres):
+                return False
+            continue
         if event.key == pygame.K_RETURN and flow.state is not GameState.PLAYING:
             _on_enter_key(world, pres, flow, inputs, meta, save_manager)
         elif flow.state is GameState.REWARD:
@@ -556,6 +585,8 @@ def _draw_menu_screen(surf: pygame.Surface, gfx: Gfx, world: World, flow: Flow, 
         draw_death_screen(surf, f, rs, WIDTH, HEIGHT, meta)
     elif flow.state is GameState.WIN:
         draw_win_screen(surf, f, rs, WIDTH, HEIGHT, meta)
+    if flow.toast_timer > 0.0:
+        draw_toast(surf, f, flow.toast)
 
 
 def _draw_overlays(surf: pygame.Surface, gfx: Gfx, world: World, pres: Presentation,
@@ -748,7 +779,8 @@ def main() -> None:
     camera = Camera(WIDTH, HEIGHT)
     pres = Presentation(camera=camera, feel=Feel(camera), particles=ParticlePool(),
                         animator=animator, interp=RenderInterpolator(), logger=logger)
-    flow, inputs = Flow(), InputBuffer()
+    flow, inputs = Flow(dev_keys=dev_keys_enabled(getattr(sys, "frozen", False), os.environ)), InputBuffer()
+    logger.log_event(f"Developer keys {'on' if flow.dev_keys else 'off'}")
     _reset_presentation(world, pres, flow)
     history: deque = deque(maxlen=50)
     try:
@@ -756,6 +788,7 @@ def main() -> None:
         while running:
             frame_dt = min(clock.tick(MAX_RENDER_FPS) / 1000.0, 0.05)  # render rate; physics 60 Hz
             flow.accumulator += pres.feel.physics_time(frame_dt)        # 0 during hitstop
+            _tick_ui_timers(flow, frame_dt)
             running = _handle_events(world, pres, flow, inputs, meta, save_manager, gfx.post, registry)
             if flow.state is GameState.HOLE_ENCOUNTER:
                 _tick_hole_encounter(world, flow, frame_dt)

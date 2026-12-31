@@ -1,5 +1,15 @@
 # Decisions Needed — Code Quality Audit
 
+## Playtest build (plan, 2026-12-31; approved brief `PLAYTEST_BUILD_BRIEF.md`)
+
+Matt is away; run ahead of the sprint because every sprint item waits on him (see `SESSION_PLAN.md`).
+
+| Task | Files |
+|---|---|
+| 1. Developer keys + Esc confirm | `constants.py`, `main.py`, `src/systems/dev_keys.py` (new), tests |
+| 2. Two-column node map | `src/rendering/star_chart.py`, `src/rendering/loader.py` (small font), `src/systems/spacetime.py` (shared cost function), `src/systems/world_phases.py`, `constants.py`, `main.py`, tests |
+| 4. Build | `build/the_fold.spec` only if a small fix is needed |
+
 ## G1 Star chart routes (plan, 2026-12-31; Matt asked for G1)
 
 **Goal:** the run becomes a route you choose. Holes become an optional risk, and rest points appear. Run length and the difficulty curve stay as they are.
