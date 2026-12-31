@@ -6,7 +6,7 @@ Snapshot: 2026-12-31 (after G1).
 - `src/`: ~8,100 lines.
 - `main.py`: 728 lines.
 - `constants.py`: 459 lines.
-- Tests: 934.
+- Tests: 962.
 
 ## 1. Big picture
 
@@ -56,17 +56,18 @@ src/
   levels/             level_data (load + validate JSON), level_renderer, light_data
   entities/           player, enemy (Temporal Echo), fold_predator, anchored
   systems/            world, world_phases, world_snapshot, input_frame, game_state,
-                      events, combat, spacetime, level_generator, rest, logging_manager,
+                      events, combat, spacetime, level_generator, rest, dev_keys, logging_manager,
                       items/ (registry, manager, effects, offers)
   data/               run_state, run_map (star chart + its seeded generator), save_manager, items
   rendering/          camera, interpolation, animation, puppet, puppet_anim, helmet,
-                      hud, screens, star_chart, vfx, room_view, sprite_sheet, loader
+                      hud, screens, star_chart, build_panel, vfx, room_view, sprite_sheet, loader
   rendering/gpu/      context, atlas, sprite_batch, world_draw, layer, layer_images,
                       light_buffer, post_stack, lut, feel, feel_effects, particles,
                       shader_source, debug_overlay
 tests/                unittest suites, discovered by test_game.py, run headless
-tools/                rig_import, pose_guides, level_helper, atlas_packer, shader_watch
+tools/                rig_import, pose_guides, level_helper, atlas_packer, shader_watch, route_stats
 build/                PyInstaller spec + build_mac.sh / build_windows.bat
+.github/workflows/     build-windows.yml: manual CI build of the Windows .exe (tests first)
 docs/                 engine audit, tech-art plan, playtest kit, art prompt workbook
 ```
 
@@ -123,6 +124,8 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
 - `items/offers` builds the seeded pick-1-of-3 rewards.
 - To add an item: add a JSON entry, plus an effect handler only if the effect type is new.
 
+**Developer keys:** `dev_keys.dev_keys_enabled()` decides once at startup (`Flow.dev_keys`): on from source, off in the built app, `FOLD_DEV_KEYS=1/0` overrides. When off, `main._on_dev_key` is never reached and Esc needs two presses (`ESC_CONFIRM_WINDOW`).
+
 **Events:** `EventBus` (`events.py`) decouples items from the systems they react to. Emit `GameEvent`s; don't call across systems directly.
 
 ## 4. Physics (`src/physics/`)
@@ -169,7 +172,7 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
 - **Clips:** `puppet_anim.py` plays clips from `player_puppet.json`. Keyframed joint angles are eased, cross-faded over 0.12 s, and grounded so the lowest foot stays on the floor.
 - **Angle convention:** positive means counter-clockwise on screen, which swings a hanging limb forward. Knees are negative; a forward torso lean is negative.
 
-**Menus and HUD:** `hud.py`, `screens.py` and `star_chart.py` (the node map) are pure draws. Pass values in; never import systems or data. `star_chart.py` reads run state duck-typed and draws the chart into a rectangle, so a later two-column layout can reuse it.
+**Menus and HUD:** `hud.py`, `screens.py`, `star_chart.py` and `build_panel.py` (the two-column node map) are pure draws. The node map's values (carried integrity, next room's chrono, ability costs) arrive as a `NodeMapInfo` built in `main._node_map_info`; Time Dilation's cost comes from `spacetime.dilation_cost(pressure)`, the same formula the room charges. Pass values in; never import systems or data. `star_chart.py` reads run state duck-typed and draws the chart into a rectangle, so a later two-column layout can reuse it.
 
 ## 6. Data and content
 

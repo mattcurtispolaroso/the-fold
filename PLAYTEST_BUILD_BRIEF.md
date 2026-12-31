@@ -11,6 +11,8 @@ Outside testers can play a full run without breaking it by accident, and can rea
 
 ## Task 1: Turn off developer keys in the built app
 
+**Done 2026-12-31** (commit 1b4d78c).
+
 Files: `constants.py`, `main.py`, tests
 
 - Add one `DEV_KEYS` switch. It's **on** when running from source and **off** in the built app (`sys.frozen`).
@@ -22,6 +24,8 @@ Files: `constants.py`, `main.py`, tests
 - Test each key with the switch on and off.
 
 ## Task 2: Two-column node map
+
+**Done 2026-12-31** (commit 9ae6dbe). Deviation: item names use the small font too, because 9 items in the main font don't fit 800×600.
 
 Files: `src/rendering/screens.py`, `constants.py`, `main.py`, tests
 
@@ -60,6 +64,8 @@ Decided by Matt, 2026-12-30 (decision 12 in `ROADMAP.md`).
 - This makes runs harder. Don't rebalance anything to compensate. In `SUMMARY.md`, list the easiest settings to change if Matt finds runs too hard.
 
 ## Task 4: Build and check
+
+**Done 2026-12-31:** the build succeeds and the app runs on the GPU with developer keys off. Not seen: the puppet in play inside the built app.
 
 - Run `./build/build_mac.sh` and launch `dist/The Fold.app`.
 - Confirm the GPU renderer starts, the animated player shows, and Task 1's keys are off.

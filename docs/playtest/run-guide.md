@@ -7,17 +7,17 @@
 ## 1. Before you invite anyone
 
 **Fix in the build (these can ruin a session).** All covered by `PLAYTEST_BUILD_BRIEF.md`:
-- [ ] **Tab skips to another level** at any time during play. Disable it.
-- [ ] **F grants free items.** Set `DEBUG_ITEMS` to `False` in `constants.py`.
-- [ ] **F3, J, V and the number-key toggles** (debug overlay, jump presets, effects). Disable them.
-- [ ] **Esc quits instantly** with no confirmation. Add one, or disable Esc for the playtest build.
+- [x] **Tab skips to another level** at any time during play. Disabled in the built app (2026-12-31).
+- [x] **F grants free items.** Off in the built app; `DEBUG_ITEMS` is gone, replaced by the developer-keys switch (2026-12-31).
+- [x] **F3, J, V and the number-key toggles** (debug overlay, jump presets, effects). Off in the built app (2026-12-31). To test the tester version from source: `FOLD_DEV_KEYS=0 python main.py`.
+- [x] **Esc quits instantly** with no confirmation. The built app now needs two presses within 2 seconds (2026-12-31).
 
 **Finish first:**
 - [ ] Movement session done and jump preset chosen
-- [ ] Two-column node map built (decided 2026-11-07). Testers need to be able to read their items.
+- [x] Two-column node map built (decided 2026-11-07; built 2026-12-31 with the star chart on the left). Testers need to be able to read their items.
 
 **Check:**
-- [ ] Rebuild the app. The one in `dist/` is from Nov 5 and is missing everything since.
+- [x] Rebuild the app. Rebuilt 2026-12-31 (`./build/build_mac.sh`); rebuild again after the jump preset is locked in.
 - [ ] Launch the rebuilt app and play a full run in it, not from the terminal
 - [ ] Win at least one run yourself. If you can't, the difficulty will drown out every other result.
 - [ ] Run the session once with a friend whose results you won't count

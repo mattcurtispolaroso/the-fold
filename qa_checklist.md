@@ -318,3 +318,15 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Owned items still show on the chart screen
 - [ ] Is choosing a route interesting? Do you ever take an anomaly on purpose? (the point of G1)
 - [ ] GPU and software renderers both show the chart correctly
+
+### Playtest build (2026-12-31)
+- [ ] From source, Tab / F / F3 / J / V still work; F shows a "DEV:" message
+- [ ] `FOLD_DEV_KEYS=0 python main.py`: Tab, F, F3, J, V and the number keys do nothing
+- [ ] Same: one Esc shows "Press Esc again to quit" on every screen (start, chart, level, reward, hole, rest, death, win); a second press within 2 s quits; after 2 s it re-arms
+- [ ] Closing the window always quits at once
+- [ ] Reward screen: 1–4 and S still work with developer keys off
+- [ ] Built app (`dist/The Fold.app`): developer keys off, Esc twice to quit, GPU look, the puppet player animates
+- [ ] Node map right column: abilities show chrono costs; Time Dilation's cost rises with depth and matches what E actually spends in the next room
+- [ ] Node map header: integrity is what you ended the last room with; chrono shows 100 (it refills)
+- [ ] With all 9 items (F from source), every item is readable; long descriptions end in "…" cleanly
+- [ ] Review the screenshots in docs/playtest/screens/

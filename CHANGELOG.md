@@ -14,6 +14,25 @@ Detail lives elsewhere:
 
 ---
 
+## 2026-12-31: Playtest build (Matt away; ran ahead of the sprint order)
+
+**Built**
+- **Developer keys switch** (`src/systems/dev_keys.py`): on from source, off in the built app, `FOLD_DEV_KEYS=1/0` overrides. Off means Tab, F, F3, J, V and the number toggles do nothing. `DEBUG_ITEMS` removed.
+- **Esc confirmation:** with developer keys off, Esc needs two presses within 2 s on every screen. Closing the window still quits at once.
+- **Two-column node map:** the star chart on the left; on the right the build panel (`src/rendering/build_panel.py`) with abilities and their current chrono costs, modifiers n/6 and artifacts, each wrapped to 2 lines. The header shows what the next room starts with.
+- **One cost formula:** `spacetime.dilation_cost(pressure)` is used by both the room and the screen.
+- **Mac app rebuilt** (`dist/The Fold.app`); it launches on the GPU with developer keys off.
+- **`tools/route_stats.py`:** measures what routes the star chart offers.
+- **`.github/workflows/build-windows.yml`:** a manual CI build of the Windows `.exe` for the smoke test (not pushed).
+
+**Decided**
+- Node map item names use the small font too: 9 items in the main font can't fit 800×600 (deviation from the 2026-11-07 spec).
+
+**Found (for Matt)**
+- Holes are a favourable bet: +2.5 stability expected per hole, white fully heals, black costs 1 integrity (never below 1).
+
+Tests: 962 passing.
+
 ## 2026-12-31: G1 Star chart routes
 
 **Built**
