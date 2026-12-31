@@ -17,8 +17,8 @@ from dataclasses import dataclass, field
 import pygame
 
 from constants import (
-    ANCHOR_INTEGRITY_MAX, BLACK_HOLE_STABILITY_COST, ESC_CONFIRM_TEXT, ESC_CONFIRM_WINDOW,
-    FOLD_STABILITY_MAX,
+    ANCHOR_INTEGRITY_MAX, BLACK_HOLE_STABILITY_COST, CHRONO_RESERVE_MAX, ESC_CONFIRM_TEXT,
+    ESC_CONFIRM_WINDOW, FOLD_STABILITY_MAX, GRAVITY_ROTATION_COST, SMALL_FONT_SIZE,
     FOLD_TINT_MAX_ALPHA, FOLD_TINT_THRESHOLD, HARD_LAND_FLASH_DURATION, HARD_LAND_HITSTOP,
     HARD_LAND_PUNCH_DURATION, HARD_LAND_PUNCH_MAGNITUDE, HARD_LAND_SQUASH, HIT_FLASH_COLOR,
     HIT_FLASH_DURATION, HIT_HITSTOP, HIT_SHAKE_DURATION, HIT_SHAKE_INTENSITY,
@@ -60,6 +60,7 @@ from src.rendering.screens import (
     draw_death_screen, draw_hole_screen, draw_rest_screen, draw_reward_screen, draw_start_screen,
     draw_win_screen,
 )
+from src.rendering.build_panel import NodeMapInfo
 from src.rendering.star_chart import draw_node_map
 from src.rendering.vfx import ParticlePool
 from src.systems.dev_keys import dev_keys_enabled, esc_should_quit
@@ -71,6 +72,7 @@ from src.systems.items.offers import generate_offers
 from src.systems.level_generator import pick_anomaly_room
 from src.systems.logging_manager import LoggingManager
 from src.systems.rest import apply_rest, rest_heal_amount
+from src.systems.spacetime import dilation_cost
 from src.systems.world import StepEvents, World
 
 WIDTH, HEIGHT = SCREEN_WIDTH, SCREEN_HEIGHT
@@ -548,6 +550,7 @@ class Gfx:
     font: pygame.font.Font
     background: pygame.Surface | None
     surfaces: dict[str, pygame.Surface]
+    small_font: pygame.font.Font | None = None
     gpu_ctx: GPUContext | None = None
     atlas: RuntimeAtlas | None = None
     batch: SpriteBatch | None = None
@@ -563,6 +566,14 @@ class Gfx:
                             self.particles)
 
 
+def _node_map_info(world: World) -> NodeMapInfo:
+    """What the node map shows for the next room: carried integrity, full chrono, current costs."""
+    pressure = world.run_state.singularity_pressure
+    return NodeMapInfo(integrity=world.player.anchor_integrity, chrono=CHRONO_RESERVE_MAX,
+                       dilation_cost=dilation_cost(pressure), rotation_cost=GRAVITY_ROTATION_COST,
+                       rest_heal=rest_heal_amount(pressure))
+
+
 def _draw_menu_screen(surf: pygame.Surface, gfx: Gfx, world: World, flow: Flow, meta: object,
                       registry: object, at_modifier_cap: bool) -> None:
     """Draw whichever non-playing screen is active onto `surf`."""
@@ -570,10 +581,8 @@ def _draw_menu_screen(surf: pygame.Surface, gfx: Gfx, world: World, flow: Flow, 
     if flow.state is GameState.START:
         draw_start_screen(surf, f, WIDTH, HEIGHT, meta)
     elif flow.state is GameState.NODE_MAP:
-        draw_node_map(surf, f, rs, WIDTH, HEIGHT, registry=registry,
-                      selected_lane=_selected_lane(rs, flow),
-                      integrity=world.player.anchor_integrity,
-                      rest_heal=rest_heal_amount(rs.singularity_pressure))
+        draw_node_map(surf, f, gfx.small_font or f, rs, WIDTH, HEIGHT, registry,
+                      _selected_lane(rs, flow), _node_map_info(world))
     elif flow.state is GameState.REST:
         draw_rest_screen(surf, f, flow.rest_healed, world.player.anchor_integrity, WIDTH, HEIGHT)
     elif flow.state is GameState.REWARD:
@@ -723,7 +732,8 @@ def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) 
                 for name in ("flash", "impact", "tint", "hud")}
     surfaces["world"] = pygame.Surface((WIDTH, HEIGHT))
     surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT))
-    gfx = Gfx(screen=screen, font=load_font(BASE_DIR), background=background, surfaces=surfaces)
+    gfx = Gfx(screen=screen, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
+              small_font=load_font(BASE_DIR, SMALL_FONT_SIZE))
     if not use_gpu:
         return gfx
     gfx.gpu_ctx = GPUContext()

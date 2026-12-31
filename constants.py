@@ -471,3 +471,4 @@ PARTICLE_GLOW_CORE: float = 0.25 # fraction of radius a glow particle keeps at f
 # --- Font ---
 FONT_PATH: str = "assets/fonts/main_font.ttf"
 FONT_SIZE: int = 28
+SMALL_FONT_SIZE: int = 20   # node map build panel and descriptions

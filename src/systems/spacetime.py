@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from constants import TIME_DILATION_POST_EFFECT_WAIT, TIME_DILATION_COST, TIME_DILATION_DURATION, TIME_DILATION_FACTOR
+from constants import (
+    SINGULARITY_ABILITY_COST_MAX_MULT, TIME_DILATION_COST, TIME_DILATION_DURATION,
+    TIME_DILATION_FACTOR, TIME_DILATION_POST_EFFECT_WAIT,
+)
 from src.systems.events import EventBus, EventResult, GameEvent
 
 
@@ -62,6 +65,14 @@ class AbilitySlot:
     def time_scale(self) -> float:
         """Return physics time scale: time_scale_factor when active, 1.0 otherwise."""
         return self.time_scale_factor if self.is_active else 1.0
+
+
+def dilation_cost(pressure: float) -> float:
+    """Time Dilation's chrono cost at a singularity pressure (0 at run start, 1 at the last depth).
+
+    The one formula for the cost: the game charges it and the node map shows it.
+    """
+    return TIME_DILATION_COST * (1.0 + pressure * (SINGULARITY_ABILITY_COST_MAX_MULT - 1.0))
 
 
 def make_time_dilation() -> AbilitySlot:

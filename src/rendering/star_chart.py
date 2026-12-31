@@ -2,8 +2,8 @@
 
 Depth runs bottom (start) to top (the singularity); lanes run left to right.
 Node kinds are shapes, not text: a diamond for combat, a ring (a hole) for an
-anomaly, a cross for a rest point. The chart is drawn into a rectangle so the
-planned two-column node map can put it in its left column.
+anomaly, a cross for a rest point. The chart is drawn into a rectangle so it sits
+in the left column; the build panel (build_panel.py) fills the right.
 
 Pure draw: run_state is read duck-typed (no imports from systems or data).
 """
@@ -12,8 +12,11 @@ from __future__ import annotations
 import pygame
 
 import constants as C
+from src.rendering.build_panel import NodeMapInfo, draw_build_panel
 
-CHART_RECT = pygame.Rect(250, 104, 300, 340)   # x, y, w, h on the 800×600 menu screen
+CHART_RECT = pygame.Rect(40, 92, 280, 330)     # left column of the 800×600 menu screen
+BUILD_RECT = pygame.Rect(370, 92, 410, 470)    # right column: the build panel
+_LEFT_CX = 180                                  # centre of the left column
 _NODE_R = 12
 _SINGULARITY_R = 18
 _LINE_W = 2
@@ -33,17 +36,14 @@ _DESC = (150, 165, 185)
 _PROMPT = (80, 100, 140)
 _HOLE_CORE = (0, 0, 0)
 
-_LEGEND_X = 590
-_LEGEND_Y = 180
-_LEGEND_STEP = 44
 _LEGEND = (("combat", "COMBAT"), ("hole", "ANOMALY"), ("rest", "REST"))
-_TITLE_Y = 24
-_HEADER_Y = 60
-_DESC_Y = 454
-_DESC_STEP = 30
-_ITEMS_Y = 520
-_PROMPT_BOTTOM_MARGIN = 44
-_ITEMS_MAX_CHARS = 70
+_LEGEND_Y = 440
+_LEGEND_LABEL_PAD = 4
+_LEGEND_GAP = 16
+_TITLE_Y = 14
+_HEADER_Y = 50
+_DESC_Y = 470
+_PROMPT_BOTTOM_MARGIN = 40
 
 
 def node_xy(rect: pygame.Rect, depth: int, lane: int) -> tuple[int, int]:
@@ -67,22 +67,21 @@ def reachable_from(run_map: object, depth: int, lane: int) -> set[tuple[int, int
     return seen
 
 
-def draw_node_map(screen: pygame.Surface, font: pygame.font.Font, run_state: object,
-                  screen_width: int, screen_height: int, registry: object = None,
-                  selected_lane: int | None = None, integrity: int | None = None,
-                  rest_heal: int = C.ANCHOR_INTEGRITY_MAX) -> None:
-    """Draw the whole node map screen: header, chart, legend, selected node, items, prompt."""
+def draw_node_map(screen: pygame.Surface, font: pygame.font.Font, small: pygame.font.Font,
+                  run_state: object, screen_width: int, screen_height: int, registry: object,
+                  selected_lane: int | None, info: NodeMapInfo) -> None:
+    """Whole node map: header; chart, legend, selected node and prompt left; the build right."""
     screen.fill((0, 0, 0))
     cx = screen_width // 2
     _text(screen, font, "STAR CHART", _TITLE, cx, _TITLE_Y)
-    _text(screen, font, _header(run_state, integrity), _HEADER, cx, _HEADER_Y)
+    _text(screen, font, _header(run_state, info), _HEADER, cx, _HEADER_Y)
     draw_chart(screen, run_state, selected_lane, CHART_RECT)
-    _draw_legend(screen, font)
-    for j, line in enumerate(describe_node(run_state, selected_lane, rest_heal)):
-        _text(screen, font, line, _DESC, cx, _DESC_Y + j * _DESC_STEP)
-    _draw_items(screen, font, run_state, registry, cx, _ITEMS_Y)
+    _draw_legend(screen, small)
+    for j, line in enumerate(describe_node(run_state, selected_lane, info.rest_heal)):
+        _text(screen, small, line, _DESC, _LEFT_CX, _DESC_Y + j * small.get_linesize())
     prompt = "ENTER: face the singularity" if run_state.at_singularity else "A/D: choose    ENTER: go"
-    _text(screen, font, prompt, _PROMPT, cx, screen_height - _PROMPT_BOTTOM_MARGIN)
+    _text(screen, font, prompt, _PROMPT, _LEFT_CX, screen_height - _PROMPT_BOTTOM_MARGIN)
+    draw_build_panel(screen, font, small, run_state, registry, info, BUILD_RECT)
 
 
 def draw_chart(screen: pygame.Surface, run_state: object, selected_lane: int | None,
@@ -122,12 +121,10 @@ def describe_node(run_state: object, lane: int | None, rest_heal: int) -> list[s
     return ["REST POINT", f"Restores integrity {heal}"]
 
 
-def _header(run_state: object, integrity: int | None) -> str:
-    """Resources line: integrity (if known) and fold stability."""
-    stability = f"FOLD STABILITY {run_state.fold_stability:.0f}"
-    if integrity is None:
-        return stability
-    return f"INTEGRITY {integrity}/{C.ANCHOR_INTEGRITY_MAX}     {stability}"
+def _header(run_state: object, info: NodeMapInfo) -> str:
+    """Resources the next room starts with: integrity (carries over), chrono (refills), stability."""
+    return (f"INTEGRITY {info.integrity}/{C.ANCHOR_INTEGRITY_MAX}    CHRONO {info.chrono:.0f}    "
+            f"FOLD STABILITY {run_state.fold_stability:.0f}")
 
 
 def _node_color(run_state: object, depth: int, lane: int, choices: set[int],
@@ -170,30 +167,14 @@ def _draw_shape(screen: pygame.Surface, kind: str, color: tuple[int, int, int], 
         pygame.draw.rect(screen, color, (x - r, y - arm, 2 * r, 2 * arm))
 
 
-def _draw_legend(screen: pygame.Surface, font: pygame.font.Font) -> None:
-    """Shape key to the right of the chart."""
-    for j, (kind, label) in enumerate(_LEGEND):
-        y = _LEGEND_Y + j * _LEGEND_STEP
-        _draw_shape(screen, kind, _REACHABLE, _LEGEND_X, y)
-        surf = font.render(label, True, _DESC)
-        screen.blit(surf, (_LEGEND_X + 2 * _NODE_R, y - surf.get_height() // 2))
-
-
-def _draw_items(screen: pygame.Surface, font: pygame.font.Font, run_state: object,
-                registry: object, cx: int, y: int) -> None:
-    """ITEMS line listing owned items with ranks, truncated to fit."""
-    owned = getattr(run_state, "owned_items", [])
-    if not owned or registry is None:
-        return
-    parts = []
-    for entry in owned:
-        defn = registry.get_item(entry["id"])
-        parts.append(f"{defn.name if defn else entry['id']} R{entry.get('rank', 1)}")
-    text = "ITEMS: " + ", ".join(parts)
-    if len(text) > _ITEMS_MAX_CHARS:
-        text = text[:_ITEMS_MAX_CHARS - 1] + "…"
-    _text(screen, font, text, (100, 160, 100), cx, y)
-
+def _draw_legend(screen: pygame.Surface, small: pygame.font.Font) -> None:
+    """Shape key in one row under the chart, each label followed by a gap."""
+    x = CHART_RECT.x
+    for kind, label in _LEGEND:
+        _draw_shape(screen, kind, _REACHABLE, x + _NODE_R, _LEGEND_Y)
+        surf = small.render(label, True, _DESC)
+        screen.blit(surf, (x + 2 * _NODE_R + _LEGEND_LABEL_PAD, _LEGEND_Y - surf.get_height() // 2))
+        x += 2 * _NODE_R + _LEGEND_LABEL_PAD + surf.get_width() + _LEGEND_GAP
 
 
 def _text(screen: pygame.Surface, font: pygame.font.Font, text: str,

@@ -14,6 +14,7 @@ from src.data.run_map import NodeType
 from src.rendering.camera import Camera
 from src.rendering.gpu.feel import Feel
 from src.rendering.interpolation import RenderInterpolator
+from src.rendering.build_panel import NodeMapInfo
 from src.rendering.loader import load_font
 from src.rendering.star_chart import CHART_RECT, describe_node, draw_node_map, node_xy
 from src.rendering.vfx import ParticlePool
@@ -25,6 +26,7 @@ from src.systems.world import World
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _FONT = load_font(ROOT)
+_SMALL = load_font(ROOT, C.SMALL_FONT_SIZE)
 _SELECTED_RGB = (79, 209, 224)
 
 
@@ -73,8 +75,9 @@ class TestDrawing(unittest.TestCase):
 
     def _draw(self, rs: object, lane: int | None) -> pygame.Surface:
         surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
-        draw_node_map(surf, _FONT, rs, C.SCREEN_WIDTH, C.SCREEN_HEIGHT, registry=_REGISTRY,
-                      selected_lane=lane, integrity=2)
+        info = NodeMapInfo(integrity=2, chrono=C.CHRONO_RESERVE_MAX, dilation_cost=25.0,
+                           rotation_cost=C.GRAVITY_ROTATION_COST, rest_heal=C.ANCHOR_INTEGRITY_MAX)
+        draw_node_map(surf, _FONT, _SMALL, rs, C.SCREEN_WIDTH, C.SCREEN_HEIGHT, _REGISTRY, lane, info)
         return surf
 
     def test_draws_at_start_mid_run_and_singularity(self) -> None:

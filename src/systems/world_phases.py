@@ -14,8 +14,8 @@ import pygame
 
 from constants import (
     COYOTE_TIME, GRAVITY_OFFDEFAULT_DRAIN, GRAVITY_ROTATION_COST,
-    JUMP_BUFFER_TIME, PHYSICS_DT, ROTATION_COOLDOWN, SINGULARITY_ABILITY_COST_MAX_MULT,
-    SINGULARITY_CHRONO_REGEN_MIN_MULT, SINGULARITY_GRAVITY_MAX_MULT, TIME_DILATION_COST,
+    JUMP_BUFFER_TIME, PHYSICS_DT, ROTATION_COOLDOWN,
+    SINGULARITY_CHRONO_REGEN_MIN_MULT, SINGULARITY_GRAVITY_MAX_MULT,
     VALIDATION_EJECT_SEARCH_PX,
 )
 from src.physics import (
@@ -28,6 +28,7 @@ from src.physics.feel_presets import active as active_feel
 from src.systems.combat import check_hit, compute_knockback
 from src.systems.events import GameEvent
 from src.systems.input_frame import InputFrame
+from src.systems.spacetime import dilation_cost
 
 if TYPE_CHECKING:
     from src.systems.world import StepEvents, World
@@ -65,8 +66,7 @@ def update_zones(world: World, ev: StepEvents) -> None:
         1.0 + pressure * (SINGULARITY_GRAVITY_MAX_MULT - 1.0))
     ev.gravity_clamped = clamped and not world.gravity_clamped
     world.gravity_clamped = clamped
-    world.time_dilation.cost = TIME_DILATION_COST * (
-        1.0 + pressure * (SINGULARITY_ABILITY_COST_MAX_MULT - 1.0))
+    world.time_dilation.cost = dilation_cost(pressure)
 
 
 def apply_input(world: World, inp: InputFrame, ev: StepEvents) -> None:
