@@ -1,0 +1,268 @@
+# The Fold: Changelog
+
+What was built, fixed and decided, newest first.
+- **Built** lists finished work.
+- **Fixed** lists bugs.
+- **Decided** is the decision log. It used to live in `ROADMAP.md`. Decisions that still constrain work are also summarized under "Standing decisions" in `ROADMAP.md`.
+
+Detail lives elsewhere:
+- **Per-session notes:** `SESSION_LOG.md`.
+- **Plans and specs:** `DECISIONS_NEEDED.md` and the `*_BRIEF.md` files.
+- **Commit history:** `git log`.
+
+**How to add an entry:** at the end of a session, add or extend the dated section at the top. Keep entries to one line each. Name the decision-maker for anything decided ("Matt"). Note the test count.
+
+---
+
+## 2026-12-31: Room-turn prototype
+
+**Built**
+- `src/rendering/room_view.py`: the room (platforms, enemies, lights, particles) turns in 0.3 s so gravity always points down on screen. Background and HUD stay still. Presentation and controls only: physics, levels and solve scripts are untouched.
+- In room-turn mode, left/right always mean screen left/right and Up/W only jumps.
+- The room turns by default. V switches modes; J cycles jump presets. Both show an on-screen message.
+
+**Fixed**
+- F4 and F5 never reached the game on macOS. They were replaced by J and V.
+
+- Project docs for agents:
+  - `AGENTS.md`, `ARCHITECTURE.md` and this changelog added.
+  - `ROADMAP.md` restructured to look forward only; history moved here.
+  - Art Bible copied to `docs/art/ART_BIBLE.md`.
+
+**Decided**
+- Decision 13 opened: room turns vs player turns. Matt to decide after playing both.
+- Art Bible conflicts with the code and `CLAUDE.md` logged in `ROADMAP.md` for Matt to decide.
+
+Tests: 885 passing.
+
+## 2026-12-30: Movement session, playtest prep
+
+**Built**
+- **Solve tests:** scripted `World.step` solutions for all 14 rooms, run under every jump preset (`tests/test_room_solutions.py`).
+- **Peak gravity:** separate peak-gravity multipliers for held and released jumps. A jump tapped just before landing now gives a short hop.
+- **Jump presets:** Today / Gentle / Middle / Snappy (`src/physics/feel_presets.py`). Default is Today (the arc is unchanged).
+- **Corner correction:** up to 12 px around a corner when moving against gravity, in all 4 orientations (`collision.corner_nudge`).
+- **Anomaly picker:** `pick_anomaly_room` shuffles once per seed and deals without repeats.
+- **Health carry-over:** integrity carries over between rooms.
+- **Playtest kit and briefs**
+  - Playtest kit in `docs/playtest/`.
+  - `PLAYTEST_BUILD_BRIEF.md`.
+  - `MOVEMENT_SESSION_BRIEF.md`.
+
+**Fixed**
+- level_08 "The Threshold" could not be finished (goal walled in, ~half of runs unwinnable). Slab x 740 → 900.
+- Levels 05–08 spawned 18 px inside the floor (y 790 → 772).
+
+**Decided**
+- **Design feedback adopted (Matt, from a designer friend):**
+  - Randomize the run, author the puzzles.
+  - Anomaly rooms are hand-built with one idea each and no repeats.
+  - Combat enemies move to seeded spawn slots.
+  - Celeste is the movement reference (no dash).
+  - Braid is the time reference (time-immune platforms first; rewind post-launch).
+  - Module 11 scope cut to match.
+- **Gate exceptions (Matt):** the movement session and the no-repeat fix go ahead of the M4 playtest.
+- **Decision 12, health between rooms (Matt):** integrity carries over and chrono refills.
+  - New runs and respawns after a death start at 3.
+  - White holes restore 3.
+  - Black holes take 1 but never below 1.
+- **Decision 11 closed:** level spawn data rests on the floor with no engine correction.
+- **level_08 slab shortened** (Matt).
+
+Tests: 872 passing at session end.
+
+## 2026-11-08 / 11-09: Cut-out puppet animation (Session A)
+
+**Built**
+- **Puppet rig:** the player is a cut-out puppet built from one Gemini base image.
+  - `tools/rig_import.py` keys the magenta background, cuts the parts and repaints hidden areas.
+  - `src/rendering/puppet.py` does forward kinematics and screen mapping.
+  - `src/rendering/puppet_anim.py` plays clips from `assets/data/animations/player_puppet.json` (idle, walk, jump rising/peak/falling, land).
+- **Drawing:** both renderers draw the puppet; the GPU path adds `SpriteBatch.draw_quad`.
+- **Asset tools**
+  - `tools/pose_guides.py`: mannequin pose guides for AI generation.
+  - `docs/art/the_fold_art_prompts.xlsx`: art and audio prompt workbook, partly superseded by the puppet.
+- **Jump arms:** tried a compact tuck, then switched to a running split (style B). Not yet signed off.
+
+**Fixed**
+- **Walk ran backwards ("moonwalk")** on the ceiling in both directions and on walls in one. Facing is now decided in the character's frame for every gravity (`FACING_AXIS`, `faces_right_when_moving`).
+- **Pale "hip wedge" during walk:** the near leg is now drawn in front of the torso.
+
+**Decided**
+- Frame-by-frame AI sprite generation abandoned for the player (pose drift, invented limbs, safety refusals). Cut-out puppet adopted (Matt chose option 2).
+
+Tests: 848 passing.
+
+## 2026-11-07: QA pass, spawns, crush damage
+
+**Built**
+- Spawn rule: `ground_along_gravity()` puts every spawn on the surface the start gravity points at. Levels without such a surface fail `tests/test_spawn_grounding.py`.
+- The Overhang (anomaly_03) got a ceiling. Intended solution: walk the ceiling, double-tap R. Proven by a scripted test.
+- Crushing costs 1 integrity (death cause "crushed").
+
+**Fixed**
+- A room spawned the player upside down with nothing to stand on, causing endless death.
+- anomaly_02/04 started the player mid-air.
+
+**Decided**
+- QA pass signed off (Matt): vertical slice accepted.
+- Decision 9 (Matt): crushing costs 1 integrity, like a fall.
+- Decision 10 (Matt): keep the refused-rotation feedback (no cost, tiny shake).
+- Parallax placeholder ghosting deferred until layered art exists.
+- Spawns rest on the start-gravity surface. A "start falling" opt-out for narrative levels is saved for later.
+- Node map rework: two columns, with nodes on the left and items with descriptions on the right (spec in `DECISIONS_NEEDED.md`). The long-term vision is an animated journey map.
+
+Tests: 823 passing.
+
+## 2026-11-05: Tech art pipeline and engine foundation
+
+**Built**
+- **TA-0/TA-1:** ModernGL context with software fallback, sprite batch, runtime atlas.
+- **TA-2:** parallax layer system (5 FBOs). Placeholder layers are procedural splits of `background.png`.
+- **TA-3:** 2D light buffer (ambient plus point/spot lights per level; player amber light).
+- **TA-4:** post stack (bloom, distortion slot, LUT grade, vignette, grain, CRT stub).
+- **TA-5:** Fold distortion ripple on Time Dilation, gravity-flip bend on rotation.
+- **TA-6:** feel framework (hitstop, sprite flash, squash/stretch, reduced-effects mode).
+- **TA-7:** instanced GPU particles with frame-rate-independent motion.
+- **Rotation cinematic:** zoom on the GPU path.
+- **Debug overlay:** moved to F3.
+- **Refactor (no behaviour change):**
+  - `hud.py` was split into `screens.py`.
+  - `sprite_batch.py` was split into `world_draw.py` and `shader_source.py`.
+  - Verified by 474 pixel-identical renders.
+- **Engine audit** (`docs/engine-audit-2026-11-05.md`), then three sessions:
+  - **Physics hardening:** gravity capped at 5×, sub-stepped collision, rotation refused when there's no room, crush detection.
+  - **Smoothness:** render interpolation, vsync, smooth camera follow and shake.
+  - **World and determinism:** `World.step(InputFrame)` owns all simulation and returns `StepEvents`. Input is buffered to the step; `snapshot()/restore()` added. `main()` went from 633 to 38 lines.
+- **Earlier the same day**
+  - Hard-landing feedback (camera punch and red flash).
+  - 3 more anomaly rooms (6 total).
+  - `AIR_DECEL` 0.1 → 0.25.
+  - Death cause shown on the death screen.
+  - Test suite split into domain files.
+
+**Fixed**
+- **Adversarial audit:** 12 bugs, including the AbilitySlot chrono floor, gravity-aware knockback, walk/land animation, moving platform float precision, and the rotation cooldown constant.
+- **Penrose Diagram and Event Horizon never worked** (stale `RunState` reference).
+- **Crush fallback could point into the previous level** (stale last-safe position).
+- **The GPU path drew no particles** at all.
+- **`JUMP_ANTICIPATION`:** the dead animation state was removed.
+- **Time Dilation naming:** `TIME_DILATION_COOLDOWN` renamed to `TIME_DILATION_POST_EFFECT_WAIT`.
+
+**Decided**
+- **Tech art plan approved** (`docs/tech-art-plan.md`). Stay at 800×600 world units and upscale (Q1); pipeline first, art second (Q2).
+- **TA-2:** placeholder parallax is procedural (Q6). Painted layers drop into `assets/backgrounds/layers/` with no code change; the play layer is locked to 1.0.
+- **TA-3:** only levels with a `"lights"` key are lit; sky/far layers stay self-lit; the light buffer is half-float, capped at 2.0.
+- **TA-4:**
+  - Bloom keys off a brightness threshold, since emissive masks wait for TA-8.
+  - The grade pivots at 0.18.
+  - HUD and fold tint skip post.
+  - The CRT pass is a stub toggle (Q5).
+- **TA-5:**
+  - The ripple fires on the rising edge of Time Dilation; the bend fires on every gravity rotation.
+  - Distortion runs after bloom, before grade.
+- **TA-6:**
+  - Hitstop zeroes the time fed to the physics accumulator.
+  - Reduced effects means intensity 0.3 on everything and no rotation zoom.
+  - Squash preserves area only partly.
+  - Flash and squash are GPU-only.
+- **TA-7:** the particle renderer is its own module; particles draw into the lit play layer.
+- **Cross-platform (Matt):** one codebase, native Mac + Windows packaging deferred to ship prep.
+- **Level_01 lighting** brightened (Matt).
+
+Tests: 814 passing.
+
+## 2026-11-01 → 11-03: Milestones M1–M8
+
+**Built**
+- **M1 Feel:**
+  - Fixed 60 Hz physics accumulator.
+  - Bounds unified into collision.
+  - Rotation flash.
+  - Levels 02–03 require rotation.
+  - TAB level cycling.
+- **M2 First Toy:**
+  - `Player` dataclass.
+  - `chrono_reserve` with movement-driven regen.
+  - Time Dilation (E, freezes platforms 3 s, 25 chrono).
+  - level_04 "Frozen Gate".
+- **M3 First Fight:**
+  - Temporal Echo.
+  - `anchor_integrity` 3-hit pool and fall damage.
+  - Hit detection, knockback, i-frames (`combat.py`).
+- **M4 First Run:**
+  - `RunState`, `fold_stability`, fold tint.
+  - Start screen and game-state machine.
+  - Node map.
+  - Hole encounters (neutral reveal).
+  - Death and win screens.
+- **M5 Content Alpha:**
+  - EventBus and AbilitySlot.
+  - Item system in JSON: 6 modifiers, 3 artifacts, 3 resonances.
+  - `ItemManager`.
+  - Seeded pick-1-of-3 rewards with Paradox artifacts.
+  - Fold Predator and The Anchored enemies.
+  - 3 anomaly rooms with a seeded picker.
+  - HUD.
+- **M6 Polish Beta:**
+  - Singularity pressure and per-level gravity multiplier.
+  - Gravity zones.
+  - Gravity drain with snap-back.
+  - Hard landing damage.
+  - VFX pass.
+  - Rotation cinematic.
+- **M7 Ship prep:**
+  - `SaveManager` and `MetaProgress` with atomic writes and corruption recovery.
+  - PyInstaller specs for Mac and Windows.
+- **M8 Playtest pass:**
+  - Stability rebalance.
+  - Enemies defined in level JSON.
+  - Run extended to 9 nodes (levels 05–08 added).
+- **Jump buffer:** 10-frame input queue.
+
+**Fixed**
+- **Rotation near boundaries:** gravity rotation near a boundary made the player disappear, including on rapid rotation.
+- **Fall detection** now works in all gravity directions.
+- **level_01 geometry:** goal and wall gap corrected.
+- **TemporalEcho:** missing update arguments and gravity hook.
+- **Duplicate level name:** fixed.
+- **Controls hint** added to the start screen.
+
+**Decided**
+- **Fold stability start:** 20 per death; the fold tint starts at 80 stability (11-01).
+- **Integrity 0 resets the level immediately** (no anchored timer).
+- **White hole rewards:** white holes give no reward screen, because the resource restore is the reward. Paradox offer chance 25% → 15%.
+- **The Archivist deferred:** the game ships with The Navigator only (11-02).
+- **fold-playtester:** built as a sibling project (`../fold-playtester/`) and never shipped.
+- **28-item design assessment:** hole uncertainty didn't work, enemies were identical every run, and 5 nodes was too short. The M8 sprint was pivoted to fix these.
+- **Steam deferred** until there is art.
+- **Stability rebalance:** death 20 → 15, black hole 15 → 10, white hole +5 → +15.
+
+## 2026-10-31: Re-baseline (M0)
+
+**Built**
+- `ROADMAP.md`.
+- The `/pm` skill.
+- Sprite sheet support.
+- Gravity-aware helmet overlay.
+
+**Decided**
+- **Vertical slices:** re-ordered around vertical slices, with a "is it fun?" gate after M4. Audio, UI, Save and most Phase 2/3 work go behind the gate.
+- **Lean v1.0:** 1 character, 3 enemies, 3 abilities, 3 modifiers, 3 artifacts. Cult enemies, extra characters and rewind are post-launch.
+- **Art through M4:** placeholders, except the player and the existing background.
+- **Controls unchanged** (Space/Up/W jump everywhere). The fallback option, if revisited, is an orientation-aware arrow jump, A/B tested.
+
+## 2026-03-30 → 04-02: Prototype and foundation
+
+**Built**
+- Initial prototype: player and gravity rotation.
+- Movement polish, sprite loading, background, QA checklist.
+- **Module 2:** JSON level system with renderer.
+- **Module 3:** camera (follow, bounds, shake, zoom) with 32 tests.
+- **Module 1:** physics extracted from `main.py` into `src/physics/`.
+- **Stability infrastructure:** crash handler, 3 logs, watchdog, level fallback, entity caps.
+
+**Fixed**
+- Code quality audit: removed a 0.5 px hack.
+- C3: the physics rect swaps in horizontal gravity.
+- C1: `on_ground` is recomputed after rotation.

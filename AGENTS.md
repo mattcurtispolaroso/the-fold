@@ -1,0 +1,183 @@
+# The Fold: Agent Guide
+
+This guide is for any AI agent (Claude Code or another) working in this repo. It covers what the project is, what to read, what you may and may not do, and when a task counts as done.
+
+**The owner** is Matt Curtis, a solo developer with about 3 hours a week. Agents do most of the implementation; Matt makes the design calls and plays the builds. Every session must leave the game playable.
+
+## 1. The project in five lines
+
+- **The Fold** is a 2D roguelite platformer (Python 3.9, pygame 2.6, ModernGL) shipping on Steam for Mac and Windows.
+- **Tone:** retrofuturistic 1962, optimistic technology meeting cosmic indifference. Sleek, strange, alive; not post-apocalyptic.
+- **Core mechanics:**
+  1. Bend time and gravity with abilities.
+  2. Rotate the whole world's gravity 90° at a time.
+  3. Gamble on black/white holes that look identical.
+- **Pressure curve:** powers weaken as the run nears the singularity.
+- **Physics rule:** the physics never changes or randomizes, so players can master it. This rule is non-negotiable.
+
+## 2. Read before you start
+
+Read these in this order. Each one owns a different question.
+
+| File | Answers | Precedence |
+|---|---|---|
+| `ROADMAP.md` | What to build now, what's blocked, open decisions | Wins on scope and status |
+| `CLAUDE.md` | Design bible, resource systems, coding standards, stability rules, module map | Wins on design and code standards |
+| `docs/art/ART_BIBLE.md` | Look, palette, the Agent, shape language, juice, signature moments | Wins on art direction, except where `ROADMAP.md` lists an open art conflict |
+| `ARCHITECTURE.md` | How the code actually fits together; extension points | Describes reality; update it when you change structure |
+| `AGENTS.md` (this file) | How to work | Procedure |
+| `CHANGELOG.md` | What was built and decided, and why | History |
+
+**If two files disagree:**
+- Follow the precedence column.
+- Trust the code over any document.
+- Note the conflict in `DECISIONS_NEEDED.md`.
+
+**Read on demand:**
+
+| Topic | Where |
+|---|---|
+| Mechanics and resources (no separate mechanics doc) | `CLAUDE.md` → "Game Design Bible", "Resource Systems" |
+| Per-feature plans and specs; open design questions | `DECISIONS_NEEDED.md` |
+| Briefs for planned sessions | `PLAYTEST_BUILD_BRIEF.md`, `MOVEMENT_SESSION_BRIEF.md`, `M5_BUILD_BRIEF.md` (run-based power-ups, domains, reward flow; done, kept for rationale) |
+| Last session's result | `SUMMARY.md`, `SESSION_LOG.md` |
+| Engine audit (2026-11-05) | `docs/engine-audit-2026-11-05.md` |
+| Tech art (lighting, shaders, parallax, feel) | `docs/tech-art-plan.md` |
+| Item data | `assets/data/items/` (modifiers, artifacts, resonances) |
+| Manual QA | `qa_checklist.md` |
+| Playtest kit | `docs/playtest/` |
+| Art prompts (asset list, frame prompts, sound prompts) | `docs/art/the_fold_art_prompts.xlsx` |
+| Older prompts (April, predate the art bible) | `PROMPT_LIBRARY.md` |
+| Art images | `assets/sprites/`, `assets/source/` (rig base image), `assets/nano-banana-outputs/` (Gemini originals), `assets/backgrounds/` |
+| Art Bible (style, palette, the Agent, juice, signature moments) | `docs/art/ART_BIBLE.md` (a copy; the link to Matt's master is at the top). Read it before any art-direction decision. |
+
+## 3. Environment
+
+- **Python:** use the Conda base environment: `python`, never `python3` or `/usr/bin/python3`. A `ModuleNotFoundError` almost always means the wrong interpreter, not a missing package.
+- **Tests:** `python test_game.py` runs the full suite headless (885 tests on 2026-12-31). GPU tests skip without OpenGL.
+- **Running the game:** `python main.py`.
+- **Developer keys** (dev builds):
+  - F3: debug overlay (Fn+F3 on a Mac).
+  - Tab: next level.
+  - F: grant items.
+  - J: jump preset.
+  - V: room turn vs player turn.
+- **macOS intercepts some F keys** (F3 needs Fn; F4 and F5 never arrive). Prefer letter keys for new developer toggles.
+
+## 4. Hard rules
+
+These come from `CLAUDE.md` and Matt's standing instructions. Don't break them, and don't ask whether to.
+
+**Scope**
+1. **Stay inside the current milestone.**
+   - Build only what's under "This sprint" or "Up next" in `ROADMAP.md`.
+   - Items "After the M4 gate" wait for a logged go decision.
+   - Don't suggest features beyond that unless asked.
+2. **Vertical slices.** Build the smallest playable thing, not a finished subsystem. Never build what isn't needed yet.
+3. **Never refactor and add features in the same session.**
+
+**Design**
+4. **Physics is fixed.** Never randomize or vary spacetime rules per run. Authored per-object time rules (like time-immune platforms) must be consistent everywhere and visibly marked.
+5. **Puzzle rooms are authored.**
+   - Seeds choose which anomaly rooms appear and in what order; they never generate a layout.
+   - Each room has one idea and one intended solution, proven by a scripted `World.step` test.
+   - No repeats within a run while unused rooms remain.
+   - No random enemies in puzzle rooms.
+6. **Movement changes are expensive.** Any change to the jump arc or run speed means rechecking every room. The solve tests do this; they must stay green under every preset.
+
+**Process**
+7. **More than 3 files.** If a task changes more than 3 files, write the plan to `DECISIONS_NEEDED.md` first. A brief that lists the files counts as approval, but still copy the plan there.
+8. **Read before you modify.** Never edit code you haven't read in this session.
+9. **Ask before anything hard to reverse.** Deleting working systems, rewriting levels, changing balance numbers Matt has decided, or anything outward-facing.
+
+**Git**
+10. **Commit messages:**
+    - Never add `Co-Authored-By`, "Generated with", or any AI attribution line to commits or PRs.
+    - Write descriptive messages in plain English.
+11. **Never commit these untracked local files:** `save.json`, `.claude/settings.json`, `assets/nano-banana-outputs/*.jpeg`, Office lock files (`~$*`).
+12. **Push only when Matt asks.** Commit after each completed, tested task.
+
+## 5. Coding standards (short form)
+
+The full list is in `CLAUDE.md` → "Coding Standards" and "Stability, Performance and Crash Prevention".
+
+- **Constants:** every gameplay number is a named constant in `constants.py`. No magic numbers.
+- **Python style:**
+  - Type hints on every signature.
+  - A one-sentence docstring on every new class and function.
+  - Dataclasses for game data; enums for states.
+- **Size limits:**
+  - Functions at most 40 lines.
+  - Logic files at most 300 lines.
+  - `main.py` may run longer, but must hold no business logic.
+- **Simulation and presentation:**
+  - Simulation changes go through `World.step`; presentation reacts to `StepEvents`.
+  - Update and draw stay separate.
+- **Physics safety:**
+  - Fixed 60 Hz physics, delta time capped at 0.05 s.
+  - Clamp every physics value.
+  - Compare floats with `EPSILON`, never `==`.
+  - Swept collision only.
+  - Validate the player after every step.
+  - Never rotate into geometry.
+- **Dependencies:** respect the dependency rules in `ARCHITECTURE.md` §7. Screens and HUD are pure draws that never import systems.
+- **Both renderers:** keep the GPU and software paths working. The software path must pass tests.
+- **Errors:** fail loudly in logs and degrade gracefully in play. The game must never crash to desktop.
+
+## 6. How a session runs
+
+1. **Orient.**
+   - Read `ROADMAP.md` (current milestone, this sprint) and the latest `SUMMARY.md`/`SESSION_LOG.md` entries.
+   - Run `git status`, `git log --oneline -10`, and `python test_game.py` to record the baseline.
+2. **Plan.**
+   - For multi-part or overnight work, write `SESSION_PLAN.md`: tasks, acceptance criteria and order.
+   - For more than 3 files, also write the plan to `DECISIONS_NEEDED.md`.
+3. **Build one task at a time.** After each change:
+   - Run `python test_game.py`.
+   - Fix failures before moving on, without asking.
+   - Add tests for any new mechanic or changed logic.
+   - Give every bug fix a regression test that fails on the old code.
+4. **Verify in the real game when it's visual or feel-related.** Tests prove logic, not feel.
+   - Drive `main()` headless, or render a preview.
+   - Say plainly what you could not check, such as "measured, not played".
+5. **Log.** Add a one-line timestamped status per completed task to `SESSION_LOG.md`.
+6. **Commit** each completed, tested task.
+7. **Close out.**
+   - Write `SUMMARY.md`: what was done, what was skipped and why, what Matt must do or decide, and the next session.
+   - Add edge cases found to `qa_checklist.md`.
+   - Add a dated entry to `CHANGELOG.md`.
+   - Propose `ROADMAP.md` updates. The `/pm end` skill shows the diff and waits for Matt's approval before editing.
+
+**Creative decisions are Matt's.** When you hit one, write the question to `DECISIONS_NEEDED.md`, take the most conservative option, and keep going. Don't stall.
+
+## 7. Definition of done
+
+A task is done when all of these hold:
+
+- [ ] The full test suite passes, and the count is reported.
+- [ ] Every room's solve test still passes (if movement, levels or physics changed).
+- [ ] The code review checklist in `CLAUDE.md` is met: constants, type hints, docstrings, size limits, update/draw split, delta time, no new globals.
+- [ ] The change is visible or playable, or is explicitly infrastructure for the next playable step.
+- [ ] `SESSION_LOG.md` is updated and the work is committed.
+- [ ] Anything unverified is stated as unverified.
+
+**Feel, art and fun are signed off by Matt in play, not by tests.** Leave those items open in `ROADMAP.md` until he confirms.
+
+## 8. Which documents to update
+
+| When you… | Update |
+|---|---|
+| finish a task | `SESSION_LOG.md` (one line), commit |
+| finish a session | `SUMMARY.md`, `CHANGELOG.md`, `qa_checklist.md`, proposed `ROADMAP.md` diff |
+| make or record a decision | `CHANGELOG.md` → "Decided"; `ROADMAP.md` → "Standing decisions" if it binds future work |
+| need Matt to decide | `DECISIONS_NEEDED.md` and `ROADMAP.md` → "Decisions needed from Matt" |
+| add or move modules, or change a data format | `ARCHITECTURE.md` |
+| find a bug you won't fix now | `ROADMAP.md` → "Known bugs and open items" |
+| change how agents should work | `AGENTS.md` (with Matt's OK) |
+
+## 9. Writing for Matt
+
+- **Be brief and lead with the answer.** What changed, whether it works, and what he must do.
+- **Use plain English.** Name files by path.
+- **Make questions easy to answer:** recommend an option and give the trade-off in one line.
+- **Report outcomes faithfully.** Failed tests are shown with their output, and skipped steps are called skipped.

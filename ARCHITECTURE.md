@@ -1,0 +1,240 @@
+# The Fold: Architecture
+
+How the code is put together today, and the rules that keep it that way. Read this before any structural change. The intended final module map (Modules 1–19) is in `CLAUDE.md` under "Full Module Architecture". This file describes what actually exists.
+
+Snapshot: 2026-12-31.
+- `src/`: ~7,750 lines.
+- `main.py`: 728 lines.
+- `constants.py`: 459 lines.
+- Tests: 885.
+
+## 1. Big picture
+
+```
+            ┌──────────── main.py (orchestrator) ────────────┐
+ keyboard → │ events → InputBuffer → World.step × N → StepEvents │
+            │                    │                    │        │
+            │            flow (GameState)     presentation    │
+            │                                (camera, feel,    │
+            │                                 particles, anim) │
+            │                                         │        │
+            │                       render: GPU path or software path
+            └──────────────────────────────────────────────────┘
+```
+
+Three ideas carry the whole design:
+
+1. **Simulation is separate from presentation.**
+   - `World` (in `src/systems/world.py`) owns every piece of gameplay state and only changes it inside `World.step(InputFrame)`.
+   - Everything visual reads that state and reacts to the `StepEvents` that `step()` returns.
+   - Presentation never writes back into the simulation.
+2. **Fixed 60 Hz step, variable render rate.**
+   - `main()` accumulates real time, capped at 0.05 s per frame, and runs as many `PHYSICS_DT` steps as fit.
+   - It then renders at `alpha = accumulator / PHYSICS_DT` through `RenderInterpolator`.
+   - Hitstop works by feeding zero time to the accumulator (`Feel.physics_time`).
+3. **Determinism.**
+   - The same snapshot plus the same `InputFrame` sequence gives the same state at any frame rate.
+   - `World.snapshot()/restore()` (in `world_snapshot.py`) is tested by determinism and replay tests.
+   - Seeds drive every random choice in a run.
+   - This is what makes rewind (post-launch) and scripted solve tests possible.
+
+## 2. Directory map
+
+```
+main.py               entry point and game loop: events → simulate → present → render
+constants.py          every tunable value (physics, resources, feel, render, presets)
+levels/               level JSON: level_01–08 (combat), anomaly_01–06 (puzzle rooms)
+assets/
+  data/items/         modifiers.json, artifacts.json, resonances.json
+  data/animations/    player_puppet.json (puppet clips)
+  sprites/players/player_1/rig/   puppet part PNGs + rig.json (generated, don't hand-edit)
+  source/player_1/rig/            base.jpg + rig_def.json (the rig's source of truth)
+  backgrounds/        background.png; layers/{sky,far,mid}.png drop-in slots
+shaders/              GLSL 3.30 core: sprite, light, particle, post passes
+src/
+  physics/            gravity, collision, movement, validation, feel_presets
+  levels/             level_data (load + validate JSON), level_renderer, light_data
+  entities/           player, enemy (Temporal Echo), fold_predator, anchored
+  systems/            world, world_phases, world_snapshot, input_frame, game_state,
+                      events, combat, spacetime, level_generator, logging_manager,
+                      items/ (registry, manager, effects, offers)
+  data/               run_state, save_manager, items (pure dataclasses / IO)
+  rendering/          camera, interpolation, animation, puppet, puppet_anim, helmet,
+                      hud, screens, vfx, room_view, sprite_sheet, loader
+  rendering/gpu/      context, atlas, sprite_batch, world_draw, layer, layer_images,
+                      light_buffer, post_stack, lut, feel, feel_effects, particles,
+                      shader_source, debug_overlay
+tests/                unittest suites, discovered by test_game.py, run headless
+tools/                rig_import, pose_guides, level_helper, atlas_packer, shader_watch
+build/                PyInstaller spec + build_mac.sh / build_windows.bat
+docs/                 engine audit, tech-art plan, playtest kit, art prompt workbook
+```
+
+`src/levels/` exists but isn't in `CLAUDE.md`'s layout tree. It is the Module 2 home and stays.
+
+## 3. The simulation (`src/systems/`)
+
+**`World`** holds:
+- the player;
+- the current level (`LevelRenderer`);
+- enemies and `RunState`;
+- Time Dilation and the `ItemManager`;
+- cooldowns and gravity zones.
+
+`World.step(inp)` runs the phases in `world_phases.py`, in order:
+
+1. `tick_timers`
+2. `update_zones`: gravity zones snap direction or scale strength
+3. `apply_input`: jump, rotate (`try_rotate`, refused if there's no room), ability, held movement and facing
+4. `integrate`: accelerate, then move and collide (sub-stepped, swept), then ground bookkeeping
+5. `snap_back`: off-default gravity drains chrono and snaps back at 0
+6. `hazards`: enemy hits, crush, falling out, goal
+
+**`StepEvents`** reports what happened:
+- `rotated`, `rotation_blocked`;
+- `jumped`, `landed`, `hard_landed`;
+- `hit`, `crushed`;
+- `died` (cause), `run_over`;
+- `goal`;
+- `gravity_clamped`, `violations`.
+
+`main.py` turns these into camera shake, hitstop, particles, screen changes and logs.
+
+**Input:**
+- `InputBuffer` collects key presses between steps. Each step consumes one `InputFrame` (held axes, `jump_held`, edge presses).
+- Edge presses are never lost, even when several render frames pass between steps.
+
+**Flow:**
+- `GameState` (START, NODE_MAP, PLAYING, REWARD, HOLE_ENCOUNTER, DEAD, WIN) is a small state machine held in `main.py`'s `Flow`.
+- `World` simulates only in PLAYING.
+
+**Run structure:**
+- `RunState` (in `src/data/run_state.py`) tracks fold stability, node index and seed.
+- `constants.NODE_SEQUENCE` defines 9 nodes: combat and hole alternating, then the singularity.
+- Hole nodes draw an anomaly room from `level_generator.pick_anomaly_room`, which shuffles once per seed and never repeats a room while unused ones remain.
+
+**Items:**
+- `items/registry` loads the JSON.
+- `ItemManager` subscribes owned items to the `EventBus`.
+- `items/effects` holds the effect handlers.
+- `items/offers` builds the seeded pick-1-of-3 rewards.
+- To add an item: add a JSON entry, plus an effect handler only if the effect type is new.
+
+**Events:** `EventBus` (`events.py`) decouples items from the systems they react to. Emit `GameEvent`s; don't call across systems directly.
+
+## 4. Physics (`src/physics/`)
+
+- **Gravity** is a direction vector (`GravityDir`) in 4 orientations. R rotates counter-clockwise only.
+- **Facing** is computed in the character's own frame (`FACING_AXIS`, `faces_right_when_moving`), so walking reads correctly on walls and ceilings.
+- **Collision** is swept and sub-stepped, so nothing tunnels at any speed. `corner_nudge` gives jump corner correction (12 px) in all orientations. Moving platforms carry riders via `prev_rect`/`delta`.
+- **Validation** (`validation.py`):
+  - `find_safe_position`;
+  - `try_rotate` (never rotates into geometry);
+  - `ground_along_gravity` (puts spawns on the start-gravity surface);
+  - `validate_player` (NaN guard, ejection, crush detection).
+- **Bounds:** gravity strength is capped at 5×. All tunables live in `constants.py`.
+- **Feel presets** (`feel_presets.py`): Today / Gentle / Middle / Snappy jump parameter sets. Player physics, hard landings and walk-animation speed read the active preset.
+
+**Physics never imports from rendering, systems or data.**
+
+## 5. Rendering (`src/rendering/`)
+
+**Two renderers draw the same frame.**
+
+- **GPU path** (ModernGL, `rendering/gpu/`), used when available:
+  - `layer.py`: 5 parallax FBOs.
+  - `world_draw.py`: draws the playfield into the play layer through `SpriteBatch` (one batched draw call; textured and solid quads) and the runtime atlas.
+  - `light_buffer.py`: lights the mid and play layers.
+  - `particles.py`: instanced particles.
+  - `post_stack.py`: bloom → Fold distortion → LUT grade → vignette → grain (CRT stub) → upscale to the display.
+  - HUD and fold tint skip post.
+- **Software path:** plain pygame, kept as a fallback and for headless tests. It gets hitstop, shake, punch and intensity, but no sprite flash, squash or lighting. **It must keep passing tests.**
+
+**Presentation helpers:**
+- `camera.py`: follow with a dead zone, bounds, smooth shake, punch, rotation zoom.
+- `interpolation.py`: draws between physics steps.
+- `gpu/feel.py`: hitstop, flash, squash, reduced-effects intensity.
+- `vfx.py`: CPU particle pool, recycled, never allocated mid-play.
+- `room_view.py` (prototype, on by default): turns the room so gravity always points down on screen. Presentation and controls only.
+
+**Player animation:**
+- `PlayerAnimator` (`animation.py`) uses the **cut-out puppet** when a rig exists, and falls back to sprites otherwise.
+- **The rig:** cut by `tools/rig_import.py` from one base image into parts (torso, upper_arm, forearm, thigh, shin, foot).
+- **Kinematics:** `puppet.py` does forward kinematics in base-image coordinates. Each part rotates about its pivot, then its parent's transform applies.
+- **Screen mapping:** facing mirror, squash with feet planted, gravity rotation, then scale to `PLAYER_SPRITE_HEIGHT`.
+- **Far limbs** reuse the near-limb art, drawn behind the body and tinted darker.
+- **Clips:** `puppet_anim.py` plays clips from `player_puppet.json`. Keyframed joint angles are eased, cross-faded over 0.12 s, and grounded so the lowest foot stays on the floor.
+- **Angle convention:** positive means counter-clockwise on screen, which swings a hanging limb forward. Knees are negative; a forward torso lean is negative.
+
+**Menus and HUD:** `hud.py` and `screens.py` are pure draws. Pass values in; never import systems.
+
+## 6. Data and content
+
+- **Levels:** `levels/*.json`.
+  - Keys: `name`, `gravity_start`, `spawn`, `tile_size`, `level_width`, `level_height`, `goal`, `static_platforms`, `moving_platforms`.
+  - Optional keys: `enemies`, `lights`, `gravity_zones`, `layers`, `gravity_multiplier`.
+  - `level_data.py` validates on load; a bad file logs and falls back.
+  - The spawn must rest on the start-gravity surface (`tests/test_spawn_grounding.py`).
+  - Every room needs a scripted solve in `tests/test_room_solutions.py`.
+- **Items:** `assets/data/items/*.json`.
+- **Animation:** `assets/data/animations/player_puppet.json`. Tuning an animation means editing numbers here; it needs no new art.
+- **Save:** `SaveManager` writes `MetaProgress` atomically (temp file, then rename). A corrupt save is backed up and the game starts fresh.
+- **Logs:** `logs/` holds `game_log.txt`, `performance_log.txt` and `crash_log.txt`, with 10 MB rotation. The crash handler in `main()` writes player state and the last 50 physics frames.
+
+## 7. Dependency rules
+
+Target, from `CLAUDE.md`:
+- Physics imports nothing from rendering, systems or data.
+- Rendering imports nothing from systems or data.
+- Entities import physics and rendering only.
+- Systems import entities, physics and data.
+- Data imports nothing.
+- `main.py` imports systems only.
+
+**Actual state (checked 2026-12-31):**
+
+| Package | Imports from | Matches the rule? |
+|---|---|---|
+| physics | physics | yes |
+| data | nothing | yes |
+| levels | levels | yes |
+| entities | physics | yes |
+| systems | data, entities, levels, physics, systems | yes (levels is the Module 2 home) |
+| rendering | entities, levels, physics, rendering | yes, no systems/data imports |
+| main.py | data, entities, physics, rendering, systems | **no**: it wires everything up directly |
+
+`main.py` importing rendering and data directly is a known, accepted deviation. As orchestrator it builds the renderer and services. Don't add business logic there. Leftover flow helpers (hole consequences, offer application, debug grants) are candidates to move into `systems/` in a refactor session.
+
+## 8. Testing architecture
+
+- **Runner:** `python test_game.py` discovers every `tests/test_*.py` (unittest) and runs headless (`SDL_VIDEODRIVER=dummy`). GPU tests skip without an OpenGL context; on the Mac they run.
+- **Kinds of test:**
+  - Unit tests per module.
+  - Determinism and replay (`test_world.py`).
+  - Fuzzing: random physics inputs, 1,000-rotation stress, corner-correction scenes.
+  - **Scripted room solves** under every jump preset (`test_room_solutions.py`). These are the proof that a layout is beatable.
+  - Spawn grounding.
+  - Navigability geometry.
+  - Pixel/visual checks for GPU modules.
+- **Rule:** a bug fix gets a regression test that fails on the old code.
+
+## 9. Extension points
+
+| To add | Do this |
+|---|---|
+| A level or anomaly room | Add a JSON file in `levels/`, register it (`LEVELS` in `main.py` / `ANOMALY_LEVELS` in `level_generator.py`), add a scripted solve test, and follow the Puzzle Room Rules in `CLAUDE.md` |
+| A modifier, artifact or resonance | Add a JSON entry in `assets/data/items/`; add an effect handler in `items/effects.py` only for a new effect type |
+| An enemy type | Add a class in `src/entities/` (patrol/detect/chase state machine, `on_gravity_rotate`, Time Dilation response), plus a type name for level JSON in `world.spawn_enemies` |
+| An animation clip | Add a clip in `player_puppet.json`, mapped in `puppet_anim.STATE_CLIPS` |
+| A tunable | Add it to `constants.py`; never a literal in logic |
+| A post effect | Add a shader in `shaders/` and a pass in `post_stack.py`, with a reduced-effects intensity |
+| Parallax art | Drop PNGs into `assets/backgrounds/layers/`; no code change |
+
+## 10. Size and shape budget
+
+- A logic file is at most 300 lines; a function at most 40.
+- `main.py` is exempt from the line count, but not from the "no business logic" rule.
+- Over budget now:
+  - `src/rendering/camera.py` (324 lines);
+  - several `main.py` helpers.
+- Fix them only in a dedicated refactor session, never alongside feature work.
