@@ -56,84 +56,117 @@ class TestRunState(unittest.TestCase):
         self.assertFalse(rs.is_active)
 
 
-class TestRunStateM4b(unittest.TestCase):
-    """RunState M4b additions — node sequence, hole outcomes, combat levels."""
+class TestRunStateRoute(unittest.TestCase):
+    """RunState on the G1 star chart: choosing nodes, node types, levels, holes."""
 
-    def test_new_run_has_four_combat_levels(self):
+    def _rs(self, seed: int = 7):
         from src.data.run_state import RunState
-        rs = RunState.new_run()
-        self.assertEqual(len(rs.combat_levels), 4)
+        return RunState.new_run(seed)
 
-    def test_new_run_combat_levels_in_valid_range(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
-        self.assertIn(rs.combat_levels[0], (0, 1))
-        self.assertIn(rs.combat_levels[1], (2, 3))
-        self.assertIn(rs.combat_levels[2], (4, 5))
-        self.assertIn(rs.combat_levels[3], (6, 7))
+    def test_new_run_has_a_chart(self):
+        import constants as C
+        self.assertEqual(self._rs().run_map.depth_count, C.RUN_MAP_DEPTH)
 
-    def test_new_run_has_four_hole_outcomes(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
-        self.assertEqual(len(rs.hole_outcomes), 4)
+    def test_new_run_has_no_choice_yet(self):
+        rs = self._rs()
+        self.assertFalse(rs.has_chosen)
+        self.assertEqual(rs.path, [])
 
-    def test_current_node_type_at_start(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
+    def test_first_choices_are_every_lane(self):
+        import constants as C
+        self.assertEqual(self._rs().choices(), list(range(C.RUN_MAP_LANES)))
+
+    def test_node_type_needs_a_choice(self):
+        with self.assertRaises(ValueError):
+            _ = self._rs().current_node_type
+
+    def test_first_node_is_combat(self):
+        rs = self._rs()
+        rs.choose(0)
         self.assertEqual(rs.current_node_type, "combat")
 
+    def test_choose_rejects_unreachable_lane(self):
+        rs = self._rs()
+        with self.assertRaises(ValueError):
+            rs.choose(99)
+
+    def test_choose_rejects_a_second_choice(self):
+        rs = self._rs()
+        rs.choose(0)
+        with self.assertRaises(ValueError):
+            rs.choose(1)
+
+    def test_choices_follow_links(self):
+        rs = self._rs()
+        rs.choose(1)
+        links = rs.current_node.links
+        rs.advance_node()
+        self.assertEqual(rs.choices(), links)
+
     def test_advance_node_increments_idx(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
+        rs = self._rs()
+        rs.choose(0)
         rs.advance_node()
         self.assertEqual(rs.current_node_idx, 1)
-        self.assertEqual(rs.current_node_type, "hole")
+        self.assertFalse(rs.has_chosen)
 
     def test_node_count_is_nine(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
-        self.assertEqual(rs.node_count, 9)
+        self.assertEqual(self._rs().node_count, 9)
 
-    def test_combat_level_for_first_node(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
-        idx = rs.combat_level_for_current_node()
-        self.assertIn(idx, (0, 1))
+    def test_combat_level_comes_from_the_node(self):
+        rs = self._rs()
+        rs.choose(2)
+        self.assertEqual(rs.combat_level_for_current_node(), rs.current_node.level_idx)
+        self.assertIn(rs.combat_level_for_current_node(), (0, 1))
 
-    def test_combat_level_for_second_combat_node(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
-        rs.advance_node()  # hole
-        rs.advance_node()  # combat node 2
-        idx = rs.combat_level_for_current_node()
-        self.assertIn(idx, (2, 3))
+    def test_hole_outcome_comes_from_the_node(self):
+        from src.data.run_map import NodeType
+        for seed in range(50):
+            rs = self._rs(seed)
+            path = _walk_to_kind(rs, NodeType.HOLE)
+            if path:
+                self.assertEqual(rs.current_hole_is_white(), rs.current_node.is_white)
+                return
+        self.fail("no hole reached in 50 seeds")
 
-    def test_hole_outcome_for_first_hole(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
-        rs.advance_node()  # now at first hole (idx 1)
-        result = rs.current_hole_is_white()
-        self.assertIsInstance(result, bool)
+    def test_holes_entered_counts_the_route(self):
+        from src.data.run_map import NodeType
+        rs = self._rs(3)
+        holes = 0
+        while not rs.at_singularity:
+            self.assertEqual(rs.holes_entered_before_current(), holes)
+            rs.choose(rs.choices()[0])
+            holes += rs.current_node.kind is NodeType.HOLE
+            rs.advance_node()
 
     def test_singularity_is_last_node(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
+        rs = self._rs()
         for _ in range(8):
+            rs.choose(rs.choices()[0])
             rs.advance_node()
+        self.assertTrue(rs.at_singularity)
         self.assertEqual(rs.current_node_type, "singularity")
 
     def test_deaths_starts_at_zero(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
-        self.assertEqual(rs.deaths, 0)
+        self.assertEqual(self._rs().deaths, 0)
 
-    def test_to_dict_includes_new_fields(self):
-        from src.data.run_state import RunState
-        rs = RunState.new_run()
-        d = rs.to_dict()
-        self.assertIn("combat_levels", d)
-        self.assertIn("hole_outcomes", d)
+    def test_to_dict_includes_route(self):
+        d = self._rs().to_dict()
+        self.assertIn("run_map", d)
+        self.assertIn("path", d)
         self.assertIn("deaths", d)
+
+
+def _walk_to_kind(rs, kind) -> bool:
+    """Pick the first reachable node of `kind`, taking the first choice otherwise; True if found."""
+    while not rs.at_singularity:
+        for lane in rs.choices():
+            if rs.run_map.node(rs.current_node_idx, lane).kind is kind:
+                rs.choose(lane)
+                return True
+        rs.choose(rs.choices()[0])
+        rs.advance_node()
+    return False
 
 
 class TestHoleEncounter(unittest.TestCase):

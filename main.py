@@ -30,6 +30,7 @@ from constants import (
     TOAST_DURATION,
 )
 from src.data.items import OwnedItem
+from src.data.run_map import NodeType
 from src.data.save_manager import SaveManager
 from src.entities.player import Player
 from src.physics import feel_presets, gravity_is_vertical
@@ -376,14 +377,17 @@ def _on_enter_key(world: World, pres: Presentation, flow: Flow, inputs: InputBuf
         flow.state = GameState.NODE_MAP
         flow.accumulator = 0.0
     elif flow.state is GameState.NODE_MAP:
+        if not rs.at_singularity and not rs.has_chosen:
+            rs.choose(rs.choices()[0])
         node_type = rs.current_node_type
-        if node_type == "combat":
+        if node_type is NodeType.COMBAT:
             flow.current_level_idx = rs.combat_level_for_current_node()
             _enter_level(world, pres, flow, inputs, LEVELS[flow.current_level_idx])
-        elif node_type == "hole":
+        elif node_type is NodeType.HOLE:
             _enter_level(world, pres, flow, inputs,
-                         pick_anomaly_room(rs.run_seed, rs.current_node_idx), anomaly=True)
-        elif node_type == "singularity":
+                         pick_anomaly_room(rs.run_seed, rs.holes_entered_before_current()),
+                         anomaly=True)
+        elif node_type is NodeType.SINGULARITY:
             flow.state = GameState.WIN
     elif flow.state in (GameState.DEAD, GameState.WIN):
         meta.record_run(won=flow.state is GameState.WIN, fold_stability=rs.fold_stability,
