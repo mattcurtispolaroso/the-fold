@@ -63,12 +63,12 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 - [ ] **1. Matt's play session (one sitting, about an hour, from source: `python main.py`).** Everything built in December waits on this. Play two or three full runs and decide:
   - **Jump preset:** Today, Gentle, Middle or Snappy (J switches while playing).
-  - **Decision 13:** does the room turn or the player (V switches)?
+  - ~~**Decision 13:**~~ **Answered 2026-12-31: the room turns.**
   - **G1 star chart:** is choosing a route interesting? Do you take holes on purpose? Keep or change the defaults in `constants.py` ("Star chart routes", "Rest points").
-  - **Node map look:** approve the Bonestell Descent placeholder or ask for changes.
+  - **Node map look:** answered 2026-12-31: not approved. It looks much worse than the mockup. Cause and fix in Up next ("Sharp rendering").
   - **Time-immune platforms:** does Two Clocks teach the idea? Does the striped marker read? (Reach it through holes; it's one of 7 rooms.)
-  - **Display scaling:** is the starting window a good size? Does fullscreen (F11) look right?
-  - **Jump arms:** approve style B (`assets/data/animations/player_puppet.json`) or ask for another.
+  - **Display scaling:** answered 2026-12-31: fullscreen looks pixelated (the 800×600 frame is stretched). Fix in Up next ("Sharp rendering").
+  - ~~**Jump arms:**~~ **Answered 2026-12-31: current pose style approved.**
 
   Done = each item has an answer (write them in chat; Claude logs them).
 - [ ] **2. Lock-in session (Claude, after task 1).** Apply every answer in one go:
@@ -84,7 +84,11 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 0. ~~**Time-immune platforms**~~ **Built 2026-12-31** (approved exception). Movers with `"time_immune": true` ignore Time Dilation; steel with dark bars, both renderers. New room Two Clocks (`anomaly_07`). Matt: try it in the play session (hole rooms are picked at random; Two Clocks is one of 7).
 1. ~~**Display scaling**~~ **Built 2026-12-31** (Matt's go). Resizable window that opens sized to the desktop, F11 / Alt+Enter fullscreen, the 800×600 frame letterboxed to 4:3 in both renderers. Logic, levels and tests unchanged. Matt: check it in the play session.
-2. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on the built Mac `.app` (Windows waits for ship prep, Matt 2026-12-31, so testers need a Mac). Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
+2. **Sharp rendering (proposed 2026-12-31; needs Matt's go).** Matt: fullscreen is pixelated, and the node map looks far worse than the mockup. Both come from the fixed 800×600 frame being stretched. Logic stays 800×600; only drawing gets more pixels.
+   - **A. Menus and node map at 2× (1600×1200), about 1 session.** Draw every menu screen at twice the size, with fonts and shapes at full detail, then shrink to fit (which also smooths edges). Rebuild the node map at that size closer to the mockup: wider chart, soft glows, smooth curves.
+   - **B. Game world at 2× on the GPU, 1–2 sessions.** Render the rooms, backgrounds and effects into 2× buffers (the resize hooks already exist). Platforms, the background and text go sharp; the player stays slightly soft until the rig parts are exported bigger (they're ~22–40 px today).
+   - Partly settles Art Bible conflict 3 (1920×1080 internal). Open question: stay 4:3 (bars on a Mac screen) or move to 16:9.
+3. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on the built Mac `.app` (Windows waits for ship prep, Matt 2026-12-31, so testers need a Mac). Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
 
 ## After the M4 gate (only on a logged "go", in order)
 
@@ -130,7 +134,6 @@ Audio v1 and rewind also sit behind the gate.
 ## Decisions needed from Matt
 
 - **Jump preset:** Today, Gentle, Middle or Snappy (sprint task 1).
-- **13. Room turns or player turns** (sprint task 1). Matt leans toward the room turning with the background still.
 - **Hole odds (found 2026-12-31; postponed by Matt the same day).** Holes are a good bet, not a risk. The average hole gains +2.5 stability (50% × +15, 50% × −10); a white hole fully heals and a black one costs 1 integrity and never drops you below 1. So the smart play is to enter every hole. Simplest lever: `BLACK_HOLE_STABILITY_COST` 10 → 15 makes holes break-even. Other levers: `WHITE_HOLE_STABILITY_RESTORE`, `RUN_MAP_WHITE_HOLE_CHANCE`, `INTEGRITY_FLOOR_BETWEEN_ROOMS`.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
