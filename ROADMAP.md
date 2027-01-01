@@ -26,7 +26,7 @@ Build **thin vertical slices**, each ending in something playable. A go/no-go "i
 
 ## Where the project is (2026-12-31)
 
-A complete 9-node run is playable from start screen to win or "RUN OVER", routed through a star chart. It is not yet validated by outside players.
+A complete 9-node run is playable from start screen to win or "RUN OVER", routed through a painted star chart. The playtest build's code is done (developer keys off, Esc confirm, two-column node map). Nothing has been played by outside players yet, and most recent work is waiting on Matt's play session.
 
 | Area | State |
 |---|---|
@@ -39,6 +39,8 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 | Items: 1 ability (Time Dilation), 6 modifiers, 3 artifacts, 3 resonances (JSON) | Done |
 | GPU renderer: parallax, lights, post stack, distortion, feel framework, particles. A software fallback is kept green. | Done |
 | Player animation: cut-out puppet (idle, walk, jump, land) | Works; arm poses still being tuned |
+| Node map: two-column layout, build panel, Bonestell Descent look (placeholder) | Built 2026-12-31; waiting for Matt's play |
+| Playtest build: developer keys off in the built app, Esc needs two presses | Built 2026-12-31 |
 | Room-turn presentation (the room turns, gravity always points down on screen) | Prototype, on by default, decision 13 open |
 | Jump feel presets (Today / Gentle / Middle / Snappy, J to switch) | Built, waiting for Matt's pick |
 | Audio (Module 12), Steam (Module 19) | Not started |
@@ -56,30 +58,28 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 ## This sprint (max 3 tasks)
 
-- [ ] **Movement session: lock in the feel.** All tasks were built 2026-12-30 (results in `SUMMARY.md`, brief in `MOVEMENT_SESSION_BRIEF.md`). Matt now has to pick a preset (J switches while playing). Then:
-  - make the chosen preset the default;
-  - remove the switcher;
-  - apply any level edits Matt approves. If Snappy is picked, The Overhang needs an edit or a shorter rotation cooldown.
+- [ ] **1. Matt's play session (one sitting, about an hour, from source: `python main.py`).** Everything built in December waits on this. Play two or three full runs and decide:
+  - **Jump preset:** Today, Gentle, Middle or Snappy (J switches while playing).
+  - **Decision 13:** does the room turn or the player (V switches)?
+  - **G1 star chart:** is choosing a route interesting? Do you take holes on purpose? Keep or change the defaults in `constants.py` ("Star chart routes", "Rest points").
+  - **Hole odds:** should holes be riskier? Today the average hole is worth +2.5 stability (see Decisions needed).
+  - **Node map look:** approve the Bonestell Descent placeholder or ask for changes.
+  - **Jump arms:** approve style B (`assets/data/animations/player_puppet.json`) or ask for another.
 
-  Done = Matt signs off the feel in play, all 14 rooms solvable (solve tests green), switcher gone.
-- [ ] **Decision 13: does the room turn, or the player?** The prototype is built and the room turns by default (V switches). Done = Matt decides after playing both.
-  - If the room turns: remove the switch, and update Core Mechanic 2 in `CLAUDE.md` to say the background stays put.
-  - If the player turns: delete `src/rendering/room_view.py` and its tests.
-- [ ] **G1 star chart: play and sign off.** Built 2026-12-31 (`SUMMARY.md`). Done = Matt plays a run, judges whether route choice and optional holes are interesting, and approves or changes the defaults in `constants.py` ("Star chart routes", "Rest points").
-- [ ] **Node map look: play and sign off.** Bonestell Descent placeholder built 2026-12-31: a painted sky, moons for combat, lensing rings for holes, stations for rests, curved route arcs, the black hole at the top. Done = Matt approves it in play or asks for changes.
-- [ ] **Jump arm pose.** Puppet jump arms read as "zombie arms". Style B (running split) is in; Matt hasn't signed it off. The values live in `assets/data/animations/player_puppet.json`. Done = Matt approves the pose in play.
+  Done = each item has an answer (write them in chat; Claude logs them).
+- [ ] **2. Lock-in session (Claude, after task 1).** Apply every answer in one go:
+  - make the chosen preset the default and remove the J switch; apply any level edits Matt approves (if Snappy: The Overhang needs an edit or a shorter rotation cooldown);
+  - room turns: remove the V switch and update Core Mechanic 2 in `CLAUDE.md`; player turns: delete `src/rendering/room_view.py` and its tests;
+  - any hole, route or rest tuning in `constants.py`;
+  - node map or arm pose changes.
+
+  Done = all switches gone, all 14 rooms solvable (solve tests green), full suite green.
+- [ ] **3. Rebuild the app and play it (Matt).** `./build/build_mac.sh`, then one full run in `dist/The Fold.app`. Done = Matt finishes a run in the built app. This closes the playtest build.
 
 ## Up next (in order)
 
-1. **Playtest build.** Brief: `PLAYTEST_BUILD_BRIEF.md`. Starts only after the sprint above, because both change `main.py`.
-   - Developer keys off in the built app.
-   - Esc needs two presses to quit.
-   - Two-column node map (spec in `DECISIONS_NEEDED.md`, decided 2026-11-07). The left column is now the G1 star chart (`star_chart.draw_chart()` draws into any rectangle).
-   - Health carry-over (brief Task 3) is already done.
-   - Fresh app build.
-
-   Done = Matt plays a full run in the built app.
-2. **Windows smoke test.** Run one CI-built or cross-built `.exe` on a real PC before testers see it.
+1. **Display scaling (suggested 2026-12-31; needs Matt's go).** Matt: "the screen is too small." The window is a fixed 800×600 with no scaling, though the standing decision says the 800×600 frame is upscaled to the display. Scale the finished frame to fill a resizable window or fullscreen (F11 / Alt+Enter), letterboxed to keep 4:3, in both renderers. Game logic, levels and tests stay at 800×600. About 1 session; can run before or after the lock-in. It doesn't settle Art Bible conflict 3 (1920×1080 internal).
+2. **Windows smoke test.** The GitHub Actions workflow (`.github/workflows/build-windows.yml`) is committed but not pushed. Push, start it from the Actions tab, then run the `.exe` on a real PC before testers see it.
 3. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on a built `.app`/`.exe`. Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
 
 ## After the M4 gate (only on a logged "go", in order)
@@ -94,8 +94,10 @@ Audio v1 and rewind also sit behind the gate.
 
 ## Decisions needed from Matt
 
-- **Jump preset:** Today, Gentle, Middle or Snappy (see sprint).
-- **13. Room turns or player turns** (see sprint). Matt leans toward the room turning with the background still.
+- **Jump preset:** Today, Gentle, Middle or Snappy (sprint task 1).
+- **13. Room turns or player turns** (sprint task 1). Matt leans toward the room turning with the background still.
+- **Hole odds (found 2026-12-31).** Holes are a good bet, not a risk. The average hole gains +2.5 stability (50% × +15, 50% × −10); a white hole fully heals and a black one costs 1 integrity and never drops you below 1. So the smart play is to enter every hole. Simplest lever: `BLACK_HOLE_STABILITY_COST` 10 → 15 makes holes break-even. Other levers: `WHITE_HOLE_STABILITY_RESTORE`, `RUN_MAP_WHITE_HOLE_CHANCE`, `INTEGRITY_FLOOR_BETWEEN_ROOMS`.
+- **Display scaling** (Up next 1): go or not.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
   1. **Amber exoskeleton glow.** `CLAUDE.md` makes amber suit glow the health/chrono display. The Art Bible says the Agent has no glow and amber means threat only. The player also carries a warm amber light today (`PLAYER_LIGHT_COLOR`). Biggest conflict: it decides how resources are shown.
@@ -154,7 +156,8 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
   - `src/rendering/camera.py` is 324 lines (over the 300 cap).
   - `main.py` is 728 lines: allowed as orchestrator, but it still holds some flow logic.
 - **Unused imports** in 8 untouched modules. Harmless; one-minute cleanup in a refactor session.
-- **`dist/` app is from Nov 5.** Rebuild before any playtest.
+- **`dist/` app was rebuilt 2026-12-31** before the node map look. Rebuild after the lock-in (sprint task 3).
+- **Built app writes its save and logs inside the `.app`.** Fine for testers; fixed in pre-ship work.
 
 ## Risks
 
@@ -202,10 +205,9 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 
 - **Date:** 2026-12-31
 - **Did:**
-  - G1 star chart routes: seeded 8 × 3 chart, route choice on the node map, optional holes, rest points.
-  - Health carry-over (decision 12) actually built. It had been marked done but wasn't.
-  - Information Paradox no longer heals at the integrity floor.
-  - Agent docs added: `AGENTS.md`, `ARCHITECTURE.md`, `CHANGELOG.md`; Art Bible conflicts logged.
-  - Earlier the same day: room-turn prototype, J and V switches.
-- **Tests:** 934 passing.
-- **Next up:** Matt plays G1, picks a jump preset, decides room turn vs player turn → lock-in session → playtest build → M4 playtest.
+  - Playtest build code: developer keys off in the built app, Esc confirm, two-column node map with the build panel, Mac app rebuilt, route stats tool, Windows CI workflow (not pushed).
+  - Node map design exploration (10 directions, 15 evolutions, filed in `docs/art/node-map-directions/`); Matt picked 01 Bonestell Descent as the placeholder and it's built.
+  - Earlier the same day: G1 star chart routes, health carry-over, agent docs.
+- **Tests:** 974 passing.
+- **Not pushed:** 6 commits, including the Windows workflow.
+- **Next up:** Matt's play session → lock-in → rebuild and play the app → Windows smoke test → M4 playtest. Display scaling can slot in any time Matt says go.
