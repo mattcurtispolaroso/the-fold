@@ -67,9 +67,9 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
   - ~~**Jump preset:**~~ **Answered 2026-12-31: Glide** (locked; J switch removed).
   - ~~**Decision 13:**~~ **Answered 2026-12-31: the room turns.**
   - ~~**G1 star chart:**~~ **Answered 2026-12-31: choosing a route is interesting.** Defaults kept.
-  - **Node map look:** answered 2026-12-31: not approved. It looks much worse than the mockup. Cause and fix in Up next ("Sharp rendering").
+  - ~~**Node map look:**~~ **Answered 2027-01-01: the rebuilt node map looks better** (approved as the placeholder).
   - **Time-immune platforms:** does Two Clocks teach the idea? Does the striped marker read? (Reach it through holes; it's one of 7 rooms.)
-  - **Display scaling:** answered 2026-12-31: fullscreen looked pixelated. Rebuilt as the HD frame (Up next 2): check fullscreen and the new node map again.
+  - ~~**Display scaling:**~~ **Answered 2027-01-01: the screen looks sharp** (HD frame + pygame-ce).
   - ~~**Jump arms:**~~ **Answered 2026-12-31: current pose style approved.**
 
   Done = each item has an answer (write them in chat; Claude logs them).
