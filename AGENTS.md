@@ -139,6 +139,7 @@ The full list is in `CLAUDE.md` → "Coding Standards" and "Stability, Performan
    - Give every bug fix a regression test that fails on the old code.
 4. **Verify in the real game when it's visual or feel-related.** Tests prove logic, not feel.
    - Drive `main()` headless, or render a preview.
+   - For any visual or UI work, run the design review in "Design fidelity and self-review" below before calling it done.
    - Say plainly what you could not check, such as "measured, not played".
 5. **Log.** Add a one-line timestamped status per completed task to `SESSION_LOG.md`.
 6. **Commit** each completed, tested task.
@@ -150,6 +151,36 @@ The full list is in `CLAUDE.md` → "Coding Standards" and "Stability, Performan
 
 **Creative decisions are Matt's.** When you hit one, write the question to `DECISIONS_NEEDED.md`, take the most conservative option, and keep going. Don't stall.
 
+### Design fidelity and self-review (Matt, 2027-01-01)
+
+Matt wants high fidelity. When he approves a mockup, example or reference (a design page, an artifact, a screenshot), the shipped screen must look as clean and polished as it, in the game, at the game's resolution. A looser approximation is not done. (Why this rule exists: the first node map build and the first pause screen both shipped denser and rougher than the mockups Matt picked.)
+
+**The approved reference is the spec.** Before building, write down what defines it, and build to that list:
+- layout and proportions: column widths, margins, where each block sits, how much empty space there is;
+- type: faces, sizes, weights, letter-spacing, the scale between levels, line length;
+- colour: palette roles, contrast, what is bright and what recedes;
+- density: how many elements, how much text per element, what the mockup leaves out;
+- details: rules, bars, borders, icons, the small touches that make it read as designed.
+
+**If the real content doesn't fit the mockup** (more items, longer text), redesign to keep the mockup's feel: cut, paginate, summarise or ask. Don't cram. Say in the report what changed and why.
+
+**Self design review, before every "done" on visual work.** Do at least one full pass, more until nothing on the list fails:
+1. Render the final screen at the game's frame size (1920×1080) in the real game or the real draw code, with realistic content: empty, typical and full states.
+2. Put it side by side with the approved reference. Crop and enlarge key areas at full resolution.
+3. Check each point and write down every gap:
+   - **Fidelity:** does each item on the spec list match? Same proportions, same type scale, same amount of air?
+   - **Hierarchy:** one clear focal point; the eye reads in the intended order.
+   - **Alignment and spacing:** everything on a shared grid; consistent gaps; nothing crowded against an edge.
+   - **Type:** sizes readable at a glance from playing distance; no text smaller than the reference; no awkward wraps, orphans or clipped lines.
+   - **Colour:** Art Bible palette and roles (amber only for threats, Fold cyan only for Fold or selection); enough contrast; nothing muddy.
+   - **Density:** nothing the reference doesn't have unless it's needed; remove anything that isn't.
+   - **Craft:** crisp edges, no ghosting or bleed-through, no overlap, consistent stroke widths; fonts actually loaded.
+   - **Art Bible signatures:** does it read as The Fold (1962, cold, mechanical, still)?
+4. Fix every gap, re-render, and compare again.
+5. In the report to Matt: show the final next to the reference, and list any deviation that remains, with the reason.
+
+Feel, art and fun are still signed off by Matt in play; the self-review makes sure he's judging a finished design, not a rough pass.
+
 ## 7. Definition of done
 
 A task is done when all of these hold:
@@ -160,6 +191,7 @@ A task is done when all of these hold:
 - [ ] The change is visible or playable, or is explicitly infrastructure for the next playable step.
 - [ ] `SESSION_LOG.md` is updated and the work is committed.
 - [ ] Anything unverified is stated as unverified.
+- [ ] Visual or UI work passed the self design review (section 6) against its approved reference, and the report shows them side by side with any remaining deviation listed.
 
 **Feel, art and fun are signed off by Matt in play, not by tests.** Leave those items open in `ROADMAP.md` until he confirms.
 
@@ -167,6 +199,7 @@ A task is done when all of these hold:
 
 | When you… | Update |
 |---|---|
+| finish a visual or UI task | the self design review first (section 6); then as below |
 | finish a task | `SESSION_LOG.md` (one line), plus any core doc (`AGENTS.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CHANGELOG.md`) whose facts changed; commit |
 | finish a session | `SUMMARY.md`, `CHANGELOG.md`, `qa_checklist.md`, `ROADMAP.md` (status, last session) |
 | make or record a decision | `CHANGELOG.md` → "Decided"; `ROADMAP.md` → "Standing decisions" if it binds future work |

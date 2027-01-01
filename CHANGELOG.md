@@ -14,6 +14,12 @@ Detail lives elsewhere:
 
 ---
 
+## 2027-01-01: Design fidelity rule
+
+**Decided**
+- Shipped visuals must match the fidelity of the mockup or example Matt approved; agents run a written self design review (side by side with the reference, at 1920×1080, empty / typical / full states) before calling visual work done, and report remaining deviations (Matt). Added to AGENTS.md (section 6 and the definition of done).
+- Prompted by the build-forward pause screen, which shipped denser and rougher than its mockup; it gets a fidelity pass next.
+
 ## 2027-01-01: Build-forward pause screen (menu approach E)
 
 **Built**
