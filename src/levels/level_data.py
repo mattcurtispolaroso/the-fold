@@ -203,9 +203,9 @@ class LevelData:
     moving_platforms: list[MovingPlatformDef] = field(default_factory=list)
     gravity_zones: list[GravityZoneDef] = field(default_factory=list)
     enemies: list[EnemyDef] = field(default_factory=list)
-    tile_size: int = 40
-    level_width: int = 800
-    level_height: int = 600
+    tile_size: int = 80
+    level_width: int = 1600
+    level_height: int = 1200
     gravity_multiplier: float = 1.0
     layer_scrolls: dict[str, float] = field(default_factory=dict)  # parallax overrides
     lights: list[LightDef] = field(default_factory=list)  # empty = level renders unlit
@@ -239,9 +239,9 @@ class LevelData:
             name=str(d["name"]),
             gravity_start=tuple(d["gravity_start"]),
             spawn=tuple(d["spawn"]),
-            tile_size=int(d.get("tile_size", 40)),
-            level_width=int(d.get("level_width", 800)),
-            level_height=int(d.get("level_height", 600)),
+            tile_size=int(d.get("tile_size", 80)),
+            level_width=int(d.get("level_width", 1600)),
+            level_height=int(d.get("level_height", 1200)),
             gravity_multiplier=float(d.get("gravity_multiplier", 1.0)),
             goal=GoalDef.from_dict(d["goal"]),
             static_platforms=[
@@ -287,11 +287,11 @@ class LevelData:
         return cls(
             name="Fallback Level",
             gravity_start=(0, 1),
-            spawn=(400.0, 250.0),
-            goal=GoalDef(x=700, y=350, w=40, h=40),
-            static_platforms=[PlatformDef(x=0, y=400, w=800, h=40)],
-            level_width=800,
-            level_height=600,
+            spawn=(800.0, 500.0),
+            goal=GoalDef(x=1400, y=700, w=80, h=80),
+            static_platforms=[PlatformDef(x=0, y=800, w=1600, h=80)],
+            level_width=1600,
+            level_height=1200,
         )
 
     def save(self, path: str | Path) -> None:

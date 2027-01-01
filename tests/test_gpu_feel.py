@@ -17,7 +17,7 @@ from src.rendering.gpu.feel import (
     DistortionParams, Feel, bend_envelope, ripple_envelope,
 )
 
-_SIZE = (200, 160)
+_SIZE = (400, 320)   # world-view units: 2× the original canvas, like the effect constants
 _DT = 1.0 / 60.0
 
 
@@ -135,11 +135,11 @@ class TestDistortionParams(unittest.TestCase):
     def test_ripple_follows_camera_zoom(self) -> None:
         """Under zoom the ripple centre scales about the screen centre and its radius scales."""
         feel = Feel()
-        feel.distortion(150.0, 80.0)        # 50px right of the 200×160 centre, on the centre row
+        feel.distortion(300.0, 160.0)       # 100 right of the 400×320 centre, on the centre row
         feel.update(C.RIPPLE_DURATION / 2)  # non-zero radius
         plain = feel.distortion_params((0, 0), _SIZE)
         zoomed = feel.distortion_params((0, 0), _SIZE, zoom=2.0)
-        self.assertEqual(zoomed.ripples[0][0], 200.0)                # 100 + 50×2
+        self.assertEqual(zoomed.ripples[0][0], 400.0)                # 200 + 100×2
         self.assertEqual(zoomed.ripples[0][1], plain.ripples[0][1])  # centre row unchanged
         self.assertAlmostEqual(zoomed.ripples[0][2], plain.ripples[0][2] * 2.0)
 
@@ -177,9 +177,9 @@ class TestDistortionPassGPU(unittest.TestCase):
         self.ctx.release()
 
     def _render(self, params: DistortionParams) -> np.ndarray:
-        """Render a scene with a white horizontal band (GL rows 70-89); return RGB rows bottom-up."""
+        """Render a scene with a white horizontal band (GL rows 140-179); return RGB rows bottom-up."""
         scene = self.post.begin_scene()
-        scene.scissor = (0, 70, _SIZE[0], 20)
+        scene.scissor = (0, 140, _SIZE[0], 40)
         scene.clear(1.0, 1.0, 1.0, 1.0)
         scene.scissor = None
         self.post.set_distortion(params)
@@ -195,34 +195,34 @@ class TestDistortionPassGPU(unittest.TestCase):
     def test_inactive_params_leave_scene_unchanged(self) -> None:
         """With no active effect the band stays exactly where it was drawn."""
         img = self._render(DistortionParams())
-        self.assertEqual(self._band_rows(img, 100), (70, 89))
+        self.assertEqual(self._band_rows(img, 200), (140, 179))
 
     def test_bend_bows_centre_not_edges(self) -> None:
         """A downward bend moves the band down at the centre column and not at the edges."""
-        img = self._render(DistortionParams(bend=(0.0, -1.0, 10.0)))
+        img = self._render(DistortionParams(bend=(0.0, -1.0, 20.0)))
         centre_low, _ = self._band_rows(img, _SIZE[0] // 2)
         edge_low, _ = self._band_rows(img, 0)
-        self.assertLessEqual(centre_low, 61)  # ~10 px lower at the centre
-        self.assertGreaterEqual(edge_low, 69)  # unmoved at the edge
+        self.assertLessEqual(centre_low, 122)  # ~20 lower at the centre
+        self.assertGreaterEqual(edge_low, 138)  # unmoved at the edge
 
     def test_ripple_displaces_only_near_ring(self) -> None:
         """A ring crossing the band pushes it outward there; far columns stay put."""
-        ripple = (100.0, 40.0, 40.0, 8.0)  # centre below the band, ring reaches it at x=100
+        ripple = (200.0, 80.0, 80.0, 8.0)   # centre below the band, ring reaches it at x=200
         img = self._render(DistortionParams(ripples=[ripple]))
-        low_near, _ = self._band_rows(img, 100)
-        self.assertGreater(low_near, 72)      # pushed up (away from centre)
-        self.assertEqual(self._band_rows(img, 5), (70, 89))
+        low_near, _ = self._band_rows(img, 200)
+        self.assertGreater(low_near, 144)      # pushed up (away from centre)
+        self.assertEqual(self._band_rows(img, 10), (140, 179))
 
     def test_aberration_splits_channels(self) -> None:
         """At the band edge near a screen corner red and blue disagree."""
-        img = self._render(DistortionParams(aberration=4.0))
-        col = 2  # far left, where the radial split is largest
+        img = self._render(DistortionParams(aberration=8.0))
+        col = 4  # far left, where the radial split is largest
         red_rows = np.where(img[:, col, 0] > 128)[0]
         blue_rows = np.where(img[:, col, 2] > 128)[0]
         self.assertNotEqual((red_rows.min(), red_rows.max()), (blue_rows.min(), blue_rows.max()))
 
     def test_offset_never_exceeds_cap(self) -> None:
         """A huge bend is clamped to DISTORTION_MAX_OFFSET_PX by the shader."""
-        img = self._render(DistortionParams(bend=(0.0, -1.0, 500.0)))
+        img = self._render(DistortionParams(bend=(0.0, -1.0, 1000.0)))
         centre_low, _ = self._band_rows(img, _SIZE[0] // 2)
-        self.assertGreaterEqual(centre_low, 70 - C.DISTORTION_MAX_OFFSET_PX - 1)
+        self.assertGreaterEqual(centre_low, 140 - C.DISTORTION_MAX_OFFSET_PX - 1)

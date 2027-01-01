@@ -33,7 +33,7 @@ from src.systems.spacetime import dilation_cost
 if TYPE_CHECKING:
     from src.systems.world import StepEvents, World
 
-FALL_MARGIN_PX: float = 10.0  # how close to the level edge (along gravity) counts as falling out
+FALL_MARGIN_PX: float = 20.0  # how close to the level edge (along gravity) counts as falling out
 
 
 def tick_timers(world: World) -> None:

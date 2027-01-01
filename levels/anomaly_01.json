@@ -1,14 +1,35 @@
 {
   "name": "Maintenance Crawlway",
-  "gravity_start": [0, 1],
-  "spawn": [100.0, 392.0],
-  "tile_size": 40,
-  "level_width": 800,
-  "level_height": 600,
-  "goal": {"x": 640, "y": 360, "w": 120, "h": 80},
+  "gravity_start": [
+    0,
+    1
+  ],
+  "spawn": [
+    200.0,
+    784.0
+  ],
+  "tile_size": 80,
+  "level_width": 1600,
+  "level_height": 1200,
+  "goal": {
+    "x": 1280,
+    "y": 720,
+    "w": 240,
+    "h": 160
+  },
   "static_platforms": [
-    {"x": 0, "y": 440, "w": 800, "h": 160},
-    {"x": 200, "y": 0, "w": 400, "h": 356}
+    {
+      "x": 0,
+      "y": 880,
+      "w": 1600,
+      "h": 320
+    },
+    {
+      "x": 400,
+      "y": 0,
+      "w": 800,
+      "h": 712
+    }
   ],
   "moving_platforms": []
 }

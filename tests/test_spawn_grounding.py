@@ -127,7 +127,7 @@ class TestOverhangIsSolvable(unittest.TestCase):
             self.assertIsNone(ev.died, f"died at step {steps} ({p.px:.0f},{p.py:.0f}): {ev.died}")
             return ev
 
-        while p.px < 470:                          # along the ceiling, over the pillar
+        while p.px < 940:                          # along the ceiling, over the pillar
             step(InputFrame(move_x=1))
         step(InputFrame(rotate_pressed=True))      # up → left
         while w.rotation_cooldown > 0:

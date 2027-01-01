@@ -15,7 +15,9 @@ import math
 
 import pygame
 
-from constants import COLLISION_SUBSTEP_FRACTION, CORNER_CORRECTION_PX, EPSILON
+from constants import (
+    COLLISION_SUBSTEP_FRACTION, CORNER_CORRECTION_PX, EPSILON, GROUND_PROBE_DEPTH, GROUND_PROBE_INSET,
+)
 from src.physics.gravity import GravityDir, gravity_is_vertical
 
 
@@ -145,20 +147,26 @@ def check_ground_adjacent(
 ) -> bool:
     """Check if player is touching a platform in the gravity direction.
 
-    Uses a 1px probe rect extended in the gravity direction to detect
-    adjacency without requiring overlap. Solves the colliderect gap issue.
+    Uses a thin probe strip past the feet to detect adjacency without
+    requiring overlap. Solves the colliderect gap issue.
     """
-    if gravity_dir == (0, 1):  # DOWN
-        probe = pygame.Rect(px - player_w / 2 + 1, py + player_h / 2, player_w - 2, 2)
-    elif gravity_dir == (0, -1):  # UP
-        probe = pygame.Rect(px - player_w / 2 + 1, py - player_h / 2 - 2, player_w - 2, 2)
-    elif gravity_dir == (-1, 0):  # LEFT
-        probe = pygame.Rect(px - player_w / 2 - 2, py - player_h / 2 + 1, 2, player_h - 2)
-    elif gravity_dir == (1, 0):  # RIGHT
-        probe = pygame.Rect(px + player_w / 2, py - player_h / 2 + 1, 2, player_h - 2)
-    else:
-        return False
-    return any(probe.colliderect(plat) for plat in platforms)
+    probe = foot_probe(px, py, player_w, player_h, gravity_dir)
+    return probe is not None and any(probe.colliderect(plat) for plat in platforms)
+
+
+def foot_probe(px: float, py: float, player_w: float, player_h: float,
+               gravity_dir: GravityDir) -> pygame.Rect | None:
+    """A thin strip just past the player's feet in the gravity direction (None if no gravity)."""
+    d, i = GROUND_PROBE_DEPTH, GROUND_PROBE_INSET
+    if gravity_dir == (0, 1):
+        return pygame.Rect(px - player_w / 2 + i, py + player_h / 2, player_w - 2 * i, d)
+    if gravity_dir == (0, -1):
+        return pygame.Rect(px - player_w / 2 + i, py - player_h / 2 - d, player_w - 2 * i, d)
+    if gravity_dir == (-1, 0):
+        return pygame.Rect(px - player_w / 2 - d, py - player_h / 2 + i, d, player_h - 2 * i)
+    if gravity_dir == (1, 0):
+        return pygame.Rect(px + player_w / 2, py - player_h / 2 + i, d, player_h - 2 * i)
+    return None
 
 
 def collision_substeps(vx: float, vy: float, player_w: float, player_h: float) -> int:

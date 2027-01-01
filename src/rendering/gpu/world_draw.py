@@ -36,7 +36,7 @@ ZONE_STRONG_COLOR: RGBA = (0.863, 0.314, 0.196, 1.0)       # red-orange: stronge
 ENEMY_PREDATOR_COLOR: RGBA = (0.706, 0.235, 0.863, 1.0)    # purple
 ENEMY_ANCHORED_COLOR: RGBA = (0.549, 0.824, 0.235, 1.0)    # yellow-green
 ENEMY_DEFAULT_COLOR: RGBA = (0.314, 0.863, 0.863, 1.0)     # cyan (Temporal Echo)
-ZONE_OUTLINE_PX: float = 2.0
+ZONE_OUTLINE_PX: float = 4.0
 WHITE_TINT: RGBA = (1.0, 1.0, 1.0, 1.0)
 
 

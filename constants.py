@@ -3,7 +3,16 @@
 Import from here — never hardcode numeric values in logic files.
 """
 
-# --- Display ---
+# --- World units and frames (HD frame, 2026-12-31) ---
+# World units are 2× the original 800×600 ruler (world ×2 refactor): every world
+# size, speed and level coordinate doubled, so the game plays identically.
+# UNITS ARE NOT PIXELS: the camera shows VIEW_WIDTH × VIEW_HEIGHT world units, and
+# the renderer maps them onto whatever pixels the frame has.
+WORLD_SCALE: int = 2                  # world units per original unit (tools/scale_levels.py, golden test)
+VIEW_WIDTH: int = 1600                # world units the camera shows across
+VIEW_HEIGHT: int = 1200               # world units the camera shows top to bottom
+
+# --- Display (UI frame: menus, HUD; the world is scaled into it) ---
 SCREEN_WIDTH: int = 800
 SCREEN_HEIGHT: int = 600
 FPS: int = 60
@@ -11,8 +20,8 @@ PHYSICS_DT: float = 1.0 / FPS  # fixed physics timestep (seconds per step)
 
 # --- Camera ---
 CAMERA_FOLLOW_SPEED: float = 5.0      # lerp speed (higher = snappier)
-CAMERA_DEAD_ZONE_X: float = 30.0      # pixels — no follow within this range
-CAMERA_DEAD_ZONE_Y: float = 20.0      # pixels — no follow within this range
+CAMERA_DEAD_ZONE_X: float = 60.0      # pixels — no follow within this range
+CAMERA_DEAD_ZONE_Y: float = 40.0      # pixels — no follow within this range
 CAMERA_RECENTRE_DURATION: float = 0.3  # seconds to re-centre after gravity rotation
 CAMERA_RECENTRE_SPEED: float = 15.0    # boosted lerp speed during re-centre
 CAMERA_ZOOM_SPEED: float = 3.0        # zoom lerp speed
@@ -21,7 +30,7 @@ CAMERA_SHAKE_FREQS_HZ: tuple[float, float] = (8.0, 13.0)  # shake noise sines; k
 
 # --- Screen Shake ---
 SCREEN_SHAKE_ENABLED: bool = True
-ROTATE_SHAKE_INTENSITY: float = 15.0   # pixels — dramatic world-shifting event
+ROTATE_SHAKE_INTENSITY: float = 30.0   # pixels — dramatic world-shifting event
 ROTATE_SHAKE_DURATION: float = 0.4     # seconds
 
 # --- Rotation Flash Overlay ---
@@ -40,9 +49,9 @@ EPSILON: float = 0.001  # floating-point zero threshold; use abs(v) < EPSILON in
 GRAVITY_MULT_MIN: float = 0.0          # combined gravity multiplier floor (level × zone × pressure)
 GRAVITY_MULT_MAX: float = 5.0          # CLAUDE.md: gravity never exceeds 5× normal
 COLLISION_SUBSTEP_FRACTION: float = 0.5  # max move per collision pass, × player's smallest side
-ROTATION_SAFE_SEARCH_PX: float = 48.0  # how far a rotation may nudge the player to fit
-VALIDATION_EJECT_SEARCH_PX: float = 96.0  # how far post-step validation may eject the player
-ROTATION_BLOCKED_SHAKE_INTENSITY: float = 2.0  # feedback when a rotation has no room
+ROTATION_SAFE_SEARCH_PX: float = 96.0  # how far a rotation may nudge the player to fit
+VALIDATION_EJECT_SEARCH_PX: float = 192.0  # how far post-step validation may eject the player
+ROTATION_BLOCKED_SHAKE_INTENSITY: float = 4.0  # feedback when a rotation has no room
 ROTATION_BLOCKED_SHAKE_DURATION: float = 0.08
 
 # --- Frame pacing & render interpolation (Engine Session 2) ---
@@ -55,8 +64,8 @@ DISPLAY_SCALE_STEP: float = 0.25              # starting scale rounds down to a 
 DISPLAY_MIN_SCALE: float = 1.0                # never open smaller than 800×600
 DISPLAY_BAR_COLOR: tuple[int, int, int] = (0, 0, 0)   # letterbox bars
 MAX_RENDER_FPS: int = 240         # render-loop cap; physics stays at FPS (60 Hz) regardless
-TELEPORT_SNAP_PX: float = 300.0   # a per-step move larger than this is a teleport: don't lerp
-                                  # (must exceed the fastest legit step: 5× terminal ≈ 221 px)
+TELEPORT_SNAP_PX: float = 600.0   # world units: a per-step move larger than this is a teleport: don't lerp
+                                  # (must exceed the fastest legit step: 5× terminal ≈ 442)
 
 # --- Physics Scale ---
 # UNITS: physics runs at a fixed PHYSICS_DT (1/FPS). Player/enemy/platform
@@ -64,20 +73,20 @@ TELEPORT_SNAP_PX: float = 300.0   # a per-step move larger than this is a telepo
 # second. Changing FPS rescales GRAVITY_STRENGTH/TERMINAL_VELOCITY below, but
 # hand-tuned per-step values (JUMP_SPEED, ACCEL, MAX_MOVE_SPEED, platform and
 # enemy speeds) would need retuning. Particles (vfx.py) use px/s.
-PPM: int = 50                                             # pixels per meter
+PPM: int = 100                                            # world units per meter
 EARTH_GRAVITY: float = 9.8                                # m/s²
 # Tuned for feel, not derived from Earth (Glide, locked by Matt 2026-12-31; was 9.8 m/s² → 0.136).
-GRAVITY_STRENGTH: float = 0.205                           # px/frame²
-TERMINAL_VELOCITY: float = 53.0 * PPM / FPS               # ~44.2 px/frame
+GRAVITY_STRENGTH: float = 0.41                            # world units/frame²
+TERMINAL_VELOCITY: float = 53.0 * PPM / FPS               # ~88.3 world units/frame
 
 # --- Player Movement ---
-# Glide (locked 2026-12-31): a ~231 px full jump with ~1.48 s air time.
-JUMP_SPEED: float = 9.7
-ACCEL: float = 1.68          # ground lateral acceleration per frame
-DECEL: float = 1.12          # ground lateral deceleration per frame
-AIR_ACCEL: float = 0.501     # air lateral acceleration
-AIR_DECEL: float = 0.313     # air lateral deceleration
-MAX_MOVE_SPEED: float = 5.59 # max lateral speed
+# Glide (locked 2026-12-31): a ~463-unit full jump (~231 before world ×2) with ~1.48 s air time.
+JUMP_SPEED: float = 19.4
+ACCEL: float = 3.36          # ground lateral acceleration per frame
+DECEL: float = 2.24          # ground lateral deceleration per frame
+AIR_ACCEL: float = 1.002     # air lateral acceleration
+AIR_DECEL: float = 0.626     # air lateral deceleration
+MAX_MOVE_SPEED: float = 11.18 # max lateral speed
 
 # --- Jump Tuning ---
 COYOTE_TIME: float = 0.1             # seconds grace period after leaving ground
@@ -86,22 +95,26 @@ JUMP_BUFFER_FRAMES: int = 10         # frames a buffered jump input stays alive
 JUMP_BUFFER_TIME: float = JUMP_BUFFER_FRAMES / FPS  # ~0.167s at 60fps
 PEAK_GRAVITY_MULT: float = 1.5       # gravity multiplier near jump peak while jump is held
 PEAK_GRAVITY_MULT_RELEASED: float = 1.75 # same, when jump is not held (or it isn't a jump)
-PEAK_SPEED_THRESHOLD: float = 2.0    # speed below which peak gravity kicks in
+PEAK_SPEED_THRESHOLD: float = 4.0    # speed below which peak gravity kicks in
+
+# --- Ground probe: a thin strip just past the feet, checked for standing/riding (world units) ---
+GROUND_PROBE_DEPTH: int = 4           # how far past the feet the strip reaches
+GROUND_PROBE_INSET: int = 2           # strip is this much narrower than the body at each side
 
 # --- Jump Corner Correction ---
-CORNER_CORRECTION_PX: int = 12       # clip a corner with the head by this much or less: slide around it
+CORNER_CORRECTION_PX: int = 24       # clip a corner with the head by this much or less: slide around it
 
 TOAST_DURATION: float = 2.0           # seconds a switch message stays on screen
 
 # --- Player Physics Rect ---
-PLAYER_PHYSICS_WIDTH_NORMAL: int = 64    # width when gravity is DOWN or UP
-PLAYER_PHYSICS_HEIGHT_NORMAL: int = 96   # height when gravity is DOWN or UP
-PLAYER_PHYSICS_WIDTH_HORIZONTAL: int = 96  # width when gravity is LEFT or RIGHT
-PLAYER_PHYSICS_HEIGHT_HORIZONTAL: int = 64  # height when gravity is LEFT or RIGHT
+PLAYER_PHYSICS_WIDTH_NORMAL: int = 128    # width when gravity is DOWN or UP
+PLAYER_PHYSICS_HEIGHT_NORMAL: int = 192   # height when gravity is DOWN or UP
+PLAYER_PHYSICS_WIDTH_HORIZONTAL: int = 192  # width when gravity is LEFT or RIGHT
+PLAYER_PHYSICS_HEIGHT_HORIZONTAL: int = 128  # height when gravity is LEFT or RIGHT
 
 # --- Player Sprites ---
-PLAYER_SPRITE_WIDTH: int = 60
-PLAYER_SPRITE_HEIGHT: int = 90
+PLAYER_SPRITE_WIDTH: int = 120
+PLAYER_SPRITE_HEIGHT: int = 180
 
 # --- Cut-out puppet rig (player animation from one base image) ---
 RIG_TEXTURE_SUPERSAMPLE: int = 2     # rig parts stored at 2× game size so rotated parts stay crisp
@@ -138,15 +151,15 @@ PARALLAX_MID_BAND_FULL: float = 0.75   # fraction of height where mid-layer alph
 # Only levels with a "lights" key are lit; others render unlit (identity).
 LIGHT_MAX_PER_LEVEL: int = 10           # point + spot lights; extras are dropped with a warning
 LIGHT_SHADER_SLOTS: int = LIGHT_MAX_PER_LEVEL + 1   # + the player light
-LIGHT_RADIUS_MIN: float = 1.0           # px; clamps level JSON values
-LIGHT_RADIUS_MAX: float = 2000.0
+LIGHT_RADIUS_MIN: float = 2.0           # px; clamps level JSON values
+LIGHT_RADIUS_MAX: float = 4000.0
 LIGHT_INTENSITY_MAX: float = 4.0
 LIGHT_SPREAD_MAX: float = 360.0         # spot cone full width, degrees
 LIGHT_SPOT_INNER_FRAC: float = 0.7      # fraction of the cone at full strength (soft edge beyond)
 LIGHT_BUFFER_MAX_BRIGHTNESS: float = 2.0  # per-channel cap on summed light (allows mild overbright)
 LIGHT_DEFAULT_AMBIENT: tuple[float, float, float] = (0.35, 0.38, 0.45)  # lit level with no ambient entry
 PARALLAX_LIT_LAYERS: tuple[str, ...] = ("mid", "play")  # multiplied by the light buffer
-PLAYER_LIGHT_RADIUS: float = 220.0
+PLAYER_LIGHT_RADIUS: float = 440.0
 PLAYER_LIGHT_COLOR: tuple[float, float, float] = (1.0, 0.72, 0.38)   # warm amber (exosuit glow)
 PLAYER_LIGHT_INTENSITY: float = 0.85
 
@@ -176,17 +189,17 @@ GRADE_SATURATION: float = 0.92     # procedural grade: 1 = unchanged
 GRADE_SHADOW_TINT: tuple[float, float, float] = (0.0, 0.008, 0.02)     # teal lift (never subtracts)
 GRADE_HIGHLIGHT_TINT: tuple[float, float, float] = (0.04, 0.02, -0.025)  # warm highlights
 
-# --- Fold Distortion + Gravity Bend (TA-5; pixels are internal-resolution pixels) ---
+# --- Fold Distortion + Gravity Bend (TA-5; "PX" values are world-view units, VIEW_WIDTH across) ---
 DISTORTION_MAX_RIPPLES: int = 4        # concurrent ripples; the oldest is recycled
 DISTORTION_STRENGTH_MAX: float = 3.0   # clamp on feel.distortion(strength=...)
-DISTORTION_MAX_OFFSET_PX: float = 32.0 # hard cap on total per-pixel displacement
+DISTORTION_MAX_OFFSET_PX: float = 64.0 # hard cap on total per-pixel displacement
 RIPPLE_DURATION: float = 0.6           # seconds for a ripple to expand and fade
-RIPPLE_MAX_RADIUS_PX: float = 420.0    # ring radius at the end of the ripple
-RIPPLE_WIDTH_PX: float = 40.0          # thickness of the ring (Gaussian width)
-RIPPLE_AMPLITUDE_PX: float = 14.0      # peak ring displacement at strength 1.0
+RIPPLE_MAX_RADIUS_PX: float = 840.0    # ring radius at the end of the ripple
+RIPPLE_WIDTH_PX: float = 80.0          # thickness of the ring (Gaussian width)
+RIPPLE_AMPLITUDE_PX: float = 28.0      # peak ring displacement at strength 1.0
 BEND_DURATION: float = 0.35            # seconds for the gravity-flip bend (out and back)
-BEND_AMPLITUDE_PX: float = 18.0        # peak bow of the frame toward the new gravity
-ABERRATION_MAX_PX: float = 4.0         # red/blue split at the screen corners at peak effect
+BEND_AMPLITUDE_PX: float = 36.0        # peak bow of the frame toward the new gravity
+ABERRATION_MAX_PX: float = 8.0         # red/blue split at the screen corners at peak effect
 
 # --- Feel framework (TA-6) ---
 ACCESSIBILITY_REDUCED_EFFECTS: bool = False  # start in reduced-effects mode (F3 + 0 toggles)
@@ -195,7 +208,7 @@ FEEL_INTENSITY_REDUCED: float = 0.3    # multiplier on every feel effect in redu
 HITSTOP_MAX: float = 0.2               # clamp on any single hitstop (seconds)
 HIT_HITSTOP: float = 0.06              # physics freeze when an enemy hits the player
 HARD_LAND_HITSTOP: float = 0.04        # physics freeze on a damaging hard landing
-HIT_SHAKE_INTENSITY: float = 4.0       # px; small kick when hit
+HIT_SHAKE_INTENSITY: float = 8.0       # px; small kick when hit
 HIT_SHAKE_DURATION: float = 0.12
 SPRITE_FLASH_MAX: float = 0.85         # peak mix toward the flash colour (1 = solid silhouette)
 HIT_FLASH_COLOR: tuple[float, float, float] = (1.0, 1.0, 1.0)      # white
@@ -216,7 +229,7 @@ SPRITE_SHEET_FRAME_WIDTH: int = 256   # source frame width on sheets
 SPRITE_SHEET_FRAME_HEIGHT: int = 384  # source frame height on sheets
 
 # Walk / Land animation tuning
-WALK_ANIM_MIN_SPEED: float = 0.5     # lateral speed below which walk anim pauses
+WALK_ANIM_MIN_SPEED: float = 1.0     # lateral speed below which walk anim pauses
 LAND_ANIM_DURATION: float = 0.1      # seconds to show LAND frame after touching ground
 WALK_ANIM_MIN_FPS: int = 6           # slowest walk cycle rate
 WALK_ANIM_MAX_FPS: int = 12          # fastest walk cycle rate
@@ -230,8 +243,8 @@ SPRITE_ROTATION: dict = {
     (1, 0): 90,     # RIGHT — rotate CCW 90, feet point right
 }
 # --- Animation State Thresholds ---
-JUMP_RISING_THRESHOLD: float = -1.0   # gravity_speed below this = rising
-JUMP_PEAK_THRESHOLD: float = 1.0      # abs(gravity_speed) below this = peak
+JUMP_RISING_THRESHOLD: float = -2.0   # gravity_speed below this = rising
+JUMP_PEAK_THRESHOLD: float = 2.0      # abs(gravity_speed) below this = peak
 
 # --- Jump Sheet Frame Mapping ---
 # 8-frame jump sheet: anticipation, launch, rising_fast, rising_slow,
@@ -294,7 +307,7 @@ MAX_ACTIVE_ABILITIES: int = 10
 
 # --- Item System (M5a) ---
 MODIFIER_CAP: int = 6
-HAWKING_RADIUS: float = 200.0
+HAWKING_RADIUS: float = 400.0
 PARADOX_OFFER_CHANCE: float = 0.15
 DEV_KEYS_ENV_VAR: str = "FOLD_DEV_KEYS"  # =1 forces developer keys on, =0 off (default: on from source, off when built)
 ESC_CONFIRM_WINDOW: float = 2.0          # seconds to press Esc again to quit when developer keys are off
@@ -311,14 +324,14 @@ FOLD_TINT_MAX_ALPHA: int = 110               # tint alpha at stability = 0
 
 # --- Combat (M3) ---
 IFRAMES_DURATION: float = 0.8         # seconds invincible after taking a hit
-KNOCKBACK_FORCE: float = 6.0          # px/frame lateral velocity impulse on hit
-KNOCKBACK_VERTICAL_FORCE: float = 4.0  # px/frame upward (anti-gravity) impulse on hit
+KNOCKBACK_FORCE: float = 12.0          # px/frame lateral velocity impulse on hit
+KNOCKBACK_VERTICAL_FORCE: float = 8.0  # px/frame upward (anti-gravity) impulse on hit
 
 # --- Fold Predator (M5b enemy) ---
-FOLD_PREDATOR_W: int = 40
-FOLD_PREDATOR_H: int = 60
-FOLD_PREDATOR_SPEED: float = 2.5
-FOLD_PREDATOR_CHASE_RANGE: float = 350.0
+FOLD_PREDATOR_W: int = 80
+FOLD_PREDATOR_H: int = 120
+FOLD_PREDATOR_SPEED: float = 5.0
+FOLD_PREDATOR_CHASE_RANGE: float = 700.0
 FOLD_PREDATOR_STUN_DURATION: float = 2.0
 FOLD_PREDATOR_PHASE_INTERVAL: float = 4.0
 FOLD_PREDATOR_PHASE_DURATION: float = 0.5
@@ -328,9 +341,9 @@ FOLD_PREDATOR_STUN_COLOR: tuple = (220, 220, 255)  # pale blue-white
 FOLD_PREDATOR_PHASE_COLOR: tuple = (230, 120, 255) # bright purple
 
 # --- The Anchored (M5e enemy) ---
-ANCHORED_W: int = 44
-ANCHORED_H: int = 64
-ANCHORED_SPEED: float = 1.2
+ANCHORED_W: int = 88
+ANCHORED_H: int = 128
+ANCHORED_SPEED: float = 2.4
 ANCHORED_WANDER_CHANGE_INTERVAL: float = 2.0   # seconds between random direction changes
 ANCHORED_STUTTER_INTERVAL: float = 5.0          # seconds between stutter bursts
 ANCHORED_STUTTER_DURATION: float = 0.4          # seconds the burst lasts
@@ -339,9 +352,9 @@ ANCHORED_COLOR: tuple = (140, 210, 60)           # sickly yellow-green
 ANCHORED_STUTTER_COLOR: tuple = (255, 240, 100)  # bright yellow during stutter
 
 # --- Temporal Echo (M3 enemy placeholder) ---
-TEMPORAL_ECHO_W: int = 40
-TEMPORAL_ECHO_H: int = 60
-TEMPORAL_ECHO_SPEED: float = 2.0
+TEMPORAL_ECHO_W: int = 80
+TEMPORAL_ECHO_H: int = 120
+TEMPORAL_ECHO_SPEED: float = 4.0
 TEMPORAL_ECHO_COLOR: tuple = (80, 220, 220)  # cyan
 
 # --- Anchor Integrity (personal survival — 3-hit pool) ---
@@ -360,7 +373,7 @@ ROTATION_COOLDOWN: float = 0.4          # seconds before another rotation is all
 # --- Room Turn (prototype: V switches while playing; see src/rendering/room_view.py) ---
 ROOM_TURNS_DEFAULT: bool = True       # False: the player turns. True: the room turns, gravity is always down
 ROOM_TURN_DURATION: float = 0.3       # seconds for one turn; keep under ROTATION_COOLDOWN
-ROOM_TURN_FLOOR_MARGIN: float = 80.0  # px the camera may show past the room's edge once turned, so
+ROOM_TURN_FLOOR_MARGIN: float = 160.0  # px the camera may show past the room's edge once turned, so
                                       # the player isn't standing under the HUD
 
 # --- Gravity Off-Default Drain ---
@@ -371,8 +384,8 @@ ROOM_TURN_FLOOR_MARGIN: float = 80.0  # px the camera may show past the room's e
 GRAVITY_OFFDEFAULT_DRAIN: float = 10.0  # chrono per second
 
 # --- Fall / Impact Damage ---
-HARD_LAND_VELOCITY: float = 15.9  # px/physics-frame — impact above this deals 1 integrity hit (~620 px drop)
-HARD_LAND_PUNCH_MAGNITUDE: float = 14.0   # pixels of camera jolt in gravity direction
+HARD_LAND_VELOCITY: float = 31.8  # units/physics-frame — impact above this deals 1 integrity hit (~1240-unit drop)
+HARD_LAND_PUNCH_MAGNITUDE: float = 28.0   # pixels of camera jolt in gravity direction
 HARD_LAND_PUNCH_DURATION: float = 0.22    # seconds for jolt to decay to zero
 HARD_LAND_FLASH_COLOR: tuple = (220, 60, 60)   # red-orange
 HARD_LAND_FLASH_DURATION: float = 0.30          # seconds to fade out
@@ -395,8 +408,8 @@ TIME_DILATION_FACTOR: float = 0.0            # platform time scale while active 
 # across their short side (readable in every gravity orientation). Placeholder art.
 TIME_IMMUNE_PLATFORM_COLOR: tuple[int, int, int] = (154, 168, 178)   # Art Bible steel #9AA8B2
 TIME_IMMUNE_STRIPE_COLOR: tuple[int, int, int] = (35, 40, 45)        # Art Bible exo #23282D
-TIME_IMMUNE_STRIPE_WIDTH: int = 4     # px, each bar
-TIME_IMMUNE_STRIPE_SPACING: int = 14  # px, bar to bar along the platform's long side
+TIME_IMMUNE_STRIPE_WIDTH: int = 8     # px, each bar
+TIME_IMMUNE_STRIPE_SPACING: int = 28  # px, bar to bar along the platform's long side
 
 # --- Star chart routes (G1) ---
 # The run is a chart of RUN_MAP_DEPTH playable depths plus the singularity, so a
@@ -442,7 +455,7 @@ HUD_COLOR_CHRONO_EMPTY: tuple = (30, 22, 8)   # near-black
 HUD_COLOR_DILATION_ACTIVE: tuple = (80, 180, 255)    # cyan-blue
 HUD_COLOR_DILATION_COOLDOWN: tuple = (35, 75, 115)   # dim cyan
 
-# --- Particle VFX (TA-7: velocities px/s, accelerations px/s², drag 1/s) ---
+# --- Particle VFX (TA-7: world units; velocities /s, accelerations /s², drag 1/s) ---
 VFX_POOL_SIZE: int = MAX_PARTICLES  # pre-allocated slots; oldest recycled when full
 VFX_ROTATION_BURST_COUNT: int = 28  # particles per gravity rotation
 VFX_HIT_SPARK_COUNT: int = 14       # particles per damage event
@@ -450,20 +463,20 @@ VFX_LANDING_DUST_COUNT: int = 10    # particles per landing
 # Effect specs. speed/life are (min, max) random ranges; size is (birth, death)
 # radius in px; gravity pulls along the player's gravity; glow 1 = additive/emissive.
 VFX_ROTATION_BURST: dict = {   # tight speed band → reads as an expanding amber ring
-    "count": VFX_ROTATION_BURST_COUNT, "speed": (250.0, 290.0), "life": (0.35, 0.45),
-    "size": (7.0, 2.0), "drag": 2.5, "gravity": 0.0, "glow": 1.0,
+    "count": VFX_ROTATION_BURST_COUNT, "speed": (500.0, 580.0), "life": (0.35, 0.45),
+    "size": (14.0, 4.0), "drag": 2.5, "gravity": 0.0, "glow": 1.0,
     "colors": ((1.0, 0.70, 0.22), (1.0, 0.86, 0.55)),
 }
 VFX_HIT_SPARK: dict = {        # fast red-orange sparks that fall with gravity
-    "count": VFX_HIT_SPARK_COUNT, "speed": (180.0, 420.0), "life": (0.18, 0.32),
-    "size": (5.0, 1.5), "drag": 1.5, "gravity": 900.0, "glow": 1.0,
+    "count": VFX_HIT_SPARK_COUNT, "speed": (360.0, 840.0), "life": (0.18, 0.32),
+    "size": (10.0, 3.0), "drag": 1.5, "gravity": 1800.0, "glow": 1.0,
     "colors": ((1.0, 0.33, 0.12), (1.0, 0.55, 0.20), (1.0, 0.80, 0.35)),
 }
 VFX_LANDING_DUST: dict = {     # grey fan pushed against gravity; puffs out and slows
-    "count": VFX_LANDING_DUST_COUNT, "speed": (60.0, 160.0), "life": (0.30, 0.50),
-    "size": (3.0, 7.0), "drag": 4.0, "gravity": 0.0, "glow": 0.0,
+    "count": VFX_LANDING_DUST_COUNT, "speed": (120.0, 320.0), "life": (0.30, 0.50),
+    "size": (6.0, 14.0), "drag": 4.0, "gravity": 0.0, "glow": 0.0,
     "colors": ((0.62, 0.60, 0.57), (0.52, 0.50, 0.48)),
-    "lateral_speed": 140.0,    # ± sideways speed across the fan
+    "lateral_speed": 280.0,    # ± sideways speed across the fan
 }
 PARTICLE_SOFT_EDGE: float = 0.5  # fraction of radius where a dust particle starts to fade out
 PARTICLE_GLOW_CORE: float = 0.25 # fraction of radius a glow particle keeps at full brightness

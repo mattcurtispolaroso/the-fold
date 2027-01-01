@@ -27,7 +27,8 @@ from constants import (
     LUT_SIZE, MAX_RENDER_FPS, MODIFIER_CAP, PHYSICS_DT, PHYSICS_WATCHDOG_ENABLED,
     PHYSICS_WATCHDOG_THRESHOLD_MS, ROTATE_SHAKE_DURATION, ROTATE_SHAKE_INTENSITY,
     ROTATION_BLOCKED_SHAKE_DURATION, ROTATION_BLOCKED_SHAKE_INTENSITY, ROTATION_FLASH_DURATION,
-    SCREEN_HEIGHT, SCREEN_WIDTH, VFX_POOL_SIZE, VSYNC_ENABLED, WHITE_HOLE_STABILITY_RESTORE,
+    SCREEN_HEIGHT, SCREEN_WIDTH, VFX_POOL_SIZE, VIEW_HEIGHT, VIEW_WIDTH, VSYNC_ENABLED,
+    WHITE_HOLE_STABILITY_RESTORE,
     TOAST_DURATION,
 )
 from src.data.items import OwnedItem
@@ -76,7 +77,9 @@ from src.systems.rest import apply_rest, rest_heal_amount
 from src.systems.spacetime import dilation_cost
 from src.systems.world import StepEvents, World
 
-WIDTH, HEIGHT = SCREEN_WIDTH, SCREEN_HEIGHT
+WIDTH, HEIGHT = SCREEN_WIDTH, SCREEN_HEIGHT    # UI frame: menus, HUD, overlays
+VIEW = (VIEW_WIDTH, VIEW_HEIGHT)              # world units the camera shows (scaled into the frame)
+FRAME_PER_UNIT = HEIGHT / VIEW_HEIGHT         # frame pixels per world unit
 JUMP_KEYS = (pygame.K_SPACE, pygame.K_UP, pygame.K_w)
 REWARD_KEYS = {pygame.K_1: 0, pygame.K_2: 1, pygame.K_3: 2, pygame.K_4: 3}
 REWARD_SKIP_KEYS = (pygame.K_s, pygame.K_0)
@@ -627,7 +630,7 @@ def _draw_overlays(surf: pygame.Surface, gfx: Gfx, world: World, pres: Presentat
     if flow.toast_timer > 0.0:
         draw_toast(surf, gfx.font, flow.toast)
     if flow.debug_draw:
-        draw_debug_overlay(surf, gfx.font, world.player, pres.camera.offset, HEIGHT,
+        draw_debug_overlay(surf, gfx.font, world.player, pres.camera.offset, HEIGHT, FRAME_PER_UNIT,
                            pres.camera.view)
 
 
@@ -648,13 +651,13 @@ def _render_gpu_world(gfx: Gfx, world: World, pres: Presentation, flow: Flow) ->
     with gfx.parallax.timed(LIGHT_TIMING_KEY):
         light_tex = gfx.lights.render(lvl.level_data.lights, flow.draw_pos, cam.offset, cam.view)
     gfx.parallax.composite(gfx.post.begin_scene(), light_tex, cam.zoom)
-    gfx.post.set_distortion(pres.feel.distortion_params(cam.offset, (WIDTH, HEIGHT), cam.zoom, cam.view))
+    gfx.post.set_distortion(pres.feel.distortion_params(cam.offset, VIEW, cam.zoom, cam.view))
     gfx.post.render(gfx.gpu_ctx.ctx.screen)
     stability = world.run_state.fold_stability
     if stability < FOLD_TINT_THRESHOLD:
         alpha = (1.0 - stability / FOLD_TINT_THRESHOLD) * FOLD_TINT_MAX_ALPHA / 255.0
         gfx.batch.begin()
-        gfx.batch.draw_rect(0, 0, WIDTH, HEIGHT, (0.6, 0.0, 0.0, alpha))
+        gfx.batch.draw_rect(0, 0, *VIEW, (0.6, 0.0, 0.0, alpha))
         gfx.batch.flush()
     hud = gfx.surfaces["hud"]
     hud.fill((0, 0, 0, 0))
@@ -668,39 +671,38 @@ def _render_gpu_world(gfx: Gfx, world: World, pres: Presentation, flow: Flow) ->
 def _render_software_turned_room(gfx: Gfx, world: World, pres: Presentation, flow: Flow) -> None:
     """Software path with the room turned: still background, rotated room (no rotation zoom)."""
     cam = pres.camera
-    side = math.ceil(math.hypot(WIDTH, HEIGHT))    # big enough that no corner is empty mid-turn
+    side = math.ceil(math.hypot(*VIEW))    # world units; big enough that no corner is empty mid-turn
     room = gfx.surfaces.setdefault("room", pygame.Surface((side, side)))
     room.set_colorkey((0, 0, 0))
-    offset = (cam.offset[0] + (side - WIDTH) / 2, cam.offset[1] + (side - HEIGHT) / 2)
+    offset = (cam.offset[0] + (side - VIEW_WIDTH) / 2, cam.offset[1] + (side - VIEW_HEIGHT) / 2)
     draw_world(room, None, world.level, world.active_enemies, pres.animator, world.player,
                flow.player_state, offset, flow.debug_draw, flow.draw_pos)
     pres.particles.draw(room, offset)
-    turned = pygame.transform.rotate(room, -math.degrees(cam.view.angle))
+    frame_side = round(side * FRAME_PER_UNIT)
+    turned = pygame.transform.rotate(pygame.transform.smoothscale(room, (frame_side, frame_side)),
+                                     -math.degrees(cam.view.angle))
     gfx.screen.fill((0, 0, 0))
     if gfx.background:
-        gfx.screen.blit(gfx.background, (0, 0))
+        gfx.screen.blit(gfx.surfaces["background_frame"], (0, 0))
     gfx.screen.blit(turned, turned.get_rect(center=(WIDTH // 2, HEIGHT // 2)))
 
 
 def _render_software_world(gfx: Gfx, world: World, pres: Presentation, flow: Flow) -> None:
-    """Software path: world (scaled during the rotation zoom), particles, tint, overlays."""
+    """Software path: world drawn in world units, scaled into the frame (and by the rotation zoom)."""
     cam, screen = pres.camera, gfx.screen
     if cam.view.angle != 0.0:
         _render_software_turned_room(gfx, world, pres, flow)
         draw_fold_tint(screen, gfx.surfaces["tint"], world.run_state.fold_stability)
         _draw_overlays(screen, gfx, world, pres, flow)
         return
-    args = (gfx.background, world.level, world.active_enemies, pres.animator, world.player,
-            flow.player_state, cam.offset, flow.debug_draw, flow.draw_pos)
-    if abs(cam.zoom - 1.0) > SOFTWARE_ZOOM_EPSILON:
-        world_surf = gfx.surfaces["world"]
-        draw_world(world_surf, *args)
-        pres.particles.draw(world_surf, cam.offset)
-        sw, sh = int(WIDTH * cam.zoom), int(HEIGHT * cam.zoom)
-        screen.blit(pygame.transform.scale(world_surf, (sw, sh)), ((WIDTH - sw) // 2, (HEIGHT - sh) // 2))
-    else:
-        draw_world(screen, *args)
-        pres.particles.draw(screen, cam.offset)
+    world_surf = gfx.surfaces["world"]
+    draw_world(world_surf, gfx.background, world.level, world.active_enemies, pres.animator, world.player,
+               flow.player_state, cam.offset, flow.debug_draw, flow.draw_pos)
+    pres.particles.draw(world_surf, cam.offset)
+    zoom = cam.zoom if abs(cam.zoom - 1.0) > SOFTWARE_ZOOM_EPSILON else 1.0
+    sw, sh = round(WIDTH * zoom), round(HEIGHT * zoom)
+    screen.fill((0, 0, 0))
+    screen.blit(pygame.transform.smoothscale(world_surf, (sw, sh)), ((WIDTH - sw) // 2, (HEIGHT - sh) // 2))
     draw_fold_tint(screen, gfx.surfaces["tint"], world.run_state.fold_stability)
     _draw_overlays(screen, gfx, world, pres, flow)
 
@@ -756,10 +758,12 @@ def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) 
     """
     display = Display((WIDTH, HEIGHT))
     display.on_resize(screen.get_size())
-    background = load_background(BASE_DIR, WIDTH, HEIGHT)
+    background = load_background(BASE_DIR, VIEW_WIDTH, VIEW_HEIGHT)   # world units, behind the room
     surfaces = {name: pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
                 for name in ("flash", "impact", "tint", "hud")}
-    surfaces["world"] = pygame.Surface((WIDTH, HEIGHT))
+    surfaces["world"] = pygame.Surface(VIEW)     # software renderer draws the world here, then scales
+    if background is not None:
+        surfaces["background_frame"] = pygame.transform.smoothscale(background, (WIDTH, HEIGHT))
     surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT))
     gfx = Gfx(screen=display.frame, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
               small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), display=display)
@@ -773,11 +777,12 @@ def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) 
     if animator.puppet is not None:
         frames.update(animator.puppet.atlas_frames())
     gfx.atlas = RuntimeAtlas(ctx, frames)
-    gfx.batch = SpriteBatch(ctx, gfx.atlas, (WIDTH, HEIGHT))
-    gfx.parallax = ParallaxStack(ctx, (WIDTH, HEIGHT), build_layer_images(BASE_DIR, background, (WIDTH, HEIGHT)))
-    gfx.lights = LightBuffer(ctx, (WIDTH, HEIGHT))
-    gfx.post = PostStack(ctx, (WIDTH, HEIGHT), load_lut(BASE_DIR, LUT_SIZE), timed=gfx.parallax.timed)
-    gfx.particles = ParticleRenderer(ctx, (WIDTH, HEIGHT), VFX_POOL_SIZE)
+    # World passes work in world units (VIEW); their output fills the frame's viewport.
+    gfx.batch = SpriteBatch(ctx, gfx.atlas, VIEW)
+    gfx.parallax = ParallaxStack(ctx, VIEW, build_layer_images(BASE_DIR, background, VIEW))
+    gfx.lights = LightBuffer(ctx, VIEW)
+    gfx.post = PostStack(ctx, VIEW, load_lut(BASE_DIR, LUT_SIZE), timed=gfx.parallax.timed)
+    gfx.particles = ParticleRenderer(ctx, VIEW, VFX_POOL_SIZE)
     return gfx
 
 
@@ -816,7 +821,7 @@ def main() -> None:
     world.load_level(LEVELS[0], announce=False)
     animator = PlayerAnimator()
     gfx = _build_gfx(screen, use_gpu, animator)
-    camera = Camera(WIDTH, HEIGHT)
+    camera = Camera(*VIEW)
     pres = Presentation(camera=camera, feel=Feel(camera), particles=ParticlePool(),
                         animator=animator, interp=RenderInterpolator(), logger=logger)
     flow, inputs = Flow(dev_keys=dev_keys_enabled(getattr(sys, "frozen", False), os.environ)), InputBuffer()

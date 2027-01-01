@@ -25,7 +25,7 @@ from src.systems.world import World
 from tests.test_spawn_grounding import _REGISTRY, ROOT
 
 MAX_STEPS = 60 * 60          # one minute of play per room
-ARRIVE_PX = 6.0              # close enough to a walk target
+ARRIVE_PX = 12.0              # close enough to a walk target
 
 
 class RoomFailed(Exception):
@@ -146,13 +146,13 @@ class Pilot:
 
 def _level_01(p: Pilot) -> None:
     """Turn sideways to fit under the dividing wall, then climb back to the goal ledge."""
-    p.walk_to(420)
+    p.walk_to(840)
     p.rotate_to(GRAVITY_RIGHT)
     p.settle()                       # through the gap, onto the far wall
     p.rotate_to(GRAVITY_DOWN)
     p.settle()
-    p.walk_to(618)
-    p.climb_to(720, ledge_top=620)   # the goal ledge
+    p.walk_to(1236)
+    p.climb_to(1440, ledge_top=1240)   # the goal ledge
     p.run_to_goal(1)
 
 
@@ -167,7 +167,7 @@ def _level_03(p: Pilot) -> None:
     """Cross on the ceiling, drop to the right wall, walk down it."""
     p.rotate_to(GRAVITY_UP)
     p.settle()
-    p.walk_to(2060)                  # the zone turns gravity right on the way
+    p.walk_to(4120)                  # the zone turns gravity right on the way
     p.settle()
     p.run_to_goal(1)
 
@@ -175,12 +175,12 @@ def _level_03(p: Pilot) -> None:
 def _level_04(p: Pilot) -> None:
     """Upper route: freeze the moving platform and use it as a stepping stone."""
     mover = p.w.level.moving_platforms[1]
-    p.walk_to(60)
-    p.jump_to(190)                   # ledge at y=680
-    p.walk_to(225)
-    p.freeze_when(lambda: mover.rect.x <= 450)
+    p.walk_to(120)
+    p.jump_to(380)                   # ledge at y=1360
+    p.walk_to(450)
+    p.freeze_when(lambda: mover.rect.x <= 900)
     p.jump_to(mover.rect.centerx)
-    p.jump_to(740)                   # ledge at y=500
+    p.jump_to(1480)                   # ledge at y=1000
     p.run_to_goal(1)
 
 
@@ -188,10 +188,10 @@ def _level_05(p: Pilot) -> None:
     """Walk into the inverted zone, fall to the ceiling, hop the step."""
     while p.p.gravity_dir == GRAVITY_DOWN:
         p.step(1)
-    p.walk_to(690)
+    p.walk_to(1380)
     p.settle()
-    p.walk_to(940)
-    p.jump_to(1100)
+    p.walk_to(1880)
+    p.jump_to(2200)
     p.run_to_goal(1)
 
 
@@ -209,15 +209,15 @@ def _level_07(p: Pilot) -> None:
 
 def _level_08(p: Pilot) -> None:
     """Fall sideways under the wall, flip up, enter the inverted chamber, jump to the goal."""
-    p.walk_to(400)
+    p.walk_to(800)
     p.rotate_to(GRAVITY_RIGHT)
     p.settle()                       # far wall, below the slab
     p.rotate_to(GRAVITY_UP)
     p.settle()                       # underside of the slab
-    p.walk_to(840)                   # off its left end, up into the chamber
+    p.walk_to(1680)                   # off its left end, up into the chamber
     p.settle()
-    p.walk_to(1715)
-    p.jump_to(1715)
+    p.walk_to(3430)
+    p.jump_to(3430)
 
 
 def _anomaly_01(p: Pilot) -> None:
@@ -228,12 +228,12 @@ def _anomaly_01(p: Pilot) -> None:
 
 def _anomaly_02(p: Pilot) -> None:
     """Walk up the block's face and fall past it."""
-    p.drift_to_goal(140)
+    p.drift_to_goal(280)
 
 
 def _anomaly_03(p: Pilot) -> None:
     """Walk the ceiling over the pillar, double-tap R to flip down, walk to the goal."""
-    p.walk_to(740)                   # well past the pillar: the first turn drifts back left
+    p.walk_to(1480)                   # well past the pillar: the first turn drifts back left
     p.rotate_to(GRAVITY_DOWN)
     p.settle()
     p.run_to_goal(1)
@@ -241,28 +241,28 @@ def _anomaly_03(p: Pilot) -> None:
 
 def _anomaly_04(p: Pilot) -> None:
     """Drop through the gap between the barriers."""
-    p.walk_to(300)
+    p.walk_to(600)
     p.run_to_goal(1)
 
 
 def _anomaly_05(p: Pilot) -> None:
     """Jump the edge; the zone carries you up to the ceiling."""
-    p.walk_to(350)
+    p.walk_to(700)
     p.step(1, jump=True)
     p.run_to_goal(1)
 
 
 def _anomaly_06(p: Pilot) -> None:
     """Jump the edge; the zone pulls you to the wall. Walk up it."""
-    p.walk_to(350)
+    p.walk_to(700)
     p.step(1, jump=True)
     while p.p.gravity_dir == GRAVITY_DOWN:
         p.step(1)
     p.settle()
-    p.run_to_goal(-1 if p.p.py > 200 else 1)
+    p.run_to_goal(-1 if p.p.py > 400 else 1)
 
 
-TWO_CLOCKS_FLOOR = 480       # a door is walkable once its top sinks to the floor line
+TWO_CLOCKS_FLOOR = 960       # a door is walkable once its top sinks to the floor line
 HUMAN_REACTION_STEPS = 20    # ~0.33 s to notice a door opened (Two Clocks was unbeatable by hand at 0)
 
 
@@ -273,7 +273,7 @@ def _anomaly_07(p: Pilot, late: bool = False) -> None:
     plain door is walkable, and react a beat after the striped door opens.
     """
     plain, striped = p.w.level.moving_platforms
-    p.walk_to(230)                                       # just short of the double door
+    p.walk_to(460)                                       # just short of the double door
     if late:
         p.freeze_when(lambda: plain.delta[1] < 0 and plain.rect.y <= TWO_CLOCKS_FLOOR + 1)
     else:
@@ -308,7 +308,7 @@ def run_room(room: str) -> RoomResult:
     return RoomResult(False, pilot.steps, pilot.lost, reason)
 
 
-def goal_is_connected(room: str, box: int = 10, grid: int = 10) -> bool:
+def goal_is_connected(room: str, box: int = 20, grid: int = 20) -> bool:
     """True if a tiny box could drift from spawn to goal, ignoring gravity and moving platforms.
 
     Far more generous than real movement: False means the room is walled off.

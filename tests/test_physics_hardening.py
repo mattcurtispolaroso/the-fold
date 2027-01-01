@@ -50,32 +50,32 @@ class TestBug1RotationSafety(unittest.TestCase):
     """Rotation never leaves the player inside geometry."""
 
     def setUp(self) -> None:
-        """An 80px-wide shaft with a floor — narrower than the rotated 96px hitbox."""
-        self.shaft = [pygame.Rect(0, 0, 100, 600), pygame.Rect(180, 0, 100, 600),
-                      pygame.Rect(0, 500, 400, 40)]
+        """A 160-unit shaft with a floor — narrower than the rotated 192-unit hitbox."""
+        self.shaft = [pygame.Rect(0, 0, 200, 1200), pygame.Rect(360, 0, 200, 1200),
+                      pygame.Rect(0, 1000, 800, 80)]
 
     def test_rotation_refused_when_no_room(self) -> None:
         """In the shaft (was: rotated into a wall) the rotation is refused."""
-        self.assertIsNone(try_rotate(140.0, 452.0, 0.0, 0.0, (1, 0), self.shaft,
+        self.assertIsNone(try_rotate(280.0, 904.0, 0.0, 0.0, (1, 0), self.shaft,
                                      C.ROTATION_SAFE_SEARCH_PX))
 
     def test_rotation_nudges_into_room(self) -> None:
         """Standing close to a wall in open space: nudged out, never inside geometry."""
-        rects = [pygame.Rect(0, 0, 100, 600), pygame.Rect(0, 500, 800, 40)]
-        r = try_rotate(140.0, 452.0, 0.0, 0.0, (1, 0), rects, C.ROTATION_SAFE_SEARCH_PX)
+        rects = [pygame.Rect(0, 0, 200, 1200), pygame.Rect(0, 1000, 1600, 80)]
+        r = try_rotate(280.0, 904.0, 0.0, 0.0, (1, 0), rects, C.ROTATION_SAFE_SEARCH_PX)
         self.assertIsNotNone(r)
         self.assertFalse(overlaps_any(r.px, r.py, r.w, r.h, rects))
 
     def test_4000_rotations_near_geometry_stay_valid(self) -> None:
         """Rotation stress with real geometry (the old test only rotated a tuple)."""
         rng = random.Random(7)
-        rects = [pygame.Rect(0, 0, 100, 600), pygame.Rect(260, 0, 40, 600),
-                 pygame.Rect(0, 500, 400, 40), pygame.Rect(0, 0, 400, 40)]
-        px, py, gdir = 180.0, 452.0, (0, 1)
+        rects = [pygame.Rect(0, 0, 200, 1200), pygame.Rect(520, 0, 80, 1200),
+                 pygame.Rect(0, 1000, 800, 80), pygame.Rect(0, 0, 800, 80)]
+        px, py, gdir = 360.0, 904.0, (0, 1)
         w, h = PW, PH
         for _ in range(4000):
             new_dir = rotate_gravity_ccw(gdir)
-            r = try_rotate(px + rng.uniform(-3, 3), py + rng.uniform(-3, 3), 0.0, 0.0,
+            r = try_rotate(px + rng.uniform(-6, 6), py + rng.uniform(-6, 6), 0.0, 0.0,
                            new_dir, rects, C.ROTATION_SAFE_SEARCH_PX)
             if r is not None:
                 px, py, gdir, w, h = r.px, r.py, new_dir, r.w, r.h
@@ -86,51 +86,51 @@ class TestBug2PlatformPush(unittest.TestCase):
     """A platform moving into the player shoves them along its motion."""
 
     def test_side_push_moves_player_sideways(self) -> None:
-        """Was: popped 80px up onto the platform. Now: pushed sideways, y unchanged."""
-        floor = pygame.Rect(0, 500, 800, 40)
-        mp = MovingPlatform(MovingPlatformDef(x=100, y=420, w=100, h=80, axis="x",
-                                              min_val=100, max_val=400, speed=4))
-        px, py, vx, vy, on = 260.0, 500 - PH / 2, 0.0, 0.0, True
+        """Was: popped up onto the platform. Now: pushed sideways, y unchanged."""
+        floor = pygame.Rect(0, 1000, 1600, 80)
+        mp = MovingPlatform(MovingPlatformDef(x=200, y=840, w=200, h=160, axis="x",
+                                              min_val=200, max_val=800, speed=8))
+        px, py, vx, vy, on = 520.0, 1000 - PH / 2, 0.0, 0.0, True
         for _ in range(40):
             mp.update(1.0)
             px, py = push_out_of_movers(px, py, PW, PH, [(mp.rect, *mp.delta)])
             vx, vy = apply_gravity(vx, vy, (0, 1), on)
             px, py, vx, vy, on = resolve_collisions(px, py, vx, vy, PW, PH, [floor, mp.rect], (0, 1))
             self.assertFalse(overlaps_any(px, py, PW, PH, [floor, mp.rect]))
-            self.assertAlmostEqual(py, 500 - PH / 2, delta=1.0)
-        self.assertGreater(px, 300.0)  # carried along by the platform
+            self.assertAlmostEqual(py, 1000 - PH / 2, delta=2.0)
+        self.assertGreater(px, 600.0)  # carried along by the platform
 
     def test_push_ignores_platforms_not_touching(self) -> None:
         """No overlap → no movement."""
-        self.assertEqual(push_out_of_movers(50.0, 50.0, PW, PH, [(pygame.Rect(500, 500, 10, 10), 4, 0)]),
-                         (50.0, 50.0))
+        self.assertEqual(push_out_of_movers(100.0, 100.0, PW, PH, [(pygame.Rect(1000, 1000, 20, 20), 8, 0)]),
+                         (100.0, 100.0))
 
 
 class TestBug3RidingTurnaround(unittest.TestCase):
     """The player stays locked to a platform through its turnarounds."""
 
     def test_offset_constant_through_turnarounds(self) -> None:
-        """Was: slipped 8px at each turnaround."""
-        p = MovingPlatform(MovingPlatformDef(x=100, y=500, w=200, h=20, axis="x",
-                                             min_val=100, max_val=160, speed=4))
+        """Was: slipped at each turnaround."""
+        p = MovingPlatform(MovingPlatformDef(x=200, y=1000, w=400, h=40, axis="x",
+                                             min_val=200, max_val=320, speed=8))
         lr = LevelRenderer()
         lr.moving_platforms = [p]
-        px, py = 200.0, 500 - PH / 2
+        px, py = 400.0, 1000 - PH / 2
         offsets = set()
         for _ in range(60):
             lr.update(1.0)
             dx, dy = lr.riding_velocity(px, py, PW, PH, (0, 1), 1.0)
             px, py = px + dx, py + dy
             offsets.add(px - p.rect.x)
-        self.assertEqual(offsets, {100.0})
+        self.assertEqual(offsets, {200.0})
 
     def test_vertical_platform_carries_player_down(self) -> None:
-        """A platform moving down faster than the 2px probe still carries the player."""
-        p = MovingPlatform(MovingPlatformDef(x=100, y=300, w=200, h=20, axis="y",
-                                             min_val=300, max_val=500, speed=6))
+        """A platform moving down faster than the ground probe is deep still carries the player."""
+        p = MovingPlatform(MovingPlatformDef(x=200, y=600, w=400, h=40, axis="y",
+                                             min_val=600, max_val=1000, speed=12))
         lr = LevelRenderer()
         lr.moving_platforms = [p]
-        px, py = 200.0, 300 - PH / 2
+        px, py = 400.0, 600 - PH / 2
         for _ in range(20):
             lr.update(1.0)
             dx, dy = lr.riding_velocity(px, py, PW, PH, (0, 1), 1.0)
@@ -149,17 +149,17 @@ class TestBug4GravityCapAndTunnelling(unittest.TestCase):
         self.assertEqual(combined_gravity_mult(1.0, 0.4, 1.2), (0.48, False))
 
     def test_no_tunnelling_up_to_cap(self) -> None:
-        """Was: fell through a 20px platform at 3×. Lands at every alignment up to 5×."""
+        """Was: fell through a thin platform at 3×. Lands at every alignment up to 5×."""
         for mult in (1.0, 2.0, 3.0, 4.0, C.GRAVITY_MULT_MAX):
-            for phase in range(0, 140, 7):
-                self.assertTrue(_fall_onto(mult, 400.0 + phase, pygame.Rect(0, 1000, 400, 20)),
+            for phase in range(0, 280, 14):
+                self.assertTrue(_fall_onto(mult, 800.0 + phase, pygame.Rect(0, 2000, 800, 40)),
                                 f"down x{mult} phase {phase}")
-                self.assertTrue(_fall_onto(mult, 400.0 + phase, pygame.Rect(1000, 0, 20, 400), (1, 0)),
+                self.assertTrue(_fall_onto(mult, 800.0 + phase, pygame.Rect(2000, 0, 40, 800), (1, 0)),
                                 f"right x{mult} phase {phase}")
 
     def test_thin_platform_safe_at_extreme_speed(self) -> None:
-        """Even a 2px platform at 10× terminal velocity is not skipped."""
-        self.assertTrue(_fall_onto(10.0, 100.0, pygame.Rect(0, 1000, 400, 2)))
+        """Even a 4-unit platform at 10× terminal velocity is not skipped."""
+        self.assertTrue(_fall_onto(10.0, 200.0, pygame.Rect(0, 2000, 800, 4)))
 
     def test_normal_speeds_use_a_single_pass(self) -> None:
         """Sub-stepping only kicks in for fast moves — normal play is unchanged."""
@@ -170,36 +170,36 @@ class TestBug4GravityCapAndTunnelling(unittest.TestCase):
 class TestBug5Validation(unittest.TestCase):
     """Post-step validation corrects invalid states and reports them."""
 
-    rects = [pygame.Rect(0, 500, 800, 40)]
+    rects = [pygame.Rect(0, 1000, 1600, 80)]
 
     def test_valid_state_untouched(self) -> None:
         """A normal state passes through with no issues."""
-        s = validate_player(100.0, 452.0, 2.0, 0.0, PW, PH, self.rects, (50.0, 452.0), 96.0)
-        self.assertEqual((s.px, s.py, s.vx, s.vy, s.issues), (100.0, 452.0, 2.0, 0.0, []))
+        s = validate_player(200.0, 904.0, 4.0, 0.0, PW, PH, self.rects, (100.0, 904.0), 192.0)
+        self.assertEqual((s.px, s.py, s.vx, s.vy, s.issues), (200.0, 904.0, 4.0, 0.0, []))
 
     def test_nan_position_restored(self) -> None:
         """NaN position → fallback, stopped, reported."""
-        s = validate_player(float("nan"), 100.0, 1.0, 1.0, PW, PH, self.rects, (50.0, 452.0), 96.0)
-        self.assertEqual((s.px, s.py, s.vx, s.vy), (50.0, 452.0, 0.0, 0.0))
+        s = validate_player(float("nan"), 200.0, 2.0, 2.0, PW, PH, self.rects, (100.0, 904.0), 192.0)
+        self.assertEqual((s.px, s.py, s.vx, s.vy), (100.0, 904.0, 0.0, 0.0))
         self.assertEqual(len(s.issues), 1)
 
     def test_inf_velocity_zeroed(self) -> None:
         """Infinite velocity → zeroed, position kept."""
-        s = validate_player(100.0, 300.0, float("inf"), 0.0, PW, PH, self.rects, (50.0, 452.0), 96.0)
-        self.assertEqual((s.px, s.py, s.vx, s.vy), (100.0, 300.0, 0.0, 0.0))
+        s = validate_player(200.0, 600.0, float("inf"), 0.0, PW, PH, self.rects, (100.0, 904.0), 192.0)
+        self.assertEqual((s.px, s.py, s.vx, s.vy), (200.0, 600.0, 0.0, 0.0))
 
     def test_inside_geometry_ejected(self) -> None:
         """Slightly sunk into the floor → ejected to the nearest valid spot."""
-        s = validate_player(100.0, 470.0, 0.0, 0.0, PW, PH, self.rects, (50.0, 100.0), 96.0)
+        s = validate_player(200.0, 940.0, 0.0, 0.0, PW, PH, self.rects, (100.0, 200.0), 192.0)
         self.assertFalse(overlaps_any(s.px, s.py, PW, PH, self.rects))
-        self.assertEqual((s.px, s.py), (100.0, 452.0))
+        self.assertEqual((s.px, s.py), (200.0, 904.0))
         self.assertIn("ejected", s.issues[0])
 
     def test_crushed_goes_to_fallback(self) -> None:
         """No room anywhere nearby (crushed) → last safe position, no damage implied."""
-        solid = [pygame.Rect(0, 0, 1000, 1000)]
-        s = validate_player(500.0, 500.0, 3.0, 3.0, PW, PH, solid, (-200.0, -200.0), 96.0)
-        self.assertEqual((s.px, s.py, s.vx, s.vy), (-200.0, -200.0, 0.0, 0.0))
+        solid = [pygame.Rect(0, 0, 2000, 2000)]
+        s = validate_player(1000.0, 1000.0, 6.0, 6.0, PW, PH, solid, (-400.0, -400.0), 192.0)
+        self.assertEqual((s.px, s.py, s.vx, s.vy), (-400.0, -400.0, 0.0, 0.0))
 
     def test_violation_logged_to_crash_log(self) -> None:
         """LoggingManager.log_physics_violation writes a tagged line."""
@@ -226,19 +226,19 @@ class TestFindSafePosition(unittest.TestCase):
 
 def _random_level(rng: random.Random, with_movers: bool) -> LevelRenderer:
     """A random enclosed room with scattered static (and optionally moving) platforms."""
-    w, h = rng.choice([(800, 600), (1200, 900)])
-    plats = [PlatformDef(x=rng.randrange(0, w - 200), y=rng.randrange(80, h - 40),
-                         w=rng.randrange(20, 300), h=rng.choice([20, 30, 40, 80]))
+    w, h = rng.choice([(1600, 1200), (2400, 1800)])
+    plats = [PlatformDef(x=rng.randrange(0, w - 400), y=rng.randrange(160, h - 80),
+                         w=rng.randrange(40, 600), h=rng.choice([40, 60, 80, 160]))
              for _ in range(rng.randrange(4, 12))]
     movers = []
     if with_movers:
         for _ in range(rng.randrange(1, 3)):
             axis = rng.choice("xy")
-            x, y = rng.randrange(100, w - 300), rng.randrange(150, h - 150)
+            x, y = rng.randrange(200, w - 600), rng.randrange(300, h - 300)
             lo = x if axis == "x" else y
-            movers.append(MovingPlatformDef(x=x, y=y, w=rng.randrange(60, 160), h=20, axis=axis,
-                                            min_val=lo, max_val=lo + rng.randrange(40, 160),
-                                            speed=rng.choice([1, 2, 4, 6])))
+            movers.append(MovingPlatformDef(x=x, y=y, w=rng.randrange(120, 320), h=40, axis=axis,
+                                            min_val=lo, max_val=lo + rng.randrange(80, 320),
+                                            speed=rng.choice([2, 4, 8, 12])))
     level = LevelRenderer()
     level.load_from_data(LevelData(name="fuzz", gravity_start=(0, 1), spawn=(w / 2, h / 2),
                                    goal=GoalDef(x=0, y=0, w=1, h=1), static_platforms=plats,
@@ -297,7 +297,7 @@ class TestEngineFuzz(unittest.TestCase):
         for _ in range(levels):
             level = _random_level(rng, with_movers)
             rects = level.collision_rects()
-            spot = find_safe_position(level.spawn[0], level.spawn[1], PW, PH, rects, 400.0)
+            spot = find_safe_position(level.spawn[0], level.spawn[1], PW, PH, rects, 800.0)
             if spot is None:
                 continue
             p = _FuzzPlayer(*spot)

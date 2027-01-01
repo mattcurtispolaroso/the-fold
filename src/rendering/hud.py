@@ -58,11 +58,16 @@ def draw_debug_overlay(
     player: Player,
     cam_offset: tuple[float, float],
     screen_height: int,
+    frame_per_unit: float = 1.0,
     view: RoomView | None = None,
 ) -> None:
-    """Draw physics collision rect and resource bars (debug mode only)."""
+    """Draw physics collision rect and resource bars (debug mode only).
+
+    The rect is in world units; `frame_per_unit` maps it onto this frame.
+    """
     view = view or RoomView(enabled=False)
-    size = screen.get_size()
+    k = frame_per_unit
+    size = (screen.get_width() / k, screen.get_height() / k)   # the frame, in world units
     ox, oy = cam_offset
     dr = pygame.Rect(
         int(player.px - player.player_w / 2 + ox),
@@ -70,9 +75,9 @@ def draw_debug_overlay(
         player.player_w, player.player_h,
     )
     corners = [view.point(*c, size) for c in (dr.topleft, dr.topright, dr.bottomright, dr.bottomleft)]
-    pygame.draw.polygon(screen, (255, 0, 0), corners, 2)
-    centre = view.point(player.px + ox, player.py + oy, size)
-    pygame.draw.circle(screen, (0, 255, 0), (int(centre[0]), int(centre[1])), 4)
+    pygame.draw.polygon(screen, (255, 0, 0), [(x * k, y * k) for x, y in corners], 2)
+    cx, cy = view.point(player.px + ox, player.py + oy, size)
+    pygame.draw.circle(screen, (0, 255, 0), (int(cx * k), int(cy * k)), 4)
     cr_pct = player.chrono_reserve / C.CHRONO_RESERVE_MAX
     pygame.draw.rect(screen, (40, 40, 60), (10, screen_height - 30, 200, 14))
     pygame.draw.rect(screen, (80, 180, 255), (10, screen_height - 30, int(200 * cr_pct), 14))

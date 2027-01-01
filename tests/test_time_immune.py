@@ -121,7 +121,7 @@ class TestMarker(unittest.TestCase):
 class TestTwoClocks(unittest.TestCase):
     """anomaly_07: the room only works because the striped door ignores the freeze."""
 
-    _PASSABLE_TOP = 380 + 92   # wall bottom + a 92 px gap: 4 px under the player's 96, so even a jump can't pass
+    _PASSABLE_TOP = 760 + 184  # wall bottom + a 184-unit gap: 8 under the player's 192, so even a jump can't pass
     _MIN_WALK_STEPS = 90       # at least 1.5 s to walk through after the earliest sensible freeze
 
     def test_doors_are_never_open_together(self) -> None:

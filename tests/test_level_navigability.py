@@ -11,8 +11,8 @@ relationships that make the goal reachable.  These tests do NOT do pathfinding
      coverage, etc.) that protect known design constraints.
 
 Player physics rect sizes (from constants):
-  DOWN / UP gravity  : PLAYER_PHYSICS_WIDTH_NORMAL  × PLAYER_PHYSICS_HEIGHT_NORMAL   (64 × 96)
-  LEFT / RIGHT gravity: PLAYER_PHYSICS_WIDTH_HORIZONTAL × PLAYER_PHYSICS_HEIGHT_HORIZONTAL (96 × 64)
+  DOWN / UP gravity  : PLAYER_PHYSICS_WIDTH_NORMAL  × PLAYER_PHYSICS_HEIGHT_NORMAL   (128 × 192)
+  LEFT / RIGHT gravity: PLAYER_PHYSICS_WIDTH_HORIZONTAL × PLAYER_PHYSICS_HEIGHT_HORIZONTAL (192 × 128)
 """
 from __future__ import annotations
 
@@ -106,8 +106,8 @@ class TestLevelNavigability(unittest.TestCase):
     def test_level_01_wall_gap_blocks_down_requires_rotation(self):
         """Gap between wall bottom and floor is < DOWN player height (rotation required)."""
         data = _load(1)
-        gate = next(p for p in data["static_platforms"] if p["x"] == 540)
-        floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 820)
+        gate = next(p for p in data["static_platforms"] if p["x"] == 1080)
+        floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 1640)
         gap = floor["y"] - (gate["y"] + gate["h"])
         self.assertLess(
             gap, C.PLAYER_PHYSICS_HEIGHT_NORMAL,
@@ -117,8 +117,8 @@ class TestLevelNavigability(unittest.TestCase):
     def test_level_01_wall_gap_passable_with_rotation(self):
         """Same gap is wider than the rotated player height (64px)."""
         data = _load(1)
-        gate = next(p for p in data["static_platforms"] if p["x"] == 540)
-        floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 820)
+        gate = next(p for p in data["static_platforms"] if p["x"] == 1080)
+        floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 1640)
         gap = floor["y"] - (gate["y"] + gate["h"])
         self.assertGreater(
             gap, C.PLAYER_PHYSICS_HEIGHT_HORIZONTAL,
@@ -144,7 +144,7 @@ class TestLevelNavigability(unittest.TestCase):
     def test_level_02_goal_unreachable_from_floor_in_down_gravity(self):
         """Goal sits near the ceiling; player on the starting floor cannot trigger it."""
         data = _load(2)
-        floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 860)
+        floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 1720)
         self.assertFalse(
             _goal_triggerable(floor, data["goal"], (0, 1)),
             "Floor in DOWN gravity should NOT reach the goal (flip required)"
@@ -153,7 +153,7 @@ class TestLevelNavigability(unittest.TestCase):
     def test_level_02_goal_reachable_from_ceiling_in_up_gravity(self):
         """Ceiling acts as floor in UP gravity and spans the goal area."""
         data = _load(2)
-        ceiling = next(p for p in data["static_platforms"] if p["y"] == 0 and p["w"] >= 2000)
+        ceiling = next(p for p in data["static_platforms"] if p["y"] == 0 and p["w"] >= 4000)
         self.assertTrue(
             _goal_triggerable(ceiling, data["goal"], (0, -1)),
             "Ceiling in UP gravity must reach the goal rect"
@@ -183,7 +183,7 @@ class TestLevelNavigability(unittest.TestCase):
         """Right boundary wall provides a valid standing surface in RIGHT gravity."""
         data = _load(3)
         right_wall = next(
-            p for p in data["static_platforms"] if p["x"] >= 2300 and p["w"] <= 60
+            p for p in data["static_platforms"] if p["x"] >= 4600 and p["w"] <= 120
         )
         self.assertTrue(
             _goal_triggerable(right_wall, data["goal"], (1, 0)),
@@ -198,7 +198,7 @@ class TestLevelNavigability(unittest.TestCase):
         """Large solid block below the goal allows DOWN-gravity trigger."""
         data = _load(4)
         block = next(
-            p for p in data["static_platforms"] if p["x"] == 900 and p["y"] == 620
+            p for p in data["static_platforms"] if p["x"] == 1800 and p["y"] == 1240
         )
         self.assertTrue(
             _goal_triggerable(block, data["goal"], (0, 1)),
@@ -225,7 +225,7 @@ class TestLevelNavigability(unittest.TestCase):
         """Full ceiling spans goal x range and puts player centre inside goal in UP gravity."""
         data = _load(5)
         ceiling = next(
-            p for p in data["static_platforms"] if p["y"] == 0 and p["w"] >= 1500
+            p for p in data["static_platforms"] if p["y"] == 0 and p["w"] >= 3000
         )
         self.assertTrue(
             _goal_triggerable(ceiling, data["goal"], (0, -1)),
@@ -252,7 +252,7 @@ class TestLevelNavigability(unittest.TestCase):
         """Right boundary wall provides a valid standing surface in RIGHT gravity."""
         data = _load(6)
         right_wall = next(
-            p for p in data["static_platforms"] if p["x"] >= 1900 and p["w"] <= 60
+            p for p in data["static_platforms"] if p["x"] >= 3800 and p["w"] <= 120
         )
         self.assertTrue(
             _goal_triggerable(right_wall, data["goal"], (1, 0)),
@@ -267,7 +267,7 @@ class TestLevelNavigability(unittest.TestCase):
         """Floor extends into goal x range; player standing on floor triggers goal."""
         data = _load(7)
         floor = next(
-            p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 820
+            p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 1640
         )
         self.assertTrue(
             _goal_triggerable(floor, data["goal"], (0, 1)),
@@ -301,7 +301,7 @@ class TestLevelNavigability(unittest.TestCase):
         data = _load(8)
         goal = data["goal"]
         ceiling = next(
-            p for p in data["static_platforms"] if p["y"] == 0 and p["w"] >= 1500
+            p for p in data["static_platforms"] if p["y"] == 0 and p["w"] >= 3000
         )
         self.assertLessEqual(ceiling["x"], goal["x"],
                              "Ceiling must start at or left of goal")
@@ -365,7 +365,7 @@ class TestAnomalyNavigability(unittest.TestCase):
         data = _load_anomaly("anomaly_04")
         left_wall = next(
             p for p in data["static_platforms"]
-            if p["x"] == 0 and p["w"] == 20 and p["h"] == 600
+            if p["x"] == 0 and p["w"] == 40 and p["h"] == 1200
         )
         self.assertTrue(
             _goal_triggerable(left_wall, data["goal"], (-1, 0)),
@@ -375,7 +375,7 @@ class TestAnomalyNavigability(unittest.TestCase):
     def test_anomaly_04_barrier_gap_fits_player(self) -> None:
         """120 px gap between barriers fits LEFT-gravity player (h=64) with clearance."""
         data = _load_anomaly("anomaly_04")
-        barriers = [p for p in data["static_platforms"] if p["x"] == 300]
+        barriers = [p for p in data["static_platforms"] if p["x"] == 600]
         self.assertEqual(len(barriers), 2, "Must have exactly two central barriers")
         top_barrier = min(barriers, key=lambda p: p["y"])
         bot_barrier = max(barriers, key=lambda p: p["y"])
@@ -392,7 +392,7 @@ class TestAnomalyNavigability(unittest.TestCase):
         data = _load_anomaly("anomaly_05")
         ceiling = next(
             p for p in data["static_platforms"]
-            if p["x"] == 400 and p["y"] == 0
+            if p["x"] == 800 and p["y"] == 0
         )
         self.assertTrue(
             _goal_triggerable(ceiling, data["goal"], (0, -1)),
@@ -418,7 +418,7 @@ class TestAnomalyNavigability(unittest.TestCase):
         data = _load_anomaly("anomaly_06")
         right_wall = next(
             p for p in data["static_platforms"]
-            if p["x"] == 780 and p["w"] == 20
+            if p["x"] == 1560 and p["w"] == 40
         )
         self.assertTrue(
             _goal_triggerable(right_wall, data["goal"], (1, 0)),

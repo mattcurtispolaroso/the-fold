@@ -1,18 +1,48 @@
 {
   "name": "The Wall",
-  "gravity_start": [0, 1],
-  "spawn": [80.0, 472.0],
-  "tile_size": 40,
-  "level_width": 800,
-  "level_height": 600,
-  "goal": {"x": 680, "y": 100, "w": 100, "h": 200},
+  "gravity_start": [
+    0,
+    1
+  ],
+  "spawn": [
+    160.0,
+    944.0
+  ],
+  "tile_size": 80,
+  "level_width": 1600,
+  "level_height": 1200,
+  "goal": {
+    "x": 1360,
+    "y": 200,
+    "w": 200,
+    "h": 400
+  },
   "static_platforms": [
-    {"x": 0, "y": 520, "w": 400, "h": 80},
-    {"x": 780, "y": 0, "w": 20, "h": 600}
+    {
+      "x": 0,
+      "y": 1040,
+      "w": 800,
+      "h": 160
+    },
+    {
+      "x": 1560,
+      "y": 0,
+      "w": 40,
+      "h": 1200
+    }
   ],
   "moving_platforms": [],
   "gravity_zones": [
-    {"x": 400, "y": 0, "w": 400, "h": 600, "gravity_dir": [1, 0]}
+    {
+      "x": 800,
+      "y": 0,
+      "w": 800,
+      "h": 1200,
+      "gravity_dir": [
+        1,
+        0
+      ]
+    }
   ],
   "enemies": []
 }

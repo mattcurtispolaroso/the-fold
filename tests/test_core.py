@@ -34,8 +34,8 @@ class TestConstants(unittest.TestCase):
     """Sanity-check that physics constants are derived correctly."""
 
     def test_gravity_is_the_locked_glide_value(self):
-        """Gravity is tuned for feel (Glide, 2026-12-31), no longer derived from Earth."""
-        self.assertAlmostEqual(C.GRAVITY_STRENGTH, 0.205, places=6)
+        """Gravity is tuned for feel (Glide, 2026-12-31: 0.205 in the original units), in world units."""
+        self.assertAlmostEqual(C.GRAVITY_STRENGTH, 0.205 * C.WORLD_SCALE, places=6)
 
     def test_terminal_velocity_derived(self):
         expected = 53.0 * C.PPM / C.FPS
@@ -571,20 +571,20 @@ class TestLevelLoading(unittest.TestCase):
         self.assertEqual(len(_level.moving_platforms), 1)
 
     def test_level_01_spawn(self):
-        self.assertEqual(_level.spawn, (100.0, 772.0))
+        self.assertEqual(_level.spawn, (200.0, 1544.0))
 
     def test_level_01_gravity_start(self):
         self.assertEqual(_level.gravity_start, (0, 1))
 
     def test_level_01_goal_rect(self):
-        self.assertEqual(_level.goal_rect, pygame.Rect(660, 490, 220, 130))
+        self.assertEqual(_level.goal_rect, pygame.Rect(1320, 980, 440, 260))
 
     def test_level_01_physics_gate_gap(self):
-        """Vertical wall gap (y=730-820 = 90px) fits RIGHT gravity (64px) but blocks DOWN (96px)."""
+        """Vertical wall gap (y=1460-1640 = 180) fits RIGHT gravity (128) but blocks DOWN (192)."""
         with open(main.LEVELS[0]) as f:
             data = json.load(f)
-        gate = next(p for p in data["static_platforms"] if p["x"] == 540)
-        floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 820)
+        gate = next(p for p in data["static_platforms"] if p["x"] == 1080)
+        floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 1640)
         gap = floor["y"] - (gate["y"] + gate["h"])
         self.assertGreater(gap, C.PLAYER_PHYSICS_HEIGHT_HORIZONTAL,
             f"Gap {gap}px must fit horizontal player ({C.PLAYER_PHYSICS_HEIGHT_HORIZONTAL}px)")
@@ -629,7 +629,7 @@ class TestLevelDataValidation(unittest.TestCase):
         self.assertEqual(data.name, "minimal")
         self.assertEqual(len(data.static_platforms), 0)
         self.assertEqual(len(data.moving_platforms), 0)
-        self.assertEqual(data.tile_size, 40)
+        self.assertEqual(data.tile_size, 80)
 
     def test_no_enemies_field_defaults_to_empty(self):
         minimal = json.dumps({
@@ -665,7 +665,7 @@ class TestEnemyDef(unittest.TestCase):
         data = LevelData.load("levels/level_01.json")
         self.assertEqual(len(data.enemies), 1)
         self.assertEqual(data.enemies[0].type, "temporal_echo")
-        self.assertAlmostEqual(data.enemies[0].y, 790.0)
+        self.assertAlmostEqual(data.enemies[0].y, 1580.0)
 
     def test_level_04_has_two_enemies(self):
         data = LevelData.load("levels/level_04.json")
@@ -1085,8 +1085,8 @@ class TestLevel04(unittest.TestCase):
     def test_gap_exceeds_max_jump_distance(self) -> None:
         """Gap between start floor and exit ledge must be wider than max jump distance."""
         data = self._load()
-        start_floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 820)
-        exit_ledge = next(p for p in data["static_platforms"] if p["x"] == 900 and p["y"] == 620)
+        start_floor = next(p for p in data["static_platforms"] if p["x"] == 0 and p["y"] == 1640)
+        exit_ledge = next(p for p in data["static_platforms"] if p["x"] == 1800 and p["y"] == 1240)
         gap = exit_ledge["x"] - (start_floor["x"] + start_floor["w"])
         max_jump_distance = 2 * C.JUMP_SPEED / C.GRAVITY_STRENGTH * C.MAX_MOVE_SPEED
         self.assertGreater(gap, max_jump_distance,
@@ -1104,7 +1104,7 @@ class TestLevel04(unittest.TestCase):
         data = self._load()
         level_height = data["level_height"]
         exit_ledge_y = next(
-            p["y"] for p in data["static_platforms"] if p["x"] == 900 and p["y"] == 620
+            p["y"] for p in data["static_platforms"] if p["x"] == 1800 and p["y"] == 1240
         )
         jump_needed = level_height - exit_ledge_y
         max_jump_height = C.JUMP_SPEED ** 2 / (2 * C.GRAVITY_STRENGTH)
@@ -1115,7 +1115,7 @@ class TestLevel04(unittest.TestCase):
         """Frozen platform at max_val must put its right edge past the exit ledge x."""
         data = self._load()
         mp = data["moving_platforms"][0]
-        exit_ledge_x = next(p["x"] for p in data["static_platforms"] if p["x"] == 900)
+        exit_ledge_x = next(p["x"] for p in data["static_platforms"] if p["x"] == 1800)
         frozen_right_edge = mp["max_val"] + mp["w"]
         self.assertGreaterEqual(frozen_right_edge, exit_ledge_x,
             f"Frozen platform right edge {frozen_right_edge} must reach exit at {exit_ledge_x}")
@@ -1620,8 +1620,8 @@ class TestLevelGenerator(unittest.TestCase):
         block = blocks[0]
         floor = next(p for p in data.static_platforms if p.y > 0)
         clearance = floor.y - (block.y + block.h)
-        self.assertGreater(clearance, 64)   # RIGHT/LEFT player (64px) fits
-        self.assertLess(clearance, 96)      # DOWN/UP player (96px) is blocked
+        self.assertGreater(clearance, C.PLAYER_PHYSICS_HEIGHT_HORIZONTAL)   # RIGHT/LEFT player fits
+        self.assertLess(clearance, C.PLAYER_PHYSICS_HEIGHT_NORMAL)          # DOWN/UP player is blocked
 
     def test_anomaly_02_starts_right_gravity(self):
         from src.systems.level_generator import ANOMALY_LEVELS

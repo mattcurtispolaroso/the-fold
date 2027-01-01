@@ -15,7 +15,10 @@ from constants import (
     TIME_IMMUNE_STRIPE_COLOR,
     TIME_IMMUNE_STRIPE_SPACING,
     TIME_IMMUNE_STRIPE_WIDTH,
+    VIEW_HEIGHT,
+    VIEW_WIDTH,
 )
+from src.physics.collision import foot_probe
 from src.levels.level_data import (
     GoalDef,
     GravityZoneDef,
@@ -29,9 +32,18 @@ PLATFORM_COLOR = (100, 100, 100)
 MOVING_PLATFORM_COLOR = (50, 200, 200)
 GOAL_COLOR = (50, 220, 50)
 
-# Must exceed TERMINAL_VELOCITY (~44px/frame) so the player can't tunnel through
+# Must exceed TERMINAL_VELOCITY (~88 units/frame) so the player can't tunnel through
 # a boundary in a single physics step.
-_BOUNDARY_THICKNESS: int = 100
+_BOUNDARY_THICKNESS: int = 200
+_ZONE_OUTLINE: int = 4   # world units, gravity zone outline (software renderer)
+
+
+def immune_stripes(x: int, y: int, w: int, h: int) -> list[tuple[int, int, int, int]]:
+    """Bars across a time-immune platform's short side, as (x, y, w, h), for both renderers."""
+    step, bar = TIME_IMMUNE_STRIPE_SPACING, TIME_IMMUNE_STRIPE_WIDTH
+    if w >= h:
+        return [(x + off, y, bar, h) for off in range(step // 2, w - bar + 1, step)]
+    return [(x, y + off, w, bar) for off in range(step // 2, h - bar + 1, step)]
 
 
 def immune_stripes(x: int, y: int, w: int, h: int) -> list[tuple[int, int, int, int]]:
@@ -129,8 +141,8 @@ class LevelRenderer:
         self.gravity_start: tuple[int, int] = (0, 1)
         self.gravity_multiplier: float = 1.0
         self.gravity_zones: list[GravityZoneDef] = []
-        self.level_width: int = 800
-        self.level_height: int = 600
+        self.level_width: int = VIEW_WIDTH
+        self.level_height: int = VIEW_HEIGHT
         self._boundary: list[pygame.Rect] = []
         self._collision_rects: list[pygame.Rect] = []
 
@@ -197,7 +209,7 @@ class LevelRenderer:
         player's feet doesn't drag them down while static ground still holds
         them (a door sliding into the floor they stand on).
         """
-        probe = _foot_probe(px, py, player_w, player_h, gravity_dir)
+        probe = foot_probe(px, py, player_w, player_h, gravity_dir)
         if probe is None or not self.moving_platforms:
             return 0.0, 0.0
         frozen = abs(time_scale) < EPSILON
@@ -245,7 +257,7 @@ class LevelRenderer:
                 color = (80, 140, 220)   # blue — low gravity
             else:
                 color = (220, 80, 50)    # red-orange — high gravity
-            pygame.draw.rect(surface, color, zone_rect, 2)
+            pygame.draw.rect(surface, color, zone_rect, _ZONE_OUTLINE)
         # Movers first, so one sliding into a wall or floor disappears into it.
         for mp in self.moving_platforms:
             self._draw_mover(surface, mp.rect.move(ox, oy), mp.time_immune)

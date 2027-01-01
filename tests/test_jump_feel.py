@@ -128,9 +128,10 @@ class TestGlide(unittest.TestCase):
                          (C.GRAVITY_STRENGTH, C.JUMP_SPEED, C.MAX_MOVE_SPEED, C.HARD_LAND_VELOCITY))
 
     def test_full_jump_height_and_air_time(self) -> None:
-        """~231 px high (as before the presets) with ~1.48 s in the air."""
+        """~231 original units high (as before the presets) with ~1.48 s in the air."""
         h, steps = _jump(_world("level_02"), 999)
-        self.assertAlmostEqual(h, 231.4, delta=231.4 * 0.05)
+        full = 231.4 * C.WORLD_SCALE
+        self.assertAlmostEqual(h, full, delta=full * 0.05)
         self.assertAlmostEqual(steps / 60, 1.48, delta=0.05)
 
     def _drop(self, height: float) -> bool:
@@ -143,11 +144,12 @@ class TestGlide(unittest.TestCase):
             if ev.landed or ev.hard_landed:
                 return ev.hard_landed
 
-    def test_hard_landing_starts_around_a_620_px_drop(self) -> None:
-        """A normal jump never hurts."""
-        self.assertFalse(self._drop(300))
-        self.assertFalse(self._drop(570))
-        self.assertTrue(self._drop(670))
+    def test_hard_landing_starts_around_a_620_unit_drop(self) -> None:
+        """A normal jump never hurts. Drops in original units (×WORLD_SCALE)."""
+        s = C.WORLD_SCALE
+        self.assertFalse(self._drop(300 * s))
+        self.assertFalse(self._drop(570 * s))
+        self.assertTrue(self._drop(670 * s))
 
     def test_release_early_gives_a_lower_jump(self) -> None:
         """Variable jump height."""

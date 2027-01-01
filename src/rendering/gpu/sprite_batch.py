@@ -244,13 +244,16 @@ class SpriteBatch:
         self._quad_count += 1
 
     def draw_fullscreen_surface(self, surf: pygame.Surface) -> None:
-        """Upload a pygame Surface and render it as a fullscreen quad.
+        """Upload a pygame Surface (any size) and stretch it over the whole target as one quad.
 
         Flushes any pending atlas draw calls first so the surface composites
         correctly. Used for game states (start screen, node map, etc.) that
         still run through the software rendering path.
         """
         self.flush()  # renders pending world quads and resets _quad_count to 0
+        if surf.get_size() != self._overlay_tex.size:   # UI frame may differ from the world view size
+            self._overlay_tex.release()
+            self._overlay_tex = _overlay_texture(self._ctx, surf.get_size())
         raw = pygame.image.tostring(surf, "RGBA", True)
         self._overlay_tex.write(raw)
         # Draw one fullscreen quad using the overlay texture instead of the atlas

@@ -117,7 +117,7 @@ class TestOnGroundRecomputeAfterRotation(unittest.TestCase):
     def test_grounded_down_stays_grounded_after_rotate_to_right(self):
         """Player on floor, rotate to right gravity — now airborne (no right wall)."""
         floor = pygame.Rect(0, 500, 200, 20)
-        px, py = 100.0, 500 - 48  # on floor (normal h=96, half=48)
+        px, py = 100.0, 500 - C.PLAYER_PHYSICS_HEIGHT_NORMAL / 2  # standing on the floor
         # In down gravity, player is grounded
         grounded_down = check_ground_adjacent(
             px, py, C.PLAYER_PHYSICS_WIDTH_NORMAL, C.PLAYER_PHYSICS_HEIGHT_NORMAL,
@@ -134,8 +134,8 @@ class TestOnGroundRecomputeAfterRotation(unittest.TestCase):
     def test_grounded_down_to_up_with_ceiling(self):
         """Player between floor and ceiling, rotate to up — ceiling becomes ground."""
         floor = pygame.Rect(0, 500, 200, 20)
-        ceiling = pygame.Rect(0, 300, 200, 20)
-        px, py = 100.0, 500 - 48
+        ceiling = pygame.Rect(0, 100, 200, 20)
+        px, py = 100.0, 500 - C.PLAYER_PHYSICS_HEIGHT_NORMAL / 2
         # Grounded on floor
         self.assertTrue(check_ground_adjacent(
             px, py, C.PLAYER_PHYSICS_WIDTH_NORMAL, C.PLAYER_PHYSICS_HEIGHT_NORMAL,
@@ -152,7 +152,7 @@ class TestOnGroundRecomputeAfterRotation(unittest.TestCase):
         """After rotation to horizontal, probe must use the new wider/shorter rect."""
         wall = pygame.Rect(200, 0, 20, 400)
         # Position player next to wall — only detectable with horizontal rect
-        px = 200 - 48  # half of horizontal width=96 → right edge at 200
+        px = 200 - C.PLAYER_PHYSICS_WIDTH_HORIZONTAL / 2  # right edge touching the wall at 200
         py = 100.0
         grounded = check_ground_adjacent(
             px, py, C.PLAYER_PHYSICS_WIDTH_HORIZONTAL, C.PLAYER_PHYSICS_HEIGHT_HORIZONTAL,
@@ -168,7 +168,7 @@ class TestNoClipDuringRotation(unittest.TestCase):
         """Collision resolution ejects player from geometry after rect resize."""
         plat = pygame.Rect(0, 500, 200, 20)
         # Player standing on platform in down gravity
-        px, py = 100.0, 500.0 - 48
+        px, py = 100.0, 500.0 - C.PLAYER_PHYSICS_HEIGHT_NORMAL / 2
         vx, vy = 0.0, 0.0
         # Simulate rotation to up gravity — rect stays same size for up
         # Run collision to verify no clip
