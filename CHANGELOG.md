@@ -14,6 +14,11 @@ Detail lives elsewhere:
 
 ---
 
+## 2027-01-01: Menu design study
+
+**Built**
+- `docs/art/menu-directions/`: twenty game menus analysed (discovery, opening, contents), six approaches drawn over The Fold, scored against the Art Bible; recommended "Mission Hold" (held, drained frame; Saul Bass card with mission counters; folder tabs; blueprint hardware sheet). Waiting for Matt's pick.
+
 ## 2027-01-01: In-game menu and build screen
 
 **Built**
