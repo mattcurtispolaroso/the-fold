@@ -249,5 +249,5 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
   - Display scaling built (resizable window, F11 / Alt+Enter fullscreen, letterboxed in both renderers). Fixed on the way: software renderer drew black boxes round node sprites on macOS. Windows smoke test deferred to ship prep (Matt).
   - Earlier the same day: node map placeholder (Bonestell Descent), playtest build code, G1 star chart routes, health carry-over.
 - **Tests:** 1003 passing.
-- **Pushed:** everything up to the Windows deferral; display scaling committed locally.
+- **Pushed:** everything (2026-12-31).
 - **Next up:** Matt's play session → lock-in → rebuild and play the app → M4 playtest (Mac testers). Windows deferred to ship prep. 
