@@ -259,5 +259,5 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
   - Node map uses the whole window (build list moves to a future menu screen, logged); pygame-ce for Retina output.
   - Earlier the same day: Glide preset, Two Clocks retune, display scaling, time-immune platforms, feature roadmap.
 - **Tests:** 1002 passing.
-- **Pushed:** up to the roadmap update before the lock-in; later work committed locally.
+- **Pushed:** everything (2026-12-31).
 - **Next up:** Matt's play session (Two Clocks, the new node map and fullscreen, level_04 by hand) → menu + build screen (decide if the playtest needs it) → M4 playtest (Mac testers).
