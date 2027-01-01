@@ -1,9 +1,14 @@
-"""The right column of the node map: the player's build (playtest build, Task 2).
+"""The player's build: abilities, modifiers and artifacts (playtest build, Task 2).
+
+Moved off the node map on 2026-12-31 (Matt: the chart gets the whole window). It
+will be its own screen, reached from an in-game menu that isn't built yet (see
+ROADMAP.md); PANEL_RECT is the column it was laid out for.
+
 
 Abilities with their current chrono costs, then modifiers (n/cap) and artifacts,
 each as its name and rank (bright) running into its description (dim), wrapped
 to at most ITEM_MAX_LINES lines. Names and descriptions share the small font so
-a full build (6 modifiers + 3 artifacts) fits the 1920×1080 frame's right column.
+a full build (6 modifiers + 3 artifacts) fits PANEL_RECT.
 
 Pure draw: values come in through NodeMapInfo and duck-typed run state / registry.
 """
@@ -15,6 +20,7 @@ import pygame
 
 import constants as C
 
+PANEL_RECT = pygame.Rect(1200, 130, 680, 890)   # the column the panel is laid out for (1920×1080 frame)
 ITEM_MAX_LINES = 2
 _HEADING_GAP = 11
 _SECTION_GAP = 18

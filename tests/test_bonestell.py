@@ -13,12 +13,13 @@ import main
 from src.rendering import bonestell
 from src.rendering.build_panel import NodeMapInfo
 from src.rendering.loader import load_font
-from src.rendering.star_chart import BUILD_RECT, draw_node_map, warm_node_map
+from src.rendering.build_panel import PANEL_RECT
+from src.rendering.star_chart import draw_node_map, warm_node_map
 from src.systems.events import EventBus
 from src.systems.world import World
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_PLATE = tuple(BUILD_RECT)
+_PLATE = tuple(PANEL_RECT)
 
 
 class _Log:
@@ -47,9 +48,10 @@ class TestBackdrop(unittest.TestCase):
     """The painted sky is fixed, cached, sized to the screen and dark enough to read over."""
 
     def test_size_and_cache(self) -> None:
-        a = bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT, _PLATE)
+        a = bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT)
         self.assertEqual(a.get_size(), (C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
-        self.assertIs(a, bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT, _PLATE))
+        self.assertIs(a, bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
+        self.assertIsNot(a, bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT, _PLATE))  # plate is its own painting
 
     def test_same_painting_every_time(self) -> None:
         bonestell._backdrop.cache_clear()
@@ -60,7 +62,7 @@ class TestBackdrop(unittest.TestCase):
 
     def test_sky_stays_in_the_background_value_band(self) -> None:
         """Bible value bands: backgrounds sit at 5–20% brightness, so the average stays low."""
-        surf = bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT, _PLATE)
+        surf = bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT)
         total, n = 0, 0
         for y in range(0, C.SCREEN_HEIGHT, 10):
             for x in range(0, C.SCREEN_WIDTH, 10):
@@ -70,7 +72,7 @@ class TestBackdrop(unittest.TestCase):
         self.assertLess(total / n / 255, 0.2)
 
     def test_no_warm_colour_in_the_sky(self) -> None:
-        surf = bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT, _PLATE)
+        surf = bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT)
         for y in range(0, C.SCREEN_HEIGHT, 7):
             for x in range(0, C.SCREEN_WIDTH, 7):
                 self.assertFalse(_is_warm(tuple(surf.get_at((x, y)))), (x, y))
@@ -136,7 +138,7 @@ class TestHoleSecrecy(unittest.TestCase):
                 for node in layer:
                     node.is_white = white
             surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
-            draw_node_map(surf, font, small, rs, C.SCREEN_WIDTH, C.SCREEN_HEIGHT, registry, 1, info)
+            draw_node_map(surf, font, small, rs, C.SCREEN_WIDTH, C.SCREEN_HEIGHT, 1, info)
             shots.append(pygame.image.tostring(surf, "RGB"))
         self.assertEqual(shots[0], shots[1])
 

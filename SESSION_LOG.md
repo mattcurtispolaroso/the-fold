@@ -229,3 +229,6 @@
 - [Task c] Deferred with a decision: the real remaining softness is Retina (pygame 2.6 draws at most 1728×1117 on a 3456×2234 panel; no high-DPI flag). Native-size buffers would change nothing on this Mac until that's solved. Written to DECISIONS_NEEDED.md (recommend pygame-ce at ship prep).
 - [Task d] Puzzle rooms (1600 wide) in the 2133-wide view: space past the level edges drawn as hull in both renderers (LevelRenderer.outside(), never collided); camera now centres any room narrower than the view (it pinned them left: the old rule only centred when turned). Tests for both. App rebuilt and launched from the bundle (runs like the source version). 1002 tests, green.
 - [Close] ARCHITECTURE (units and frames), CLAUDE.md (resolution conflict settled), ROADMAP (status, decisions: Retina, framed rooms; last session), CHANGELOG, qa_checklist, SUMMARY.
+
+## 2026-12-31: Node map full window, pygame-ce (Matt)
+- [Node map] Build panel removed from the node map; the chart uses the whole frame (CHART_RECT 1760×830, black hole radius 64). build_panel.py kept for a future build screen (PANEL_RECT); backdrop plate now optional. Screenshots: docs/playtest/screens/node_map.png and build_panel_{0,3,9}_items.png (old node_map_N_items removed). Menu + build screen logged in ROADMAP Up next 3. G1 answered: routes are interesting. 1002 tests, green.

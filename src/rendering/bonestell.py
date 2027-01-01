@@ -51,13 +51,13 @@ ARC_LIFT = 46                  # route arcs rise this far above the straight lin
 STATE_ALPHA = {"choice": 255, "ahead": 215, "visited": 180, "future": 158, "closed": 56}
 
 
-def backdrop(width: int, height: int, plate: tuple[int, int, int, int]) -> pygame.Surface:
-    """The painted sky for the node map, with a dark plate behind the build column."""
-    return _backdrop(width, height, tuple(plate))
+def backdrop(width: int, height: int, plate: tuple[int, int, int, int] | None = None) -> pygame.Surface:
+    """The painted sky, optionally with a dark plate behind a text column (the future build screen)."""
+    return _backdrop(width, height, None if plate is None else tuple(plate))
 
 
-@lru_cache(maxsize=2)
-def _backdrop(width: int, height: int, plate: tuple[int, int, int, int]) -> pygame.Surface:
+@lru_cache(maxsize=4)
+def _backdrop(width: int, height: int, plate: tuple[int, int, int, int] | None) -> pygame.Surface:
     """Build and cache the backdrop; the same inputs always give the same painting."""
     k = width / MOCKUP_WIDTH
     rng = random.Random(BACKDROP_SEED)
@@ -71,7 +71,8 @@ def _backdrop(width: int, height: int, plate: tuple[int, int, int, int]) -> pyga
     inner, outer, strength = _VIGNETTE
     surf.blit(paint.vignette((width, height), inner, outer, strength), (0, 0))
     surf.blit(paint.grain((width, height), BACKDROP_SEED, _GRAIN_ALPHA, cell=2), (0, 0))
-    _paint_plate(surf, pygame.Rect(plate))
+    if plate is not None:
+        _paint_plate(surf, pygame.Rect(plate))
     return surf
 
 

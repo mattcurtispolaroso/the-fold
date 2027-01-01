@@ -1,4 +1,4 @@
-"""Playtest build Task 2: the node map's build column fits a full build and shows true costs."""
+"""The build panel (off the node map since 2026-12-31; a future screen) fits a full build and shows true costs."""
 from __future__ import annotations
 
 import os
@@ -11,9 +11,10 @@ import pygame
 import constants as C
 import main
 from src.rendering import build_panel
-from src.rendering.build_panel import NodeMapInfo, draw_build_panel, item_entries, wrap_runs
+from src.rendering import bonestell
+from src.rendering.build_panel import PANEL_RECT, NodeMapInfo, draw_build_panel, item_entries, wrap_runs
 from src.rendering.loader import load_font
-from src.rendering.star_chart import BUILD_RECT, draw_node_map
+from src.rendering.star_chart import draw_node_map
 from src.systems.events import EventBus
 from src.systems.spacetime import dilation_cost
 from src.systems.world import World
@@ -47,14 +48,9 @@ def _world(item_count: int) -> World:
 
 
 def _draw(w: World) -> tuple[pygame.Surface, int]:
-    """Draw the full node map and, separately, the build column's bottom edge."""
-    surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
-    info = main._node_map_info(w)
-    rs = w.run_state
-    draw_node_map(surf, _FONT, _SMALL, rs, C.SCREEN_WIDTH, C.SCREEN_HEIGHT, _REGISTRY,
-                  rs.choices()[1], info)
-    bottom = draw_build_panel(pygame.Surface(surf.get_size()), _FONT, _SMALL, rs, _REGISTRY,
-                              info, BUILD_RECT)
+    """The build panel on the painted sky (a preview of the future build screen) and its bottom edge."""
+    surf = bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT, tuple(PANEL_RECT)).copy()
+    bottom = draw_build_panel(surf, _FONT, _SMALL, w.run_state, _REGISTRY, main._node_map_info(w), PANEL_RECT)
     return surf, bottom
 
 
@@ -77,10 +73,10 @@ class TestFit(unittest.TestCase):
         for d in _REGISTRY.all_items():
             lines = wrap_runs(_SMALL, [(d.name + " R3", (0, 0, 0)), ("—", (0, 0, 0)),
                                        (d.description, (0, 0, 0))],
-                              BUILD_RECT.width, build_panel.ITEM_MAX_LINES)
+                              PANEL_RECT.width, build_panel.ITEM_MAX_LINES)
             self.assertLessEqual(len(lines), build_panel.ITEM_MAX_LINES)
             for line in lines:
-                self.assertLessEqual(_SMALL.size(" ".join(w for w, _ in line))[0], BUILD_RECT.width)
+                self.assertLessEqual(_SMALL.size(" ".join(w for w, _ in line))[0], PANEL_RECT.width)
 
     def test_cut_text_ends_in_ellipsis(self) -> None:
         long = [("word " * 200, (0, 0, 0))]
@@ -89,11 +85,18 @@ class TestFit(unittest.TestCase):
         self.assertTrue(lines[-1][-1][0].endswith("…"))
 
     def test_save_review_screenshots(self) -> None:
+        """docs/playtest/screens: the node map, and the build panel with 0, 3 and 9 items."""
         os.makedirs(SCREENS_DIR, exist_ok=True)
         for n in (0, 3, 9):
             surf, _ = _draw(_world(n))
-            pygame.image.save(surf, os.path.join(SCREENS_DIR, f"node_map_{n}_items.png"))
-            self.assertTrue(os.path.isfile(os.path.join(SCREENS_DIR, f"node_map_{n}_items.png")))
+            pygame.image.save(surf, os.path.join(SCREENS_DIR, f"build_panel_{n}_items.png"))
+        w = _world(3)
+        surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
+        draw_node_map(surf, _FONT, _SMALL, w.run_state, C.SCREEN_WIDTH, C.SCREEN_HEIGHT,
+                      w.run_state.choices()[1], main._node_map_info(w))
+        pygame.image.save(surf, os.path.join(SCREENS_DIR, "node_map.png"))
+        for name in ("node_map.png", "build_panel_9_items.png"):
+            self.assertTrue(os.path.isfile(os.path.join(SCREENS_DIR, name)))
 
 
 class TestTrueValues(unittest.TestCase):

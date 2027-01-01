@@ -66,7 +66,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 - [ ] **1. Matt's play session (one sitting, about an hour, from source: `python main.py`).** Everything built in December waits on this. Play two or three full runs and decide:
   - ~~**Jump preset:**~~ **Answered 2026-12-31: Glide** (locked; J switch removed).
   - ~~**Decision 13:**~~ **Answered 2026-12-31: the room turns.**
-  - **G1 star chart:** is choosing a route interesting? Do you take holes on purpose? Keep or change the defaults in `constants.py` ("Star chart routes", "Rest points").
+  - ~~**G1 star chart:**~~ **Answered 2026-12-31: choosing a route is interesting.** Defaults kept.
   - **Node map look:** answered 2026-12-31: not approved. It looks much worse than the mockup. Cause and fix in Up next ("Sharp rendering").
   - **Time-immune platforms:** does Two Clocks teach the idea? Does the striped marker read? (Reach it through holes; it's one of 7 rooms.)
   - **Display scaling:** answered 2026-12-31: fullscreen looked pixelated. Rebuilt as the HD frame (Up next 2): check fullscreen and the new node map again.
@@ -93,7 +93,8 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
    - **d. Rooms for the wider view.** Widen the 7 puzzle rooms so you can't see past their walls; check the 8 combat rooms; every solve test green; rebuild the app.
    - Needs first: the jump preset pick (else all four presets are converted), then the lock-in.
    - Costs: delays the outside playtest by the same 5–6 sessions.
-3. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on the built Mac `.app` (Windows waits for ship prep, Matt 2026-12-31, so testers need a Mac). Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
+3. **In-game menu with a build screen (to build; logged 2026-12-31, Matt).** The build list (abilities with costs, modifiers, artifacts) left the node map so the chart gets the whole window. It needs its own screen, reached from a menu (pause menu on Esc / a menu key, on the node map and in play). The panel drawing already exists (`src/rendering/build_panel.py`, `PANEL_RECT`). Scope: menu with Resume / Build / Quit, the build screen, and keeping Esc-twice-to-quit working. About 1 session. Needs: should the playtest build have it (testers can no longer see their items)?
+4. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on the built Mac `.app` (Windows waits for ship prep, Matt 2026-12-31, so testers need a Mac). Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
 
 ## After the M4 gate (only on a logged "go", in order)
 

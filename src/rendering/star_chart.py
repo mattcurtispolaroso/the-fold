@@ -3,7 +3,8 @@
 Laid out for the 1920×1080 frame (HD frame, 2026-12-31) after the Bonestell
 Descent mockup: depth runs left to right across the sky toward the black hole,
 lanes drift downward as the route falls in; a caption with a leader line names
-the selected node; the build panel (build_panel.py) sits on a plate at the right.
+the selected node. The chart has the whole frame (Matt, 2026-12-31); the build
+moved to its own future screen (build_panel.py).
 Route arcs and the black hole are drawn at 2× and shrunk for smooth lines, and
 cached until the route or the selection changes.
 
@@ -15,12 +16,11 @@ import pygame
 
 import constants as C
 from src.rendering import bonestell
-from src.rendering.build_panel import NodeMapInfo, draw_build_panel
+from src.rendering.build_panel import NodeMapInfo
 
-CHART_RECT = pygame.Rect(60, 150, 1090, 830)   # the sky the route crosses
-BUILD_RECT = pygame.Rect(1200, 130, 680, 890)  # right column: the build panel
+CHART_RECT = pygame.Rect(80, 150, 1760, 830)   # the sky the route crosses: the whole frame
 _NODE_R = bonestell.NODE_R
-_SINGULARITY_R = 52
+_SINGULARITY_R = 64
 _LINK_SS = 2                  # route arcs drawn at 2× then shrunk
 _SELECT_RING = (12, 4)        # gap beyond the node, width
 _CURRENT_RING = (14, 2)
@@ -67,7 +67,7 @@ def node_xy(rect: pygame.Rect, depth: int, lane: int) -> tuple[int, int]:
 
 def warm_node_map(screen_width: int, screen_height: int) -> None:
     """Paint and cache the backdrop, node sprites and black hole up front, so the first visit doesn't hitch."""
-    bonestell.backdrop(screen_width, screen_height, tuple(BUILD_RECT))
+    bonestell.backdrop(screen_width, screen_height)
     bonestell.singularity_sprite(_SINGULARITY_R)
     for kind, _ in _LEGEND:
         for state in bonestell.STATE_ALPHA:
@@ -87,10 +87,10 @@ def reachable_from(run_map: object, depth: int, lane: int) -> set[tuple[int, int
 
 
 def draw_node_map(screen: pygame.Surface, font: pygame.font.Font, small: pygame.font.Font,
-                  run_state: object, screen_width: int, screen_height: int, registry: object,
+                  run_state: object, screen_width: int, screen_height: int,
                   selected_lane: int | None, info: NodeMapInfo) -> None:
-    """Whole node map: painted sky, header, chart with its caption, legend, prompt and the build."""
-    screen.blit(bonestell.backdrop(screen_width, screen_height, tuple(BUILD_RECT)), (0, 0))
+    """Whole node map: painted sky, header, chart with its caption, legend and prompt."""
+    screen.blit(bonestell.backdrop(screen_width, screen_height), (0, 0))
     _spaced(screen, font, "STAR CHART", _TITLE, _TITLE_POS, _TITLE_SPACING)
     screen.blit(small.render(_header(run_state, info), True, _HEADER), _HEADER_POS)
     draw_chart(screen, run_state, selected_lane, CHART_RECT)
@@ -99,7 +99,6 @@ def draw_node_map(screen: pygame.Surface, font: pygame.font.Font, small: pygame.
     prompt = "ENTER: face the singularity" if run_state.at_singularity else "A/D: choose    ENTER: go"
     surf = font.render(prompt, True, _PROMPT)
     screen.blit(surf, (CHART_RECT.right - surf.get_width(), _LEGEND_Y - surf.get_height() // 2))
-    draw_build_panel(screen, font, small, run_state, registry, info, BUILD_RECT)
 
 
 def draw_chart(screen: pygame.Surface, run_state: object, selected_lane: int | None,

@@ -602,7 +602,7 @@ def _draw_menu_screen(surf: pygame.Surface, gfx: Gfx, world: World, flow: Flow, 
     if flow.state is GameState.START:
         draw_start_screen(surf, f, WIDTH, HEIGHT, meta)
     elif flow.state is GameState.NODE_MAP:
-        draw_node_map(surf, f, gfx.small_font or f, rs, WIDTH, HEIGHT, registry,
+        draw_node_map(surf, f, gfx.small_font or f, rs, WIDTH, HEIGHT,
                       _selected_lane(rs, flow), _node_map_info(world))
     elif flow.state is GameState.REST:
         draw_rest_screen(surf, f, flow.rest_healed, world.player.anchor_integrity, WIDTH, HEIGHT)

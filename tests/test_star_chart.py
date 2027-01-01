@@ -78,7 +78,7 @@ class TestDrawing(unittest.TestCase):
         surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
         info = NodeMapInfo(integrity=2, chrono=C.CHRONO_RESERVE_MAX, dilation_cost=25.0,
                            rotation_cost=C.GRAVITY_ROTATION_COST, rest_heal=C.ANCHOR_INTEGRITY_MAX)
-        draw_node_map(surf, _FONT, _SMALL, rs, C.SCREEN_WIDTH, C.SCREEN_HEIGHT, _REGISTRY, lane, info)
+        draw_node_map(surf, _FONT, _SMALL, rs, C.SCREEN_WIDTH, C.SCREEN_HEIGHT, lane, info)
         return surf
 
     def test_draws_at_start_mid_run_and_singularity(self) -> None:
