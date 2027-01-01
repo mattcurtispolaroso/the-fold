@@ -345,6 +345,8 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Standing on a striped mover during a freeze still carries you with it
 - [ ] The striped marker reads at a glance and looks right in all four gravity orientations
 - [ ] Two Clocks (anomaly_07): the two doors are never open together; freezing the cyan door open, then waiting for the striped one, gets you through
+- [ ] Two Clocks is beatable by hand without perfect timing (first version wasn't: ~0.6 s window; retuned 2026-12-31)
+- [ ] Lesson: solve scripts must play like a person (reaction delay, early/late timing), not frame-perfect
 - [ ] A door sliding into the floor disappears into it (no door drawn over the floor) in GPU and software renderers
 - [ ] Standing on the floor beside a sinking door never drops you out of the level (bug found and fixed while building the room)
 - [ ] Edge case to watch: physics validation can eject a stuck player to a spot outside the level, which then counts as a fall. Seen once, before the sinking-door fix

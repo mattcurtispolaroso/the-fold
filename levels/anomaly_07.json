@@ -34,29 +34,29 @@
       "x": 300,
       "y": 40,
       "w": 80,
-      "h": 330
+      "h": 340
     }
   ],
   "moving_platforms": [
     {
       "x": 300,
-      "y": 370,
+      "y": 380,
       "w": 40,
-      "h": 110,
+      "h": 100,
       "axis": "y",
-      "min_val": 370,
-      "max_val": 510,
+      "min_val": 380,
+      "max_val": 512,
       "speed": 1
     },
     {
       "x": 340,
-      "y": 510,
+      "y": 644,
       "w": 40,
-      "h": 110,
+      "h": 100,
       "axis": "y",
-      "min_val": 370,
-      "max_val": 510,
-      "speed": 1,
+      "min_val": 380,
+      "max_val": 644,
+      "speed": 2,
       "time_immune": true
     }
   ]

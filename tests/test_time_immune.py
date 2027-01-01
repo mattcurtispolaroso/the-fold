@@ -11,7 +11,7 @@ import constants as C
 from src.levels.level_data import LevelData, MovingPlatformDef, PlatformDef
 from src.levels.level_renderer import LevelRenderer, MovingPlatform, immune_stripes
 from src.physics import feel_presets
-from tests.test_room_solutions import Pilot, RoomDone, RoomFailed, _anomaly_07
+from tests.test_room_solutions import TWO_CLOCKS_FLOOR, Pilot, RoomDone, RoomFailed, _anomaly_07
 
 _PLAYER_W, _PLAYER_H = C.PLAYER_PHYSICS_WIDTH_NORMAL, C.PLAYER_PHYSICS_HEIGHT_NORMAL
 
@@ -122,12 +122,13 @@ class TestMarker(unittest.TestCase):
 class TestTwoClocks(unittest.TestCase):
     """anomaly_07: the room only works because the striped door ignores the freeze."""
 
-    _PASSABLE_TOP = 370 + 84   # wall bottom + smallest gap a jumping player fits (96 minus corner correction)
+    _PASSABLE_TOP = 380 + 92   # wall bottom + a 92 px gap: 4 px under the player's 96, so even a jump can't pass
+    _MIN_WALK_STEPS = 90       # at least 1.5 s to walk through after the earliest sensible freeze
 
     def test_doors_are_never_open_together(self) -> None:
         pilot = Pilot("anomaly_07")
         plain, striped = pilot.w.level.moving_platforms
-        for _ in range(600):
+        for _ in range(1000):
             pilot.w.level.update(1.0)
             self.assertFalse(plain.rect.y >= self._PASSABLE_TOP and striped.rect.y >= self._PASSABLE_TOP)
 
@@ -143,14 +144,27 @@ class TestTwoClocks(unittest.TestCase):
         with self.assertRaises(RoomFailed):
             _anomaly_07(pilot)
 
-    def test_solution_costs_no_integrity_on_any_preset(self) -> None:
+    def test_early_and_late_freezes_both_work_on_any_preset(self) -> None:
+        """Human timing, not frame-perfect: first or last walkable moment, with a reaction delay."""
         self.addCleanup(feel_presets.set_active, feel_presets.active().name)
         for preset in feel_presets.PRESETS:
             feel_presets.set_active(preset)
-            pilot = Pilot("anomaly_07")
-            with self.subTest(preset=preset), self.assertRaises(RoomDone):
-                _anomaly_07(pilot)
-            self.assertEqual(pilot.lost, 0, preset)
+            for late in (False, True):
+                pilot = Pilot("anomaly_07")
+                with self.subTest(preset=preset, late=late), self.assertRaises(RoomDone):
+                    _anomaly_07(pilot, late)
+                self.assertEqual(pilot.lost, 0, (preset, late))
+
+    def test_generous_window_after_the_earliest_freeze(self) -> None:
+        """Matt couldn't beat the first version: it left well under a second to walk through."""
+        pilot = Pilot("anomaly_07")
+        plain, striped = pilot.w.level.moving_platforms
+        pilot.freeze_when(lambda: plain.delta[1] > 0 and plain.rect.y >= TWO_CLOCKS_FLOOR)
+        freeze_left = round(C.TIME_DILATION_DURATION * C.FPS)
+        while striped.rect.y < TWO_CLOCKS_FLOOR:
+            pilot.step()
+            freeze_left -= 1
+        self.assertGreaterEqual(freeze_left, self._MIN_WALK_STEPS)
 
 
 if __name__ == "__main__":

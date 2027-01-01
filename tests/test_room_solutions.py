@@ -263,13 +263,26 @@ def _anomaly_06(p: Pilot) -> None:
     p.run_to_goal(-1 if p.p.py > 200 else 1)
 
 
-def _anomaly_07(p: Pilot) -> None:
-    """Freeze the plain door open; the striped door ignores the freeze, so wait for it to open."""
+TWO_CLOCKS_FLOOR = 480       # a door is walkable once its top sinks to the floor line
+HUMAN_REACTION_STEPS = 20    # ~0.33 s to notice a door opened (Two Clocks was unbeatable by hand at 0)
+
+
+def _anomaly_07(p: Pilot, late: bool = False) -> None:
+    """Freeze the plain door open; the striped door ignores the freeze, so wait for it to open.
+
+    Played like a person: freeze at the first (or, with `late`, the last) moment the
+    plain door is walkable, and react a beat after the striped door opens.
+    """
     plain, striped = p.w.level.moving_platforms
     p.walk_to(230)                                       # just short of the double door
-    p.freeze_when(lambda: plain.rect.y >= 505)           # plain door fully sunk into the floor
-    while not (striped.rect.y >= 470 and striped.delta[1] > 0):
+    if late:
+        p.freeze_when(lambda: plain.delta[1] < 0 and plain.rect.y <= TWO_CLOCKS_FLOOR + 1)
+    else:
+        p.freeze_when(lambda: plain.delta[1] > 0 and plain.rect.y >= TWO_CLOCKS_FLOOR)
+    while striped.rect.y < TWO_CLOCKS_FLOOR:
         p.step()                                         # striped door keeps cycling: wait for it
+    for _ in range(HUMAN_REACTION_STEPS):
+        p.step()
     p.run_to_goal(1)
 
 

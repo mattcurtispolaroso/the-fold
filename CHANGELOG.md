@@ -21,6 +21,7 @@ Detail lives elsewhere:
 
 **Fixed**
 - Software renderer on macOS drew black boxes around translucent node sprites: the frame copied the window's alpha channel. The frame is now 24-bit.
+- **Two Clocks was unbeatable by hand** (Matt). The scripted test passed only by moving on the exact frame the striped door opened; a person got about 0.6 s. Retuned: 100 px opening, striped door twice the speed over twice the distance (same cycle, so the doors still never open together). Now about 1 s to catch the cyan door open and 1.6–2.7 s to walk through. New tests freeze early or late with a human reaction delay, and require at least 1.5 s to walk through (the old layout fails it).
 - Not shipped: the SDL2 window fullscreen API segfaulted when returning to windowed inside the game; `toggle_fullscreen` is used instead.
 
 **Decided**
