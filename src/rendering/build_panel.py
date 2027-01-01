@@ -1,16 +1,11 @@
-"""The player's build: abilities, modifiers and artifacts (playtest build, Task 2).
+"""The player's build as data, plus word wrapping: shared by the star chart and the pause screen.
 
-Moved off the node map on 2026-12-31 (Matt: the chart gets the whole window). It
-will be its own screen, reached from an in-game menu that isn't built yet (see
-ROADMAP.md); PANEL_RECT is the column it was laid out for.
+The build used to be drawn as a text column on the star chart, then on its own
+menu page. Since 2027-01-01 (menu approach E) it is drawn as plates on the pause
+screen (pause_screen.py); this module keeps what both need: NodeMapInfo, the
+owned items in pick order, and coloured word wrapping with an ellipsis.
 
-
-Abilities with their current chrono costs, then modifiers (n/cap) and artifacts,
-each as its name and rank (bright) running into its description (dim), wrapped
-to at most ITEM_MAX_LINES lines. Names and descriptions share the small font so
-a full build (6 modifiers + 3 artifacts) fits PANEL_RECT.
-
-Pure draw: values come in through NodeMapInfo and duck-typed run state / registry.
+Pure read: values come in through NodeMapInfo and duck-typed run state / registry.
 """
 from __future__ import annotations
 
@@ -18,17 +13,6 @@ from dataclasses import dataclass
 
 import pygame
 
-import constants as C
-
-PANEL_RECT = pygame.Rect(1200, 130, 680, 890)   # the column the panel is laid out for (1920×1080 frame)
-ITEM_MAX_LINES = 2
-_HEADING_GAP = 11
-_SECTION_GAP = 18
-_ITEM_GAP = 7
-_HEADING = (200, 220, 255)
-_NAME = (216, 228, 230)
-_DESC = (120, 136, 156)
-_EMPTY = (70, 82, 98)
 _ELLIPSIS = "…"
 
 Run = list[tuple[str, tuple[int, int, int]]]   # words with colours, one wrapped line
@@ -36,13 +20,22 @@ Run = list[tuple[str, tuple[int, int, int]]]   # words with colours, one wrapped
 
 @dataclass
 class NodeMapInfo:
-    """Values the node map shows that live outside run state (computed by the caller)."""
+    """Values the screens show that live outside run state (computed by the caller)."""
 
     integrity: int
     chrono: float              # what the next room starts with (chrono refills every room)
     dilation_cost: float       # Time Dilation's cost at the next room's singularity pressure
     rotation_cost: float
     rest_heal: int             # what a rest point would heal right now
+
+
+@dataclass
+class BuildItem:
+    """One owned item as the screens show it."""
+
+    name: str
+    description: str
+    rank: int | None           # modifiers have a rank (1–3); artifacts don't
 
 
 def wrap_runs(font: pygame.font.Font, segments: list[tuple[str, tuple[int, int, int]]],
@@ -71,57 +64,15 @@ def _end_with_ellipsis(font: pygame.font.Font, line: Run, width: int) -> None:
         line.pop()
 
 
-def item_entries(run_state: object, registry: object) -> tuple[list, list]:
-    """(modifiers, artifacts) as (name with rank, description) pairs, in pick order."""
+def item_entries(run_state: object, registry: object) -> tuple[list[BuildItem], list[BuildItem]]:
+    """(modifiers, artifacts) owned this run, in pick order."""
     mods, arts = [], []
     for entry in getattr(run_state, "owned_items", []):
         defn = registry.get_item(entry["id"]) if registry is not None else None
         if defn is None:
             continue
-        name = f"{defn.name} R{entry.get('rank', 1)}" if defn.tier == "modifier" else defn.name
-        (mods if defn.tier == "modifier" else arts).append((name, defn.description))
+        if defn.tier == "modifier":
+            mods.append(BuildItem(defn.name, defn.description, entry.get("rank", 1)))
+        else:
+            arts.append(BuildItem(defn.name, defn.description, None))
     return mods, arts
-
-
-def draw_build_panel(screen: pygame.Surface, font: pygame.font.Font, small: pygame.font.Font,
-                     run_state: object, registry: object, info: NodeMapInfo,
-                     rect: pygame.Rect) -> int:
-    """Draw the build column inside `rect`. Returns the y below the last line drawn."""
-    mods, arts = item_entries(run_state, registry)
-    abilities = [(f"Time Dilation (E): {info.dilation_cost:.0f} chrono",
-                  "Freezes moving platforms and enemies"),
-                 (f"Rotate gravity (R): {info.rotation_cost:.0f} chrono",
-                  "Turns the world 90 degrees")]
-    y = rect.y
-    for title, entries in (("ABILITIES", abilities),
-                           (f"MODIFIERS {len(mods)}/{C.MODIFIER_CAP}", mods),
-                           (f"ARTIFACTS {len(arts)}", arts)):
-        y = _draw_section(screen, font, small, title, entries, rect, y)
-    return y
-
-
-def _draw_section(screen: pygame.Surface, font: pygame.font.Font, small: pygame.font.Font,
-                  title: str, entries: list, rect: pygame.Rect, y: int) -> int:
-    """A heading and its entries; 'none yet' when empty. Returns the next y."""
-    heading = font.render(title, True, _HEADING)
-    screen.blit(heading, (rect.x, y))
-    y += heading.get_height() + _HEADING_GAP
-    if not entries:
-        screen.blit(small.render("none yet", True, _EMPTY), (rect.x, y))
-        return y + small.get_linesize() + _SECTION_GAP
-    for name, desc in entries:
-        segments = [(name, _NAME), ("—", _DESC), (desc, _DESC)]
-        for line in wrap_runs(small, segments, rect.width, ITEM_MAX_LINES):
-            _blit_run(screen, small, line, rect.x, y)
-            y += small.get_linesize()
-        y += _ITEM_GAP
-    return y + _SECTION_GAP
-
-
-def _blit_run(screen: pygame.Surface, font: pygame.font.Font, line: Run, x: int, y: int) -> None:
-    """Draw one wrapped line word by word in each word's colour."""
-    space = font.size(" ")[0]
-    for word, color in line:
-        surf = font.render(word, True, color)
-        screen.blit(surf, (x, y))
-        x += surf.get_width() + space

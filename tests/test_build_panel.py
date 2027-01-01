@@ -1,4 +1,4 @@
-"""The build panel (off the node map since 2026-12-31; a future screen) fits a full build and shows true costs."""
+"""Build data and wrapping shared by the star chart and the pause screen; the screens show true costs."""
 from __future__ import annotations
 
 import os
@@ -10,9 +10,7 @@ import pygame
 
 import constants as C
 import main
-from src.rendering import build_panel
-from src.rendering import bonestell
-from src.rendering.build_panel import PANEL_RECT, NodeMapInfo, draw_build_panel, item_entries, wrap_runs
+from src.rendering.build_panel import NodeMapInfo, item_entries, wrap_runs
 from src.rendering.loader import load_font
 from src.rendering.star_chart import draw_node_map
 from src.systems.events import EventBus
@@ -47,36 +45,24 @@ def _world(item_count: int) -> World:
     return w
 
 
-def _draw(w: World) -> tuple[pygame.Surface, int]:
-    """The build panel on the painted sky (a preview of the future build screen) and its bottom edge."""
-    surf = bonestell.backdrop(C.SCREEN_WIDTH, C.SCREEN_HEIGHT, tuple(PANEL_RECT)).copy()
-    bottom = draw_build_panel(surf, _FONT, _SMALL, w.run_state, _REGISTRY, main._node_map_info(w), PANEL_RECT)
-    return surf, bottom
+_WRAP_WIDTH = 560     # about a pause-screen plate's text width
 
 
-class TestFit(unittest.TestCase):
-    """Empty, 3-item and full (9-item) builds draw inside the screen."""
+class TestBuildData(unittest.TestCase):
+    """Owned items come back in pick order with ranks; wrapping caps lines with an ellipsis."""
 
-    def test_nine_items_fit(self) -> None:
-        w = _world(9)
-        mods, arts = item_entries(w.run_state, _REGISTRY)
+    def test_nine_items_split_with_ranks(self) -> None:
+        mods, arts = item_entries(_world(9).run_state, _REGISTRY)
         self.assertEqual((len(mods), len(arts)), (C.MODIFIER_CAP, 3))
-        _, bottom = _draw(w)
-        self.assertLessEqual(bottom, C.SCREEN_HEIGHT)
+        self.assertTrue(all(m.rank == 3 for m in mods))
+        self.assertTrue(all(a.rank is None for a in arts))
 
-    def test_empty_and_three_items_draw(self) -> None:
-        for n in (0, 3):
-            _, bottom = _draw(_world(n))
-            self.assertLessEqual(bottom, C.SCREEN_HEIGHT)
-
-    def test_wrapped_lines_fit_the_column_and_cap_at_two(self) -> None:
+    def test_wrapped_lines_fit_and_cap_at_two(self) -> None:
         for d in _REGISTRY.all_items():
-            lines = wrap_runs(_SMALL, [(d.name + " R3", (0, 0, 0)), ("—", (0, 0, 0)),
-                                       (d.description, (0, 0, 0))],
-                              PANEL_RECT.width, build_panel.ITEM_MAX_LINES)
-            self.assertLessEqual(len(lines), build_panel.ITEM_MAX_LINES)
+            lines = wrap_runs(_SMALL, [(d.description, (0, 0, 0))], _WRAP_WIDTH, 2)
+            self.assertLessEqual(len(lines), 2)
             for line in lines:
-                self.assertLessEqual(_SMALL.size(" ".join(w for w, _ in line))[0], PANEL_RECT.width)
+                self.assertLessEqual(_SMALL.size(" ".join(w for w, _ in line))[0], _WRAP_WIDTH)
 
     def test_cut_text_ends_in_ellipsis(self) -> None:
         long = [("word " * 200, (0, 0, 0))]
@@ -84,19 +70,15 @@ class TestFit(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertTrue(lines[-1][-1][0].endswith("…"))
 
-    def test_save_review_screenshots(self) -> None:
-        """docs/playtest/screens: the node map, and the build panel with 0, 3 and 9 items."""
+    def test_save_node_map_screenshot(self) -> None:
+        """docs/playtest/screens/node_map.png."""
         os.makedirs(SCREENS_DIR, exist_ok=True)
-        for n in (0, 3, 9):
-            surf, _ = _draw(_world(n))
-            pygame.image.save(surf, os.path.join(SCREENS_DIR, f"build_panel_{n}_items.png"))
         w = _world(3)
         surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
         draw_node_map(surf, _FONT, _SMALL, w.run_state, C.SCREEN_WIDTH, C.SCREEN_HEIGHT,
                       w.run_state.choices()[1], main._node_map_info(w))
         pygame.image.save(surf, os.path.join(SCREENS_DIR, "node_map.png"))
-        for name in ("node_map.png", "build_panel_9_items.png"):
-            self.assertTrue(os.path.isfile(os.path.join(SCREENS_DIR, name)))
+        self.assertTrue(os.path.isfile(os.path.join(SCREENS_DIR, "node_map.png")))
 
 
 class TestTrueValues(unittest.TestCase):

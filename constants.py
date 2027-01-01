@@ -486,19 +486,26 @@ VFX_LANDING_DUST: dict = {     # grey fan pushed against gravity; puffs out and 
 PARTICLE_SOFT_EDGE: float = 0.5  # fraction of radius where a dust particle starts to fade out
 PARTICLE_GLOW_CORE: float = 0.25 # fraction of radius a glow particle keeps at full brightness
 
-# --- In-game menu (2027-01-01; Art Bible: Saul Bass title card, blueprint build sheet) ---
-TITLE_FONT_SIZE: int = 120            # menu title
-MENU_VEIL_ALPHA: int = 215            # void veil over the frozen frame (0-255)
-MENU_LEFT: int = 220                  # left edge of the menu column (frame pixels)
-MENU_TITLE_Y: int = 250
-MENU_FIRST_ITEM_Y: int = 470
+# --- In-game menu (2027-01-01; approach E "build-forward pause", Matt) ---
+# Frame pixels (1920×1080). Title card across the top (Art Bible: Saul Bass), RESUME / QUIT on
+# the left, the whole build on the right as same-shaped plates (after Into the Breach).
+TITLE_FONT_SIZE: int = 96             # menu title
+PLATE_NAME_FONT_SIZE: int = 34        # item name on a plate
+PLATE_TEXT_FONT_SIZE: int = 26        # item effect on a plate (two lines at most)
+MENU_VEIL_ALPHA: int = 246            # void veil over the frozen frame (0-255)
+MENU_LEFT: int = 120                  # left edge of the title and the RESUME / QUIT column
+MENU_TITLE_Y: int = 40
+MENU_FIRST_ITEM_Y: int = 330
 MENU_ITEM_STEP: int = 92
 MENU_BAR_SIZE: tuple[int, int] = (18, 64)   # selection bar (Fold cyan) left of the chosen item
 MENU_BAR_GAP: int = 36
-BLUEPRINT_GRID: int = 60              # build sheet grid spacing
-BLUEPRINT_BG: tuple[int, int, int] = (18, 32, 31)      # Art Bible deep space teal
-BLUEPRINT_LINE: tuple[int, int, int, int] = (92, 143, 184, 38)   # rim blue, faint
-BUILD_SHEET_RECT: tuple[int, int, int, int] = (560, 250, 800, 740)   # where the build list sits
+BUILD_PANEL_RECT: tuple[int, int, int, int] = (620, 196, 1220, 856)   # the build, right of the menu
+BUILD_COLUMNS: int = 2
+PLATE_HEIGHT: int = 100
+PLATE_GAP: int = 10
+PLATE_PAD: int = 12
+BUILD_HEADING_HEIGHT: int = 34
+BUILD_STATS_HEIGHT: int = 48
 
 # --- Font ---
 FONT_PATH: str = "assets/fonts/main_font.ttf"

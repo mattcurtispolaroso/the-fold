@@ -13,13 +13,12 @@ import main
 from src.rendering import bonestell
 from src.rendering.build_panel import NodeMapInfo
 from src.rendering.loader import load_font
-from src.rendering.build_panel import PANEL_RECT
 from src.rendering.star_chart import draw_node_map, warm_node_map
 from src.systems.events import EventBus
 from src.systems.world import World
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_PLATE = tuple(PANEL_RECT)
+_PLATE = (1200, 130, 680, 890)   # any text column: the backdrop can paint a plate behind it
 
 
 class _Log:

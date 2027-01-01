@@ -1,4 +1,4 @@
-"""In-game menu (2027-01-01): Resume / Build / Quit, opened with Esc in play and on the star chart."""
+"""In-game menu (2027-01-01, approach E): the pause screen shows the whole build beside Resume / Quit."""
 from __future__ import annotations
 
 import os
@@ -12,16 +12,18 @@ import constants as C
 import main
 from src.rendering import bonestell
 from src.rendering.loader import load_font
-from src.rendering.pause_screen import draw_build_screen, draw_menu_overlay
+from src.rendering.pause_screen import MenuFonts, build_sections, draw_menu_overlay, menu_stats
 from src.systems.events import EventBus
 from src.systems.game_state import GameState
-from src.systems.pause_menu import MENU_ITEMS, MenuAction, MenuCommand, MenuPage, PauseMenu
+from src.systems.pause_menu import MENU_ITEMS, MenuAction, MenuCommand, PauseMenu
 from src.systems.world import World
 from tests.test_dev_keys import _REGISTRY, _game
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _FONT, _SMALL = load_font(ROOT), load_font(ROOT, C.SMALL_FONT_SIZE)
 _TITLE = load_font(ROOT, C.TITLE_FONT_SIZE)
+_FONTS = MenuFonts(title=_TITLE, item=_FONT, small=_SMALL, name=load_font(ROOT, C.PLATE_NAME_FONT_SIZE),
+                   text=load_font(ROOT, C.PLATE_TEXT_FONT_SIZE))
 
 
 def _keys(game: tuple, *keys: int) -> bool:
@@ -37,9 +39,9 @@ class TestMenuLogic(unittest.TestCase):
     """Navigation and actions, with no pygame involved."""
 
     def test_opens_on_resume_and_remembers_the_screen(self) -> None:
-        m = PauseMenu(selected=2)
+        m = PauseMenu(selected=1)
         m.open(GameState.NODE_MAP)
-        self.assertEqual((m.page, m.selected, m.resume_state), (MenuPage.MAIN, 0, GameState.NODE_MAP))
+        self.assertEqual((m.selected, m.resume_state), (0, GameState.NODE_MAP))
 
     def test_up_and_down_wrap(self) -> None:
         m = PauseMenu()
@@ -48,20 +50,11 @@ class TestMenuLogic(unittest.TestCase):
         m.press(MenuCommand.DOWN)
         self.assertEqual(MENU_ITEMS[m.selected], "RESUME")
 
-    def test_each_item(self) -> None:
+    def test_each_item_and_back(self) -> None:
         m = PauseMenu()
         self.assertIs(m.press(MenuCommand.SELECT), MenuAction.RESUME)
         m.press(MenuCommand.DOWN)
-        self.assertIs(m.press(MenuCommand.SELECT), MenuAction.NONE)
-        self.assertIs(m.page, MenuPage.BUILD)
-        m.press(MenuCommand.BACK)
-        m.press(MenuCommand.DOWN)
         self.assertIs(m.press(MenuCommand.SELECT), MenuAction.QUIT)
-
-    def test_back_leaves_the_build_page_then_resumes(self) -> None:
-        m = PauseMenu(page=MenuPage.BUILD)
-        self.assertIs(m.press(MenuCommand.BACK), MenuAction.NONE)
-        self.assertIs(m.page, MenuPage.MAIN)
         self.assertIs(m.press(MenuCommand.BACK), MenuAction.RESUME)
 
 
@@ -99,17 +92,9 @@ class TestInGame(unittest.TestCase):
         _keys(game, pygame.K_RETURN)                   # Resume
         self.assertIs(game[2].state, GameState.NODE_MAP)
 
-    def test_build_page_and_back(self) -> None:
-        game = _game(False)
-        _keys(game, pygame.K_ESCAPE, pygame.K_s, pygame.K_RETURN)
-        self.assertIs(game[2].pause.page, MenuPage.BUILD)
-        _keys(game, pygame.K_ESCAPE)
-        self.assertIs(game[2].state, GameState.PAUSED)
-        self.assertIs(game[2].pause.page, MenuPage.MAIN)
-
     def test_quit_quits_at_once(self) -> None:
         game = _game(False)
-        self.assertFalse(_keys(game, pygame.K_ESCAPE, pygame.K_UP, pygame.K_RETURN))
+        self.assertFalse(_keys(game, pygame.K_ESCAPE, pygame.K_s, pygame.K_RETURN))
 
     def test_start_screen_keeps_esc_twice(self) -> None:
         game = _game(False, GameState.START)
@@ -117,54 +102,88 @@ class TestInGame(unittest.TestCase):
         self.assertIs(game[2].state, GameState.START)
 
 
-class TestDrawing(unittest.TestCase):
-    """Title-card menu and blueprint build sheet, per the Art Bible."""
+def _world(item_count: int) -> World:
+    """A fresh run owning the first `item_count` items (modifiers first, longest descriptions)."""
+    w = World(_REGISTRY, EventBus())
+    w.new_run(9)
+    items = sorted(_REGISTRY.all_items(), key=lambda d: (d.tier != "modifier", -len(d.description)))
+    w.run_state.owned_items = [{"id": d.id, "rank": 3} for d in items[:item_count]]
+    return w
 
-    def _menu(self, selected: int) -> pygame.Surface:
-        surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT), pygame.SRCALPHA)
-        draw_menu_overlay(surf, _TITLE, _FONT, _SMALL, MENU_ITEMS, selected)
-        return surf
+
+def _screen(w: World, selected: int = 0) -> tuple[pygame.Surface, int]:
+    """The pause screen for a world, and the bottom of its build panel."""
+    surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT), pygame.SRCALPHA)
+    info = main._node_map_info(w)
+    bottom = draw_menu_overlay(surf, _FONTS, MENU_ITEMS, selected, build_sections(w.run_state, _REGISTRY, info),
+                               menu_stats(w.run_state, w.player.anchor_integrity, w.player.chrono_reserve))
+    return surf, bottom
+
+
+class TestDrawing(unittest.TestCase):
+    """Title card, the cyan bar, and the build as plates (Art Bible; approach E)."""
 
     def _bar_colour_at(self, surf: pygame.Surface, index: int) -> tuple[int, ...]:
-        bar_w, bar_h = C.MENU_BAR_SIZE
+        bar_w, _ = C.MENU_BAR_SIZE
         x = C.MENU_LEFT - C.MENU_BAR_GAP - bar_w // 2
         y = C.MENU_FIRST_ITEM_Y + index * C.MENU_ITEM_STEP + _FONT.get_height() // 2
         return tuple(surf.get_at((x, y)))[:3]
 
     def test_cyan_bar_marks_only_the_chosen_item(self) -> None:
-        surf = self._menu(1)
+        surf, _ = _screen(_world(0), selected=1)
         self.assertEqual(self._bar_colour_at(surf, 1), bonestell.FOLD_EDGE)
         self.assertNotEqual(self._bar_colour_at(surf, 0), bonestell.FOLD_EDGE)
 
+    def test_full_build_fits_the_screen(self) -> None:
+        for n in (0, 3, 9):
+            with self.subTest(items=n):
+                _, bottom = _screen(_world(n))
+                self.assertLessEqual(bottom, pygame.Rect(C.BUILD_PANEL_RECT).bottom)
+
+    def test_all_six_modifier_bays_always_show(self) -> None:
+        w = _world(2)
+        mods = build_sections(w.run_state, _REGISTRY, main._node_map_info(w))[1][1]
+        self.assertEqual(len(mods), C.MODIFIER_CAP)
+        self.assertEqual(sum(p.empty for p in mods), C.MODIFIER_CAP - 2)
+
+    def test_ability_plates_show_the_true_costs(self) -> None:
+        w = _world(0)
+        info = main._node_map_info(w)
+        abilities = build_sections(w.run_state, _REGISTRY, info)[0][1]
+        self.assertIn(f"{info.dilation_cost:.0f}", abilities[0].tag)
+        self.assertIn(f"{info.rotation_cost:.0f}", abilities[1].tag)
+
+    def test_stats_line(self) -> None:
+        w = _world(0)
+        w.player.anchor_integrity = 2
+        stats = dict(menu_stats(w.run_state, 2, 64.4))
+        self.assertEqual((stats["DEPTH"], stats["INTEGRITY"], stats["CHRONO"]), ("1 / 8", "2 / 3", "64"))
+
     def test_no_amber_in_the_menu(self) -> None:
         """Art Bible: warm colours mean threat; the menu is not a threat."""
-        surf = self._menu(0)
+        surf, _ = _screen(_world(9))
         for y in range(0, C.SCREEN_HEIGHT, 6):
             for x in range(0, C.SCREEN_WIDTH, 6):
                 r, g, b = tuple(surf.get_at((x, y)))[:3]
                 self.assertFalse(r > 120 and r - b > 60, (x, y))
 
-    def test_full_build_fits_the_sheet(self) -> None:
-        w = World(_REGISTRY, EventBus())
-        w.new_run(9)
-        items = sorted(_REGISTRY.all_items(), key=lambda d: (d.tier != "modifier", -len(d.description)))
-        w.run_state.owned_items = [{"id": d.id, "rank": 3} for d in items[:9]]
-        surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
-        bottom = draw_build_screen(surf, _TITLE, _FONT, _SMALL, w.run_state, _REGISTRY, main._node_map_info(w))
-        self.assertLessEqual(bottom, pygame.Rect(C.BUILD_SHEET_RECT).bottom)
-        pygame.image.save(surf, os.path.join(ROOT, "docs", "playtest", "screens", "build_screen.png"))
-
     def test_menu_over_the_star_chart_draws(self) -> None:
+        """docs/playtest/screens/menu.png (3 items) and menu_full_build.png (9)."""
         game = _game(False, GameState.NODE_MAP)
         world, _, flow, _ = game
         world.new_run(3)
-        _keys(game, pygame.K_ESCAPE)
-        surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
-        gfx = main.Gfx(screen=surf, font=_FONT, background=None, small_font=_SMALL, title_font=_TITLE,
-                       surfaces={"pause": pygame.Surface(surf.get_size(), pygame.SRCALPHA)})
-        main._draw_menu_screen(surf, gfx, world, flow, None, _REGISTRY, False)
-        surf.blit(main._draw_pause(gfx, world, flow, _REGISTRY), (0, 0))
-        pygame.image.save(surf, os.path.join(ROOT, "docs", "playtest", "screens", "menu.png"))
+        items = sorted(_REGISTRY.all_items(), key=lambda d: (d.tier != "modifier", -len(d.description)))
+        for name, n in (("menu.png", 3), ("menu_full_build.png", 9)):
+            world.run_state.owned_items = [{"id": d.id, "rank": 2} for d in items[:n]]
+            flow.state = GameState.NODE_MAP
+            _keys(game, pygame.K_ESCAPE)
+            surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
+            gfx = main.Gfx(screen=surf, font=_FONT, background=None, small_font=_SMALL, title_font=_TITLE,
+                           plate_fonts=(_FONTS.name, _FONTS.text),
+                           surfaces={"pause": pygame.Surface(surf.get_size(), pygame.SRCALPHA)})
+            main._draw_menu_screen(surf, gfx, world, flow, None, _REGISTRY, False)
+            surf.blit(main._draw_pause(gfx, world, flow, _REGISTRY), (0, 0))
+            pygame.image.save(surf, os.path.join(ROOT, "docs", "playtest", "screens", name))
 
 
 if __name__ == "__main__":

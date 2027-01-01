@@ -1,5 +1,9 @@
 # Decisions Needed — Code Quality Audit
 
+## Menu approach E: build-forward pause (plan, 2027-01-01; Matt picked E from docs/art/menu-directions/)
+
+The pause screen is the run: RESUME / QUIT on the left, the whole build on the right as same-shaped plates (name, rank rivets or cost, effect), all 6 modifier bays always shown (empty ones dashed), and a stats line (depth, integrity, chrono, Fold stability). Files: `src/systems/pause_menu.py` (no pages), `src/rendering/pause_screen.py` (plates), `src/rendering/build_panel.py` (drop the unused column panel; keep NodeMapInfo, item data, wrapping), `main.py`, `constants.py`, tests, docs. Conservative choices: the separate Build page and the BUILD item are removed (redundant once the build is on the first page); the title card stays (Saul Bass); plate text uses a new 24 px font.
+
 ## In-game menu + build screen (plan, 2027-01-01; Matt: "start with the ingame menu (#1)")
 
 | Task | Files | Done when |

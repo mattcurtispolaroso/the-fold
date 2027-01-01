@@ -19,6 +19,7 @@ import pygame
 from constants import (
     ANCHOR_INTEGRITY_MAX, BLACK_HOLE_STABILITY_COST, CHRONO_RESERVE_MAX, ESC_CONFIRM_TEXT,
     ESC_CONFIRM_WINDOW, FOLD_STABILITY_MAX, GRAVITY_ROTATION_COST, SMALL_FONT_SIZE, TITLE_FONT_SIZE,
+    PLATE_NAME_FONT_SIZE, PLATE_TEXT_FONT_SIZE,
     FOLD_TINT_MAX_ALPHA, FOLD_TINT_THRESHOLD, HARD_LAND_FLASH_DURATION, HARD_LAND_HITSTOP,
     HARD_LAND_PUNCH_DURATION, HARD_LAND_PUNCH_MAGNITUDE, HARD_LAND_SQUASH, HIT_FLASH_COLOR,
     HIT_FLASH_DURATION, HIT_HITSTOP, HIT_SHAKE_DURATION, HIT_SHAKE_INTENSITY,
@@ -58,7 +59,7 @@ from src.rendering.hud import (
 from src.rendering.interpolation import RenderInterpolator, step_alpha
 from src.rendering.loader import load_background, load_font
 from src.rendering.room_view import RoomView
-from src.rendering.pause_screen import draw_build_screen, draw_menu_overlay
+from src.rendering.pause_screen import MenuFonts, build_sections, draw_menu_overlay, menu_stats
 from src.rendering.screens import (
     draw_death_screen, draw_hole_screen, draw_rest_screen, draw_reward_screen, draw_start_screen,
     draw_win_screen,
@@ -73,7 +74,7 @@ from src.systems.input_frame import InputBuffer
 from src.systems.items import load_item_registry
 from src.systems.items.offers import generate_offers
 from src.systems.level_generator import pick_anomaly_room
-from src.systems.pause_menu import MENU_ITEMS, MenuAction, MenuCommand, MenuPage, PauseMenu
+from src.systems.pause_menu import MENU_ITEMS, MenuAction, MenuCommand, PauseMenu
 from src.systems.logging_manager import LoggingManager
 from src.systems.rest import apply_rest, rest_heal_amount
 from src.systems.spacetime import dilation_cost
@@ -602,6 +603,7 @@ class Gfx:
     surfaces: dict[str, pygame.Surface]
     small_font: pygame.font.Font | None = None
     title_font: pygame.font.Font | None = None
+    plate_fonts: tuple[pygame.font.Font, pygame.font.Font] | None = None   # pause screen: item name, effect
     display: Display | None = None        # window scaling; None draws straight to `screen`
     gpu_ctx: GPUContext | None = None
     atlas: RuntimeAtlas | None = None
@@ -770,14 +772,17 @@ def _render(gfx: Gfx, world: World, pres: Presentation, flow: Flow, meta: object
 
 
 def _draw_pause(gfx: Gfx, world: World, flow: Flow, registry: object) -> pygame.Surface:
-    """The in-game menu (over the frozen screen) or its build page, on a see-through frame surface."""
+    """The pause screen (menu beside the whole build) on a see-through frame surface, over the frozen screen."""
     surf = gfx.surfaces["pause"]
     surf.fill((0, 0, 0, 0))
-    title, small = gfx.title_font or gfx.font, gfx.small_font or gfx.font
-    if flow.pause.page is MenuPage.BUILD:
-        draw_build_screen(surf, title, gfx.font, small, world.run_state, registry, _node_map_info(world))
-    else:
-        draw_menu_overlay(surf, title, gfx.font, small, MENU_ITEMS, flow.pause.selected)
+    small = gfx.small_font or gfx.font
+    name, text = gfx.plate_fonts or (small, small)
+    fonts = MenuFonts(title=gfx.title_font or gfx.font, item=gfx.font, small=small, name=name, text=text)
+    info, player = _node_map_info(world), world.player
+    on_chart = flow.pause.resume_state is GameState.NODE_MAP       # the chart shows the next room's chrono
+    stats = menu_stats(world.run_state, player.anchor_integrity, info.chrono if on_chart else player.chrono_reserve)
+    draw_menu_overlay(surf, fonts, MENU_ITEMS, flow.pause.selected,
+                      build_sections(world.run_state, registry, info), stats)
     return surf
 
 
@@ -827,6 +832,7 @@ def _build_gfx(screen: pygame.Surface | None, window: pygame.Window | None, use_
     surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT), 0, OPAQUE_DEPTH)
     gfx = Gfx(screen=display.frame, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
               small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), title_font=load_font(BASE_DIR, TITLE_FONT_SIZE),
+              plate_fonts=(load_font(BASE_DIR, PLATE_NAME_FONT_SIZE), load_font(BASE_DIR, PLATE_TEXT_FONT_SIZE)),
               display=display)
     warm_node_map(WIDTH, HEIGHT)
     if not use_gpu:
