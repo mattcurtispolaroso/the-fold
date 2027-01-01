@@ -403,6 +403,11 @@ TIME_DILATION_POST_EFFECT_WAIT: float = 2.0  # seconds AFTER effect ends before 
                                               # total recharge = DURATION + POST_EFFECT_WAIT = 5.0s
 TIME_DILATION_FACTOR: float = 0.0            # platform time scale while active (0 = frozen)
 
+# --- Outside the room (HD frame, 2026-12-31) ---
+# Puzzle rooms (1600 wide) are narrower than the 16:9 view (2133 units): the space past
+# their walls is drawn as solid hull, matching the physics (the level edge is a wall).
+OUT_OF_BOUNDS_COLOR: tuple[int, int, int] = (24, 28, 32)   # dark hull, darker than platforms
+
 # --- Time-immune platforms (movers Time Dilation can't freeze; Braid reference) ---
 # Cyan means "the Fold can touch this", so immune movers are steel with dark bars
 # across their short side (readable in every gravity orientation). Placeholder art.

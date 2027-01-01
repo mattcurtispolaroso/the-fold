@@ -11,6 +11,7 @@ import pygame
 
 from constants import (
     EPSILON,
+    OUT_OF_BOUNDS_COLOR,
     TIME_IMMUNE_PLATFORM_COLOR,
     TIME_IMMUNE_STRIPE_COLOR,
     TIME_IMMUNE_STRIPE_SPACING,
@@ -66,6 +67,13 @@ def _foot_probe(px: float, py: float, player_w: float, player_h: float,
     if gravity_dir == (1, 0):
         return pygame.Rect(px + player_w / 2, py - player_h / 2 + 1, 2, player_h - 2)
     return None
+
+
+def outside_rects(width: int, height: int) -> list[pygame.Rect]:
+    """Four rects surrounding a width×height level, wide enough to fill any view, even mid-turn."""
+    m = 2 * max(VIEW_WIDTH, VIEW_HEIGHT)
+    return [pygame.Rect(-m, -m, m, height + 2 * m), pygame.Rect(width, -m, m, height + 2 * m),
+            pygame.Rect(0, -m, width, m), pygame.Rect(0, height, width, m)]
 
 
 class MovingPlatform:
@@ -144,6 +152,7 @@ class LevelRenderer:
         self.level_width: int = VIEW_WIDTH
         self.level_height: int = VIEW_HEIGHT
         self._boundary: list[pygame.Rect] = []
+        self._outside: list[pygame.Rect] = []
         self._collision_rects: list[pygame.Rect] = []
 
     def load(self, path: str | Path) -> LevelData:
@@ -182,6 +191,7 @@ class LevelRenderer:
             pygame.Rect(-T, -T, W + 2 * T, T),        # top wall
             pygame.Rect(-T, H, W + 2 * T, T),         # bottom wall
         ]
+        self._outside = outside_rects(W, H)
         # Built once per load: moving platforms mutate their rects in place, so
         # the list itself never changes during play (no per-step allocation).
         self._collision_rects = self.all_platform_rects() + self._boundary
@@ -242,6 +252,10 @@ class LevelRenderer:
             mp.rect for mp in self.moving_platforms
         ]
 
+    def outside(self) -> list[pygame.Rect]:
+        """Rects covering everything past the level's edges (drawn as hull, never collided)."""
+        return self._outside
+
     def boundary_rects(self) -> list[pygame.Rect]:
         """Return four platforms sealing the level boundary for collision."""
         return self._boundary
@@ -264,6 +278,8 @@ class LevelRenderer:
         for plat in self.static_platforms:
             pygame.draw.rect(surface, PLATFORM_COLOR, plat.move(ox, oy))
         pygame.draw.rect(surface, GOAL_COLOR, self.goal_rect.move(ox, oy))
+        for rect in self._outside:
+            pygame.draw.rect(surface, OUT_OF_BOUNDS_COLOR, rect.move(ox, oy))
 
     @staticmethod
     def _draw_mover(surface: pygame.Surface, rect: pygame.Rect, time_immune: bool) -> None:

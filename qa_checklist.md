@@ -359,3 +359,13 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Text stays readable when scaled up; no stretched or squashed picture
 - [ ] Same in the software renderer (`FOLD_RENDERER=software`), including node sprites without black boxes
 - [ ] macOS green-button fullscreen also refits the picture
+
+### HD frame: world ×2, 16:9, new node map (2026-12-31)
+- [ ] Movement feels identical to before (Glide): same jump height and air time, same run speed
+- [ ] The window opens 16:9 (1440×810 on a 16" MacBook); fullscreen has thin bars top and bottom on 16:10 screens
+- [ ] Node map: route left to right toward the black hole; caption with a leader line follows A/D; the caption flips near the right edge or top
+- [ ] Node map colours in the GPU build match the screenshots in docs/playtest/screens/ (the GPU menus were too dark before)
+- [ ] Puzzle rooms sit centred with dark hull either side; nothing past their walls shows, also mid-turn
+- [ ] Combat rooms show a third more width and never show past their edges
+- [ ] HUD pips, chrono bar, toasts and dilation status are in the right places and readable
+- [ ] Known limit: on Retina the picture is drawn at half the panel's resolution (pygame 2.6). Judge sharpness with that in mind

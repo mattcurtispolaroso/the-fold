@@ -14,6 +14,24 @@ Detail lives elsewhere:
 
 ---
 
+## 2026-12-31: Lock-in and HD frame
+
+**Built**
+- **Lock-in** (Matt): Glide is the movement tuning (constants); the room always turns; the J and V switches and the other presets are gone.
+- **World ×2** (refactor): every world size, speed and level coordinate doubled (player 128×192, tiles 80). `tools/scale_levels.py` converted the levels; a golden test replays every room's recorded solve run and every enemy patrol at double scale.
+- **16:9 1920×1080 frame**: menus and HUD laid out at 1920×1080 (fonts 50/36); the camera shows 2133×1200 world units; letterboxed 16:9.
+- **Node map rebuilt after the Bonestell mockup**: the route runs left to right toward a black hole with a tilted accretion disk, a planet limb bottom-left, a leader-line caption at the selected node, choice brackets and a current-position ring; new `src/rendering/paint.py` (soft glows, gradients, shaded spheres, supersampling).
+- **Puzzle rooms in 16:9**: centred, with hull drawn past their walls (no gameplay change).
+
+**Fixed**
+- GPU menus were far too dark: the menu surface copied the macOS window's junk alpha channel. Opaque surfaces are now 24-bit.
+- The camera pinned rooms narrower than the view to the left edge.
+
+**Decided**
+- Glide locked, room turns (Matt). HD approach 2 (Matt). Native-size buffers deferred until Retina output is decided (pygame 2.6 can't request a high-DPI window).
+
+Tests: 1002.
+
 ## 2026-12-31: Display scaling
 
 **Built**

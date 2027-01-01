@@ -28,6 +28,7 @@ STATIC_PLATFORM_COLOR: RGBA = (0.392, 0.392, 0.392, 1.0)   # (100, 100, 100)
 MOVING_PLATFORM_COLOR: RGBA = (0.196, 0.784, 0.784, 1.0)   # (50, 200, 200)
 GOAL_COLOR: RGBA = (0.196, 0.863, 0.196, 1.0)              # (50, 220, 50)
 TIME_IMMUNE_COLOR: RGBA = (*(c / 255 for c in C.TIME_IMMUNE_PLATFORM_COLOR), 1.0)
+OUT_OF_BOUNDS: RGBA = (*(c / 255 for c in C.OUT_OF_BOUNDS_COLOR), 1.0)
 TIME_IMMUNE_STRIPE: RGBA = (*(c / 255 for c in C.TIME_IMMUNE_STRIPE_COLOR), 1.0)
 PLAYER_FALLBACK_COLOR: RGBA = (0.863, 0.196, 0.196, 1.0)   # shown if a frame is missing
 ZONE_DIRECTION_COLOR: RGBA = (0.863, 0.627, 0.196, 1.0)    # amber: snaps gravity direction
@@ -95,6 +96,8 @@ def _draw_platforms_and_goal(batch: SpriteBatch, level: object, cam_offset: tupl
         batch.draw_rect(plat.x + ox, plat.y + oy, plat.width, plat.height, STATIC_PLATFORM_COLOR)
     gr = level.goal_rect
     batch.draw_rect(gr.x + ox, gr.y + oy, gr.width, gr.height, GOAL_COLOR)
+    for r in getattr(level, "outside", lambda: [])():
+        batch.draw_rect(r.x + ox, r.y + oy, r.width, r.height, OUT_OF_BOUNDS)
 
 
 def _draw_mover(batch: SpriteBatch, x: float, y: float, w: int, h: int, time_immune: bool) -> None:

@@ -6,7 +6,7 @@ Snapshot: 2026-12-31 (after G1).
 - `src/`: ~8,100 lines.
 - `main.py`: 728 lines.
 - `constants.py`: 459 lines.
-- Tests: 1003.
+- Tests: 1002.
 
 ## 1. Big picture
 
@@ -19,11 +19,16 @@ Snapshot: 2026-12-31 (after G1).
             │                                 particles, anim) │
             │                                         │        │
             │                       render: GPU path or software path
-            │                       → Display: 800×600 frame letterboxed into the window
+            │                       → Display: 1920×1080 frame letterboxed into the window
             └──────────────────────────────────────────────────┘
 ```
 
-**Display scaling** (`src/rendering/display.py`). Everything renders an 800×600 frame; only the final step knows the window size. The window is resizable and opens at the largest 0.25 step of 800×600 that fits the desktop; F11 or Alt+Enter toggles fullscreen (`pygame.display.toggle_fullscreen`; the SDL2 window API segfaulted on macOS). GPU: `Display.apply_gpu_viewport` clears the window and points the screen framebuffer's viewport at the letterbox, so every pass ending with `ctx.screen.use()` lands inside it. Software: draw into `Display.frame` (24-bit, no alpha; a plain Surface copied the macOS window's alpha channel and broke sprite blending), then `present_software` smooth-scales it into the window. Game logic, camera, HUD, menus and tests never see the window size.
+**Units and frames (HD frame, 2026-12-31).** Three sizes, never mixed:
+- **World units** (physics, levels, camera): 2× the original 800×600 ruler (`WORLD_SCALE`). The player is 128×192; tiles are 80. `tools/scale_levels.py` converted the level files; `tests/test_world_scale.py` replays golden recordings (`tests/data/golden_x1.json`) to prove play is unchanged.
+- **View**: the camera shows `VIEW_WIDTH × VIEW_HEIGHT` = 2133×1200 world units (16:9). GPU world passes (parallax, lights, post, particles, sprite batch) are sized to the view; software draws the world onto a view-sized surface and scales it. Rooms narrower than the view are centred and the space past their edges is drawn as hull (`LevelRenderer.outside()`, never collided).
+- **Frame** (menus, HUD): 1920×1080, the HD reference; UI layout numbers are frame pixels. `FRAME_PER_UNIT` = 0.9 maps world to frame.
+
+**Display scaling** (`src/rendering/display.py`). The frame is letterboxed (16:9) into any window size; only this last step knows the window. The window is resizable and opens at the largest 1/8 step of the frame that fits the desktop (min half size); F11 or Alt+Enter toggles fullscreen (`pygame.display.toggle_fullscreen`; the SDL2 window API segfaulted on macOS). GPU: `Display.apply_gpu_viewport` clears the window and points the screen framebuffer's viewport at the letterbox, so every pass ending with `ctx.screen.use()` lands inside it. Software: draw into `Display.frame`, then `present_software` smooth-scales it. Opaque surfaces (`Display.frame`, the menu and world surfaces) are 24-bit: a plain Surface copies the macOS window's junk alpha channel, which broke sprite blending and made GPU menus far too dark. Limit: pygame 2.6 can't request a high-DPI window, so on Retina the drawable is half the panel's resolution (decision in `DECISIONS_NEEDED.md`).
 
 Three ideas carry the whole design:
 
@@ -63,7 +68,7 @@ src/
                       items/ (registry, manager, effects, offers)
   data/               run_state, run_map (star chart + its seeded generator), save_manager, items
   rendering/          camera, interpolation, animation, puppet, puppet_anim, helmet,
-                      hud, screens, star_chart, build_panel, bonestell, vfx, room_view, sprite_sheet, loader
+                      hud, screens, star_chart, build_panel, bonestell (painting primitives in `paint.py`), vfx, room_view, sprite_sheet, loader
   rendering/gpu/      context, atlas, sprite_batch, world_draw, layer, layer_images,
                       light_buffer, post_stack, lut, feel, feel_effects, particles,
                       shader_source, debug_overlay

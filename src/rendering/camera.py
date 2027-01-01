@@ -60,9 +60,13 @@ def _beyond_dead_zone(delta: float, dead_zone: float) -> float:
     return 0.0
 
 
-def _clamp_axis(pos: float, half: float, low: float, high: float, side: float) -> float:
-    """Keep a view of ±half inside [low, high]; centre rooms a sideways view can't fill."""
-    if side > 0.0 and high - low < 2.0 * half:
+def _clamp_axis(pos: float, half: float, low: float, high: float) -> float:
+    """Keep a view of ±half inside [low, high]; centre a room the view can't fill.
+
+    Happens with the room on its side, and since the 16:9 frame (2026-12-31) upright
+    too: puzzle rooms are 1600 wide in a 2133-wide view.
+    """
+    if high - low < 2.0 * half:
         return (low + high) / 2.0
     return max(low + half, min(high - half, pos))
 
@@ -137,8 +141,8 @@ class Camera:
         side = self.view.cos_sin[1] ** 2    # 0 = level, 1 = room on its side: extents swap
         view_w, view_h = half_w + (half_h - half_w) * side, half_h + (half_w - half_h) * side
         pad = constants.ROOM_TURN_FLOOR_MARGIN * min(1.0, 1.0 - self.view.cos_sin[0])  # 0 when level
-        self.x = _clamp_axis(self.x, view_w, self._bound_left - pad, self._bound_right + pad, side)
-        self.y = _clamp_axis(self.y, view_h, self._bound_top - pad, self._bound_bottom + pad, side)
+        self.x = _clamp_axis(self.x, view_w, self._bound_left - pad, self._bound_right + pad)
+        self.y = _clamp_axis(self.y, view_h, self._bound_top - pad, self._bound_bottom + pad)
 
     # --- Follow ---
 

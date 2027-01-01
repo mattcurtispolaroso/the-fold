@@ -145,3 +145,26 @@ class TestEvents(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNarrowRooms(unittest.TestCase):
+    """Puzzle rooms (1600 wide) sit centred in the 2133-wide view, with hull past their walls."""
+
+    def test_camera_centres_a_room_narrower_than_the_view(self) -> None:
+        from src.rendering.camera import Camera
+        cam = Camera(C.VIEW_WIDTH, C.VIEW_HEIGHT)
+        cam.set_bounds(1600, 1200)
+        for x in (100.0, 800.0, 1500.0):
+            cam.x, cam.y = x, 600.0
+            cam.update(x, 600.0, 1 / 60)
+            self.assertAlmostEqual(cam.x, 800.0)
+
+    def test_outside_is_drawn_as_hull_and_never_collides(self) -> None:
+        from src.levels.level_renderer import LevelRenderer
+        level = LevelRenderer()
+        level.load("levels/anomaly_07.json")
+        surf = pygame.Surface((C.VIEW_WIDTH, C.VIEW_HEIGHT))
+        level.draw(surf, (266.0, 0.0))          # room centred: 266 units of outside each side
+        self.assertEqual(tuple(surf.get_at((100, 600)))[:3], C.OUT_OF_BOUNDS_COLOR)
+        self.assertEqual(tuple(surf.get_at((C.VIEW_WIDTH - 100, 600)))[:3], C.OUT_OF_BOUNDS_COLOR)
+        self.assertFalse(any(r in level.collision_rects() for r in level.outside()))
