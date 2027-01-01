@@ -1,5 +1,9 @@
 # Decisions Needed — Code Quality Audit
 
+## Game-wide fonts (found 2027-01-01)
+
+`assets/fonts/main_font.ttf` has never existed, so every screen except the pause screen uses pygame's default face (freesansbold). The Art Bible asks for a geometric/condensed mid-century display face and a grotesque or typewriter body face. Jost and Courier Prime (both OFL) are now in `assets/fonts/` for the pause screen. Option: use them everywhere (start, star chart, HUD, reward, rest, death, win). It changes every screen's look and text widths, so each screen needs a fidelity check. Recommendation: yes, as one pass with the self design review. Conservative choice taken: only the pause screen uses them.
+
 ## Menu approach E: build-forward pause (plan, 2027-01-01; Matt picked E from docs/art/menu-directions/)
 
 The pause screen is the run: RESUME / QUIT on the left, the whole build on the right as same-shaped plates (name, rank rivets or cost, effect), all 6 modifier bays always shown (empty ones dashed), and a stats line (depth, integrity, chrono, Fold stability). Files: `src/systems/pause_menu.py` (no pages), `src/rendering/pause_screen.py` (plates), `src/rendering/build_panel.py` (drop the unused column panel; keep NodeMapInfo, item data, wrapping), `main.py`, `constants.py`, tests, docs. Conservative choices: the separate Build page and the BUILD item are removed (redundant once the build is on the first page); the title card stays (Saul Bass); plate text uses a new 24 px font.

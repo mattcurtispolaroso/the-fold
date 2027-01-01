@@ -40,7 +40,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 | GPU renderer: parallax, lights, post stack, distortion, feel framework, particles. A software fallback is kept green. | Done |
 | Player animation: cut-out puppet (idle, walk, jump, land) | Done; arm pose approved 2026-12-31 |
 | Node map: full window, Bonestell Descent look after the mockup (placeholder) | Approved by Matt 2027-01-01 |
-| In-game menu (Esc): build-forward pause (approach E, Matt's pick from `docs/art/menu-directions/`): the whole build as plates beside Resume / Quit | Built 2027-01-01; Matt: not as clean as the mockup. Fidelity pass needed (AGENTS.md design review) |
+| In-game menu (Esc): build-forward pause (approach E, Matt's pick from `docs/art/menu-directions/`): the whole build as plates beside Resume / Quit | Rebuilt to mockup fidelity 2027-01-01 (self design review: `docs/art/menu-directions/review_E_*.png`); waiting for Matt's play |
 | Playtest build: developer keys off in the built app; app rebuilt 2027-01-01 | Waiting for Matt's run in the built app |
 | Room-turn presentation (the room turns, gravity always points down on screen) | Locked 2026-12-31 (Matt); V switch removed |
 | Jump feel | Glide locked 2026-12-31; presets and J switch removed |
@@ -144,6 +144,7 @@ Audio v1 and rewind also sit behind the gate.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
 - ~~**Retina output**~~ **Done 2026-12-31 (Matt: "let's do pygame-ce").** The project now uses pygame-ce; the GPU window draws at the screen's real pixels (2880×1620 windowed, 3456×1944 fullscreen on Matt's Mac).
 - **Puzzle rooms in 16:9:** they're framed (hull past the walls), not widened. Widen any you'd like to feel roomier; each needs its solve test rechecked.
+- **Game-wide fonts (found 2027-01-01):** no main font file exists, so most screens use pygame's default face. Use Jost / Courier Prime (now in `assets/fonts/`) everywhere? Recommendation: yes, one pass with the design review. Details in `DECISIONS_NEEDED.md`.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
   1. **Amber exoskeleton glow.** `CLAUDE.md` makes amber suit glow the health/chrono display. The Art Bible says the Agent has no glow and amber means threat only. The player also carries a warm amber light today (`PLAYER_LIGHT_COLOR`). Biggest conflict: it decides how resources are shown.
   2. **Fold stability tint.** It's red today (`FOLD_TINT_*`). The Art Bible reserves warm hues for threats and makes the Fold cyan-white.

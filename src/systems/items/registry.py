@@ -85,6 +85,7 @@ class ItemRegistry:
             effect=raw["effect"],
             params_by_rank=list(raw["params_by_rank"]),
             description=raw["description"],
+            summary=str(raw.get("summary", "")),
             internal_cooldown=float(raw.get("internal_cooldown", 0.0)),
             unlocked_by=raw.get("unlocked_by"),
         )

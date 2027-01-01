@@ -115,7 +115,7 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
 
 **Flow:**
 - `GameState` (START, NODE_MAP, PLAYING, REWARD, HOLE_ENCOUNTER, REST, DEAD, WIN, PAUSED) is a small state machine held in `main.py`'s `Flow`.
-- **In-game menu** (2027-01-01): Esc in PLAYING or NODE_MAP opens it (`GameState.PAUSED`). `src/systems/pause_menu.py` holds the state (selection, the screen to return to) and turns `MenuCommand`s into `MenuAction`s; `src/rendering/pause_screen.py` draws the build-forward pause screen (approach E, Matt): title card, RESUME / QUIT, a stats line and every ability, modifier (all six bays) and artifact as a same-shaped plate. `build_panel.py` now only holds the shared build data (`item_entries`, `BuildItem`, `NodeMapInfo`) and word wrapping. While paused nothing simulates; resuming zeroes the physics accumulator and drops queued presses.
+- **In-game menu** (2027-01-01): Esc in PLAYING or NODE_MAP opens it (`GameState.PAUSED`). `src/systems/pause_menu.py` holds the state (selection, the screen to return to) and turns `MenuCommand`s into `MenuAction`s; `src/rendering/pause_screen.py` draws the build-forward pause screen (approach E, Matt), built to the mockup's numbers (`MENU_*` / `PLATE_*` in `constants.py`): the held frame drained to grey (GPU: `PostStack.set_desaturate` in the final copy pass plus greyscale copies of the HUD and menu surfaces; software: a greyscale copy of the frame), RESUME / QUIT in Jost, and every ability, modifier and artifact as an outlined plate with one short Courier Prime line (the item's `summary`) and rank rivets. Fonts live in `assets/fonts/` (Jost, Courier Prime, OFL); font sizes are calibrated because pygame renders them ~7-10% smaller than a browser at the same px size. `build_panel.py` now only holds the shared build data (`item_entries`, `BuildItem`, `NodeMapInfo`) and word wrapping. While paused nothing simulates; resuming zeroes the physics accumulator and drops queued presses.
 - `World` simulates only in PLAYING.
 
 **Run structure (star chart, G1):**
@@ -191,7 +191,7 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
   - `level_data.py` validates on load; a bad file logs and falls back.
   - The spawn must rest on the start-gravity surface (`tests/test_spawn_grounding.py`).
   - Every room needs a scripted solve in `tests/test_room_solutions.py`.
-- **Items:** `assets/data/items/*.json`.
+- **Items:** `assets/data/items/*.json`. Each item has a `description` (reward screen) and a short `summary` (about 30 characters, the pause screen's one line; a test checks it fits).
 - **Animation:** `assets/data/animations/player_puppet.json`. Tuning an animation means editing numbers here; it needs no new art.
 - **Save:** `SaveManager` writes `MetaProgress` atomically (temp file, then rename). A corrupt save is backed up and the game starts fresh.
 - **Logs:** `logs/` holds `game_log.txt`, `performance_log.txt` and `crash_log.txt`, with 10 MB rotation. The crash handler in `main()` writes player state and the last 50 physics frames.
@@ -238,7 +238,7 @@ Target, from `CLAUDE.md`:
 | To add | Do this |
 |---|---|
 | A level or anomaly room | Add a JSON file in `levels/`, register it (`LEVELS` in `main.py` / `ANOMALY_LEVELS` in `level_generator.py`), add a scripted solve test, and follow the Puzzle Room Rules in `CLAUDE.md` |
-| A modifier, artifact or resonance | Add a JSON entry in `assets/data/items/`; add an effect handler in `items/effects.py` only for a new effect type |
+| A modifier, artifact or resonance | Add a JSON entry in `assets/data/items/` (with a short `summary`); add an effect handler in `items/effects.py` only for a new effect type |
 | An enemy type | Add a class in `src/entities/` (patrol/detect/chase state machine, `on_gravity_rotate`, Time Dilation response), plus a type name for level JSON in `world.spawn_enemies` |
 | An animation clip | Add a clip in `player_puppet.json`, mapped in `puppet_anim.STATE_CLIPS` |
 | A node type on the star chart | Add a `NodeType`, a roll in `run_map._layer_kinds`, a sprite in `bonestell._node_sprite` (and a legend entry in `star_chart._LEGEND`), and a branch in `main._on_enter_key` |

@@ -487,25 +487,35 @@ PARTICLE_SOFT_EDGE: float = 0.5  # fraction of radius where a dust particle star
 PARTICLE_GLOW_CORE: float = 0.25 # fraction of radius a glow particle keeps at full brightness
 
 # --- In-game menu (2027-01-01; approach E "build-forward pause", Matt) ---
-# Frame pixels (1920×1080). Title card across the top (Art Bible: Saul Bass), RESUME / QUIT on
-# the left, the whole build on the right as same-shaped plates (after Into the Breach).
-TITLE_FONT_SIZE: int = 96             # menu title
-PLATE_NAME_FONT_SIZE: int = 34        # item name on a plate
-PLATE_TEXT_FONT_SIZE: int = 26        # item effect on a plate (two lines at most)
-MENU_VEIL_ALPHA: int = 246            # void veil over the frozen frame (0-255)
-MENU_LEFT: int = 120                  # left edge of the title and the RESUME / QUIT column
-MENU_TITLE_Y: int = 40
-MENU_FIRST_ITEM_Y: int = 330
-MENU_ITEM_STEP: int = 92
-MENU_BAR_SIZE: tuple[int, int] = (18, 64)   # selection bar (Fold cyan) left of the chosen item
-MENU_BAR_GAP: int = 36
-BUILD_PANEL_RECT: tuple[int, int, int, int] = (620, 196, 1220, 856)   # the build, right of the menu
-BUILD_COLUMNS: int = 2
-PLATE_HEIGHT: int = 100
-PLATE_GAP: int = 10
-PLATE_PAD: int = 12
-BUILD_HEADING_HEIGHT: int = 34
-BUILD_STATS_HEIGHT: int = 48
+# Matches the approved mockup (docs/art/menu-directions/, E): its 1600×900 numbers ×1.2.
+# RESUME / QUIT on the left; "YOUR RUN" and the build as outlined plates on the right;
+# the frozen frame drained to grey underneath. Frame pixels (1920×1080); y values are baselines.
+# Font sizes are calibrated: pygame renders these faces ~7-10% smaller than the browser did at the
+# mockup's px sizes (measured 2027-01-01), so each is raised to match the mockup's cap height.
+MENU_FONT_BOLD: str = "assets/fonts/Jost-Bold.ttf"          # Art Bible display: geometric, Futura-like (OFL)
+MENU_FONT_MEDIUM: str = "assets/fonts/Jost-Medium.ttf"
+MENU_FONT_MONO: str = "assets/fonts/CourierPrime-Regular.ttf"      # Art Bible body: typewriter (OFL)
+MENU_FONT_MONO_BOLD: str = "assets/fonts/CourierPrime-Bold.ttf"
+MENU_ITEM_SIZE: int = 60              # RESUME / QUIT
+MENU_LABEL_SIZE: int = 28             # "YOUR RUN"
+PLATE_NAME_SIZE: int = 32
+PLATE_LINE_SIZE: int = 24
+MENU_HINT_SIZE: int = 24
+MENU_VEIL_ALPHA: int = 180            # void over the drained frame: leaves it at ~29% brightness, as in the mockup
+MENU_LEFT: int = 168
+MENU_FIRST_BASELINE: int = 360
+MENU_ITEM_STEP: int = 96
+MENU_BAR: tuple[int, int, int, int] = (120, -46, 17, 58)   # x, top relative to the item baseline, w, h
+BUILD_LEFT: int = 840
+BUILD_LABEL_BASELINE: int = 180
+PLATE_TOP: int = 216
+PLATE_SIZE: tuple[int, int] = (456, 115)
+PLATE_GAP: tuple[int, int] = (29, 26)
+PLATE_NAME_AT: tuple[int, int] = (19, 41)    # inside the plate: x, baseline
+PLATE_LINE_AT: tuple[int, int] = (19, 77)
+PLATE_RIVET: tuple[int, int, int, int] = (29, 31, 6, 22)   # from the right edge, centre y, radius, spacing
+PLATE_BORDER: int = 2
+MENU_HINT_BASELINE: int = 600      # key hint under QUIT (clear of the HUD's chrono bar)
 
 # --- Font ---
 FONT_PATH: str = "assets/fonts/main_font.ttf"

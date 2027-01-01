@@ -11,6 +11,7 @@
     ],
     "internal_cooldown": 0.0,
     "description": "Every 4th gravity rotation (full revolution) triggers a free Time Dilation.",
+    "summary": "Every 4th turn: free dilation",
     "unlocked_by": null
   },
   {
@@ -25,6 +26,7 @@
     ],
     "internal_cooldown": 0.0,
     "description": "When integrity drops, freeze all enemies within range for 1 second.",
+    "summary": "Freezes enemies when hit",
     "unlocked_by": null
   },
   {
@@ -39,6 +41,7 @@
     ],
     "internal_cooldown": 0.0,
     "description": "Every reward screen shows 4 options instead of 3.",
+    "summary": "Rewards offer 4 choices",
     "unlocked_by": null
   }
 ]

@@ -24,6 +24,7 @@ class ItemDef:
     description: str
     internal_cooldown: float = 0.0
     unlocked_by: str | None = None
+    summary: str = ""       # one short line for the pause screen (~30 characters); falls back to description
 
 
 @dataclass

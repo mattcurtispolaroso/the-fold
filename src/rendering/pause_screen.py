@@ -1,182 +1,147 @@
 """The in-game menu: a build-forward pause screen (approach E, picked by Matt 2027-01-01).
 
-Over the frozen frame: a Saul Bass-style title card across the top (Art Bible:
-flat shapes, bold type, two or three colours), RESUME / QUIT on the left with a
-Fold-cyan bar on the chosen one, and on the right the state of the run: a stats
-line, then every ability, modifier and artifact as a plate of the same shape
-(after Into the Breach). All six modifier bays always show, empty ones dashed, so
-the layout never jumps and the cap is visible. No amber: nothing here is a threat.
+Built to match the approved mockup (docs/art/menu-directions/, E) at the game's
+1920×1080 frame: the frozen frame drained to grey and dimmed; RESUME / QUIT in a
+geometric face with a Fold-cyan bar on the chosen one; on the right "YOUR RUN"
+and every ability, modifier and artifact as an outlined plate: name, one short
+typewriter line (the item's summary, or the ability's key and cost), rank as cyan
+rivets. Nothing else: no title, headings or stats (the mockup has none).
 
 Pure draw: values come in duck-typed or as plain arguments (no imports from systems).
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 import pygame
 
 import constants as C
 from src.rendering import bonestell
-from src.rendering.build_panel import NodeMapInfo, item_entries, wrap_runs
+from src.rendering.build_panel import NodeMapInfo, item_entries
 
-_TITLE = bonestell.STAR
-_ITEM = bonestell.STEEL_HI
 _CHOSEN = bonestell.STAR
+_ITEM = bonestell.STEEL_HI
 _BAR = bonestell.FOLD_EDGE
-_HINT = (120, 140, 170)
-_HEADING = bonestell.STEEL_HI
-_STAT_LABEL = bonestell.STEEL
+_LABEL = bonestell.STEEL_HI
 _NAME = bonestell.STAR
-_TEXT = (150, 165, 185)
-_EMPTY = bonestell.STEEL
+_LINE = bonestell.STEEL_HI
 _RIVET = bonestell.FOLD_CORE
-_PLATE_FILL = (*bonestell.VOID, 210)
-_PLATE_EDGE = bonestell.RIM
-_EMPTY_EDGE = (43, 59, 65)
-_RULE_W = 4
-_RULE_GAP = 20
-_FOOTER_MARGIN = 56
-_RIVET_R = 5
-_RIVET_STEP = 18
-_DASH = (10, 8)
-_TEXT_LINES = 2
-MENU_TITLE = "MISSION HOLD"
-_ABILITIES = (("Time Dilation", "E", "Freezes moving platforms and enemies"),
-              ("Rotate gravity", "R", "Turns the world 90 degrees"))
+_EDGE = bonestell.RIM
+_HINT = bonestell.STEEL
+_BOTTOM_MARGIN = 40             # plates stop this far above the frame's bottom edge
+_ABILITIES = (("Time Dilation", "E"), ("Rotate gravity", "R"))
 
 
 @dataclass
 class MenuFonts:
-    """The faces the pause screen uses."""
+    """The faces the pause screen uses (mockup: Jost for names, Courier Prime for detail)."""
 
-    title: pygame.font.Font
+    item_bold: pygame.font.Font
     item: pygame.font.Font
-    small: pygame.font.Font
+    label: pygame.font.Font
     name: pygame.font.Font
-    text: pygame.font.Font
+    line: pygame.font.Font
+    hint: pygame.font.Font
 
 
 @dataclass
 class Plate:
-    """One item on the build panel; `empty` draws a dashed bay."""
+    """One item: its name, one short line, and its rank as rivets (0 for none)."""
 
     name: str
-    text: str
-    tag: str = ""              # right-hand label, e.g. an ability's key and cost
-    rank: int = 0              # rivets for a modifier's rank
-    empty: bool = False
+    line: str
+    rank: int = 0
 
 
-def build_sections(run_state: object, registry: object, info: NodeMapInfo) -> list[tuple[str, list[Plate]]]:
-    """Abilities, modifiers (all bays) and artifacts as plates, in pick order."""
+def load_menu_fonts(base_dir: str) -> MenuFonts:
+    """Load the pause screen's fonts from assets/fonts (falls back to the default face if missing)."""
+    def face(path: str, size: int) -> pygame.font.Font:
+        full = os.path.join(base_dir, path)
+        return pygame.font.Font(full if os.path.isfile(full) else None, size)
+    return MenuFonts(item_bold=face(C.MENU_FONT_BOLD, C.MENU_ITEM_SIZE), item=face(C.MENU_FONT_MEDIUM, C.MENU_ITEM_SIZE),
+                     label=face(C.MENU_FONT_MONO_BOLD, C.MENU_LABEL_SIZE), name=face(C.MENU_FONT_BOLD, C.PLATE_NAME_SIZE),
+                     line=face(C.MENU_FONT_MONO, C.PLATE_LINE_SIZE), hint=face(C.MENU_FONT_MONO, C.MENU_HINT_SIZE))
+
+
+def build_plates(run_state: object, registry: object, info: NodeMapInfo) -> tuple[str, list[Plate]]:
+    """The "YOUR RUN" label and the plates: abilities, then modifiers and artifacts in pick order."""
     costs = (info.dilation_cost, info.rotation_cost)
-    abilities = [Plate(name, text, f"{key} · {cost:.0f} CHRONO") for (name, key, text), cost in zip(_ABILITIES, costs)]
+    plates = [Plate(name, f"{key} · {cost:.0f} chrono") for (name, key), cost in zip(_ABILITIES, costs)]
     mods, arts = item_entries(run_state, registry)
-    mod_plates = [Plate(m.name, m.description, rank=m.rank or 0) for m in mods]
-    mod_plates += [Plate("Empty bay", f"Modifier slot {i + 1} of {C.MODIFIER_CAP}", empty=True)
-                   for i in range(len(mods), C.MODIFIER_CAP)]
-    art_plates = [Plate(a.name, a.description) for a in arts] or [Plate("No artifacts yet", "Rare finds appear as rewards", empty=True)]
-    return [("ABILITIES", abilities), (f"MODIFIERS  {len(mods)} / {C.MODIFIER_CAP}", mod_plates),
-            (f"ARTIFACTS  {len(arts)}", art_plates)]
+    plates += [Plate(m.name, _typed(m.summary or m.description), m.rank or 0) for m in mods]
+    plates += [Plate(a.name, _typed(a.summary or a.description)) for a in arts]
+    return f"YOUR RUN · {len(mods)} OF {C.MODIFIER_CAP} MODIFIERS", plates
 
 
-def menu_stats(run_state: object, integrity: int, chrono: float) -> list[tuple[str, str]]:
-    """Depth, integrity, chrono and Fold stability as label / value pairs."""
-    depth = min(run_state.current_node_idx + 1, C.RUN_MAP_DEPTH)
-    return [("DEPTH", f"{depth} / {C.RUN_MAP_DEPTH}"), ("INTEGRITY", f"{integrity} / {C.ANCHOR_INTEGRITY_MAX}"),
-            ("CHRONO", f"{chrono:.0f}"), ("FOLD STABILITY", f"{run_state.fold_stability:.0f}")]
+def _typed(text: str) -> str:
+    """An item's line as the mockup types it: lower case, no closing full stop."""
+    return text.lower().rstrip(".")
 
 
 def draw_menu_overlay(surf: pygame.Surface, fonts: MenuFonts, items: tuple[str, ...], selected: int,
-                      sections: list[tuple[str, list[Plate]]], stats: list[tuple[str, str]]) -> int:
-    """The whole pause screen over what's on `surf`. Returns the bottom of the build panel."""
+                      label: str, plates: list[Plate]) -> int:
+    """The pause screen over the (already drained) frame on `surf`. Returns the last plate's bottom edge."""
     veil = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
     veil.fill((*bonestell.VOID, C.MENU_VEIL_ALPHA))
     surf.blit(veil, (0, 0))
-    _draw_title(surf, fonts.title, MENU_TITLE, (C.MENU_LEFT, C.MENU_TITLE_Y))
-    _draw_items(surf, fonts.item, items, selected)
-    bottom = _draw_build(surf, fonts, sections, stats, pygame.Rect(C.BUILD_PANEL_RECT))
-    hint = fonts.small.render("W/S: choose    ENTER: select    ESC: resume", True, _HINT)
-    surf.blit(hint, (C.MENU_LEFT, surf.get_height() - _FOOTER_MARGIN - hint.get_height()))
+    _draw_items(surf, fonts, items, selected)
+    _blit_baseline(surf, fonts.label, label, _LABEL, C.BUILD_LEFT, C.BUILD_LABEL_BASELINE)
+    _blit_baseline(surf, fonts.hint, "W/S choose    ENTER select    ESC resume", _HINT,
+                   C.MENU_LEFT, C.MENU_HINT_BASELINE)
+    return _draw_plates(surf, fonts, plates)
+
+
+def _blit_baseline(surf: pygame.Surface, font: pygame.font.Font, text: str, colour: tuple[int, int, int],
+                   x: int, baseline: int) -> None:
+    """Draw text with its baseline at `baseline`, as the mockup places it."""
+    surf.blit(font.render(text, True, colour), (x, baseline - font.get_ascent()))
+
+
+def _draw_items(surf: pygame.Surface, fonts: MenuFonts, items: tuple[str, ...], selected: int) -> None:
+    """RESUME / QUIT: the chosen one bold and bright with the cyan bar beside it."""
+    bar_x, bar_dy, bar_w, bar_h = C.MENU_BAR
+    for i, label in enumerate(items):
+        baseline = C.MENU_FIRST_BASELINE + i * C.MENU_ITEM_STEP
+        chosen = i == selected
+        _blit_baseline(surf, fonts.item_bold if chosen else fonts.item, label, _CHOSEN if chosen else _ITEM,
+                       C.MENU_LEFT, baseline)
+        if chosen:
+            pygame.draw.rect(surf, _BAR, (bar_x, baseline + bar_dy, bar_w, bar_h))
+
+
+def _draw_plates(surf: pygame.Surface, fonts: MenuFonts, plates: list[Plate]) -> int:
+    """Plates in two columns at the mockup's size; rows close up only if a full build needs it."""
+    (w, h), (gap_x, gap_y) = C.PLATE_SIZE, C.PLATE_GAP
+    rows = -(-len(plates) // 2)
+    room = surf.get_height() - _BOTTOM_MARGIN - C.PLATE_TOP - rows * h
+    if rows > 1:
+        gap_y = max(0, min(gap_y, room // (rows - 1)))
+    bottom = C.PLATE_TOP
+    for i, plate in enumerate(plates):
+        box = pygame.Rect(C.BUILD_LEFT + (i % 2) * (w + gap_x), C.PLATE_TOP + (i // 2) * (h + gap_y), w, h)
+        _draw_plate(surf, fonts, plate, box)
+        bottom = box.bottom
     return bottom
 
 
-def _draw_title(surf: pygame.Surface, font: pygame.font.Font, text: str, topleft: tuple[int, int]) -> None:
-    """Bold title with a flat star-white rule under it."""
-    title = font.render(text, True, _TITLE)
-    surf.blit(title, topleft)
-    pygame.draw.rect(surf, _TITLE, (topleft[0], topleft[1] + title.get_height() + _RULE_GAP, title.get_width(), _RULE_W))
-
-
-def _draw_items(surf: pygame.Surface, font: pygame.font.Font, items: tuple[str, ...], selected: int) -> None:
-    """RESUME / QUIT, with the cyan bar beside the chosen one."""
-    bar_w, bar_h = C.MENU_BAR_SIZE
-    for i, label in enumerate(items):
-        y = C.MENU_FIRST_ITEM_Y + i * C.MENU_ITEM_STEP
-        text = font.render(label, True, _CHOSEN if i == selected else _ITEM)
-        surf.blit(text, (C.MENU_LEFT, y))
-        if i == selected:
-            pygame.draw.rect(surf, _BAR, (C.MENU_LEFT - C.MENU_BAR_GAP - bar_w, y + (text.get_height() - bar_h) // 2,
-                                          bar_w, bar_h))
-
-
-def _draw_build(surf: pygame.Surface, fonts: MenuFonts, sections: list[tuple[str, list[Plate]]],
-                stats: list[tuple[str, str]], rect: pygame.Rect) -> int:
-    """Stats line, then each section's heading and plates in columns. Returns the bottom edge."""
-    x = rect.x
-    for label, value in stats:
-        lab = fonts.text.render(label, True, _STAT_LABEL)
-        val = fonts.name.render(value, True, _NAME)
-        surf.blit(lab, (x, rect.y + (val.get_height() - lab.get_height()) // 2))
-        surf.blit(val, (x + lab.get_width() + 12, rect.y))
-        x += lab.get_width() + val.get_width() + 56
-    y = rect.y + C.BUILD_STATS_HEIGHT
-    plate_w = (rect.w - (C.BUILD_COLUMNS - 1) * C.PLATE_GAP) // C.BUILD_COLUMNS
-    for heading, plates in sections:
-        surf.blit(fonts.text.render(heading, True, _HEADING), (rect.x, y + 4))
-        y += C.BUILD_HEADING_HEIGHT
-        for i, plate in enumerate(plates):
-            col, row = i % C.BUILD_COLUMNS, i // C.BUILD_COLUMNS
-            box = pygame.Rect(rect.x + col * (plate_w + C.PLATE_GAP), y + row * (C.PLATE_HEIGHT + C.PLATE_GAP),
-                              plate_w, C.PLATE_HEIGHT)
-            _draw_plate(surf, fonts, plate, box)
-        rows = -(-len(plates) // C.BUILD_COLUMNS)
-        y += rows * (C.PLATE_HEIGHT + C.PLATE_GAP)
-    return y - C.PLATE_GAP
-
-
 def _draw_plate(surf: pygame.Surface, fonts: MenuFonts, plate: Plate, box: pygame.Rect) -> None:
-    """One plate: name, tag or rank rivets on the right, the effect in up to two lines."""
-    if plate.empty:
-        _dashed_rect(surf, _EMPTY_EDGE, box)
-    else:
-        panel = pygame.Surface(box.size, pygame.SRCALPHA)
-        panel.fill(_PLATE_FILL)
-        surf.blit(panel, box.topleft)
-        pygame.draw.rect(surf, _PLATE_EDGE, box, 2)
-    pad = C.PLATE_PAD
-    name = fonts.name.render(plate.name, True, _EMPTY if plate.empty else _NAME)
-    surf.blit(name, (box.x + pad, box.y + pad - 2))
-    if plate.tag:
-        tag = fonts.text.render(plate.tag, True, _HEADING)
-        surf.blit(tag, (box.right - pad - tag.get_width(), box.y + pad + 2))
-    for r in range(plate.rank):
-        pygame.draw.circle(surf, _RIVET, (box.right - pad - _RIVET_R - r * _RIVET_STEP, box.y + pad + 10), _RIVET_R)
-    y = box.y + pad + name.get_height()
-    colour = _EMPTY if plate.empty else _TEXT
-    for line in wrap_runs(fonts.text, [(plate.text, colour)], box.w - 2 * pad, _TEXT_LINES):
-        surf.blit(fonts.text.render(" ".join(w for w, _ in line), True, colour), (box.x + pad, y))
-        y += fonts.text.get_linesize()
+    """Outline, name, one line (cut with … if it's too long) and rank rivets."""
+    pygame.draw.rect(surf, _EDGE, box, C.PLATE_BORDER)
+    name_x, name_base = C.PLATE_NAME_AT
+    line_x, line_base = C.PLATE_LINE_AT
+    _blit_baseline(surf, fonts.name, plate.name, _NAME, box.x + name_x, box.y + name_base)
+    _blit_baseline(surf, fonts.line, _fit(fonts.line, plate.line, box.w - 2 * line_x), _LINE,
+                   box.x + line_x, box.y + line_base)
+    from_right, cy, r, step = C.PLATE_RIVET
+    for k in range(plate.rank):
+        pygame.draw.circle(surf, _RIVET, (box.right - from_right - k * step, box.y + cy), r)
 
 
-def _dashed_rect(surf: pygame.Surface, colour: tuple[int, int, int], box: pygame.Rect) -> None:
-    """An empty bay's dashed outline."""
-    on, off = _DASH
-    for x0 in range(box.left, box.right, on + off):
-        x1 = min(x0 + on, box.right)
-        pygame.draw.line(surf, colour, (x0, box.top), (x1, box.top), 2)
-        pygame.draw.line(surf, colour, (x0, box.bottom - 1), (x1, box.bottom - 1), 2)
-    for y0 in range(box.top, box.bottom, on + off):
-        y1 = min(y0 + on, box.bottom)
-        pygame.draw.line(surf, colour, (box.left, y0), (box.left, y1), 2)
-        pygame.draw.line(surf, colour, (box.right - 1, y0), (box.right - 1, y1), 2)
+def _fit(font: pygame.font.Font, text: str, width: int) -> str:
+    """The text, shortened with an ellipsis if it's wider than `width`."""
+    if font.size(text)[0] <= width:
+        return text
+    while text and font.size(text + "…")[0] > width:
+        text = text[:-1]
+    return text.rstrip() + "…"

@@ -18,8 +18,7 @@ import pygame
 
 from constants import (
     ANCHOR_INTEGRITY_MAX, BLACK_HOLE_STABILITY_COST, CHRONO_RESERVE_MAX, ESC_CONFIRM_TEXT,
-    ESC_CONFIRM_WINDOW, FOLD_STABILITY_MAX, GRAVITY_ROTATION_COST, SMALL_FONT_SIZE, TITLE_FONT_SIZE,
-    PLATE_NAME_FONT_SIZE, PLATE_TEXT_FONT_SIZE,
+    ESC_CONFIRM_WINDOW, FOLD_STABILITY_MAX, GRAVITY_ROTATION_COST, SMALL_FONT_SIZE,
     FOLD_TINT_MAX_ALPHA, FOLD_TINT_THRESHOLD, HARD_LAND_FLASH_DURATION, HARD_LAND_HITSTOP,
     HARD_LAND_PUNCH_DURATION, HARD_LAND_PUNCH_MAGNITUDE, HARD_LAND_SQUASH, HIT_FLASH_COLOR,
     HIT_FLASH_DURATION, HIT_HITSTOP, HIT_SHAKE_DURATION, HIT_SHAKE_INTENSITY,
@@ -59,7 +58,7 @@ from src.rendering.hud import (
 from src.rendering.interpolation import RenderInterpolator, step_alpha
 from src.rendering.loader import load_background, load_font
 from src.rendering.room_view import RoomView
-from src.rendering.pause_screen import MenuFonts, build_sections, draw_menu_overlay, menu_stats
+from src.rendering.pause_screen import MenuFonts, build_plates, draw_menu_overlay, load_menu_fonts
 from src.rendering.screens import (
     draw_death_screen, draw_hole_screen, draw_rest_screen, draw_reward_screen, draw_start_screen,
     draw_win_screen,
@@ -602,8 +601,7 @@ class Gfx:
     background: pygame.Surface | None
     surfaces: dict[str, pygame.Surface]
     small_font: pygame.font.Font | None = None
-    title_font: pygame.font.Font | None = None
-    plate_fonts: tuple[pygame.font.Font, pygame.font.Font] | None = None   # pause screen: item name, effect
+    menu_fonts: MenuFonts | None = None          # pause screen faces (Jost, Courier Prime)
     display: Display | None = None        # window scaling; None draws straight to `screen`
     gpu_ctx: GPUContext | None = None
     atlas: RuntimeAtlas | None = None
@@ -699,7 +697,7 @@ def _render_gpu_world(gfx: Gfx, world: World, pres: Presentation, flow: Flow) ->
     if flow.debug_draw:
         draw_layer_timings(hud, gfx.font, gfx.parallax.layer_ms, gfx.post.enabled,
                            pres.feel.reduced_effects)
-    gfx.batch.draw_fullscreen_surface(hud)
+    gfx.batch.draw_fullscreen_surface(_drained(hud) if flow.state is GameState.PAUSED else hud)
 
 
 def _render_software_turned_room(gfx: Gfx, world: World, pres: Presentation, flow: Flow) -> None:
@@ -752,14 +750,16 @@ def _render(gfx: Gfx, world: World, pres: Presentation, flow: Flow, meta: object
             gfx.display.apply_gpu_viewport(gfx.gpu_ctx.ctx)
         else:
             gfx.gpu_ctx.clear()
+        paused = flow.state is GameState.PAUSED
+        gfx.post.set_desaturate(1.0 if paused else 0.0)     # the held frame under the pause screen
         if playing:
             _render_gpu_world(gfx, world, pres, flow)
         else:
             menu = gfx.surfaces["menu"]
             menu.fill((0, 0, 0))
             _draw_menu_screen(menu, gfx, world, flow, meta, registry, at_cap)
-            gfx.batch.draw_fullscreen_surface(menu)
-        if flow.state is GameState.PAUSED:
+            gfx.batch.draw_fullscreen_surface(_drained(menu) if paused else menu)
+        if paused:
             gfx.batch.draw_fullscreen_surface(_draw_pause(gfx, world, flow, registry))
     else:
         if playing:
@@ -767,22 +767,23 @@ def _render(gfx: Gfx, world: World, pres: Presentation, flow: Flow, meta: object
         else:
             _draw_menu_screen(gfx.screen, gfx, world, flow, meta, registry, at_cap)
         if flow.state is GameState.PAUSED:
+            gfx.screen.blit(_drained(gfx.screen), (0, 0))
             gfx.screen.blit(_draw_pause(gfx, world, flow, registry), (0, 0))
     _present(gfx)
 
 
+def _drained(surf: pygame.Surface) -> pygame.Surface:
+    """A greyscale copy: the frame held under the pause screen (mockup E)."""
+    return pygame.transform.grayscale(surf)
+
+
 def _draw_pause(gfx: Gfx, world: World, flow: Flow, registry: object) -> pygame.Surface:
-    """The pause screen (menu beside the whole build) on a see-through frame surface, over the frozen screen."""
+    """The pause screen (menu beside the whole build) on a see-through frame surface, over the held frame."""
     surf = gfx.surfaces["pause"]
     surf.fill((0, 0, 0, 0))
-    small = gfx.small_font or gfx.font
-    name, text = gfx.plate_fonts or (small, small)
-    fonts = MenuFonts(title=gfx.title_font or gfx.font, item=gfx.font, small=small, name=name, text=text)
-    info, player = _node_map_info(world), world.player
-    on_chart = flow.pause.resume_state is GameState.NODE_MAP       # the chart shows the next room's chrono
-    stats = menu_stats(world.run_state, player.anchor_integrity, info.chrono if on_chart else player.chrono_reserve)
-    draw_menu_overlay(surf, fonts, MENU_ITEMS, flow.pause.selected,
-                      build_sections(world.run_state, registry, info), stats)
+    fonts = gfx.menu_fonts or load_menu_fonts(BASE_DIR)
+    label, plates = build_plates(world.run_state, registry, _node_map_info(world))
+    draw_menu_overlay(surf, fonts, MENU_ITEMS, flow.pause.selected, label, plates)
     return surf
 
 
@@ -831,8 +832,7 @@ def _build_gfx(screen: pygame.Surface | None, window: pygame.Window | None, use_
         surfaces["background_frame"] = pygame.transform.smoothscale(background, (WIDTH, HEIGHT))
     surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT), 0, OPAQUE_DEPTH)
     gfx = Gfx(screen=display.frame, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
-              small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), title_font=load_font(BASE_DIR, TITLE_FONT_SIZE),
-              plate_fonts=(load_font(BASE_DIR, PLATE_NAME_FONT_SIZE), load_font(BASE_DIR, PLATE_TEXT_FONT_SIZE)),
+              small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), menu_fonts=load_menu_fonts(BASE_DIR),
               display=display)
     warm_node_map(WIDTH, HEIGHT)
     if not use_gpu:

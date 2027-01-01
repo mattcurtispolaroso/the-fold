@@ -116,6 +116,7 @@ class PostStack:
         p["vignette"]["u_outer"].value = C.VIGNETTE_OUTER
         p["grain"]["u_amount"].value = C.GRAIN_AMOUNT
         p["distortion"]["u_ripple_width"].value = C.RIPPLE_WIDTH_PX
+        p["copy"]["u_desaturate"].value = 0.0
         p["distortion"]["u_max_offset"].value = C.DISTORTION_MAX_OFFSET_PX
         p["grain"]["u_shadow_scale"].value = C.GRAIN_SHADOW_SCALE
         p["grain"]["u_full_luma"].value = C.GRAIN_FULL_LUMA
@@ -147,6 +148,10 @@ class PostStack:
         """Flip one pass on/off and return its new state."""
         self.enabled[name] = not self.enabled[name]
         return self.enabled[name]
+
+    def set_desaturate(self, amount: float) -> None:
+        """Drain the final image toward grey: 0 = full colour, 1 = greyscale (the pause screen's held frame)."""
+        self._progs["copy"]["u_desaturate"].value = max(0.0, min(1.0, amount))
 
     def set_distortion(self, params: DistortionParams) -> None:
         """Set this frame's Fold ripples / bend / aberration (from Feel.distortion_params)."""

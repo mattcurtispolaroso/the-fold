@@ -13,6 +13,7 @@
     ],
     "internal_cooldown": 0.0,
     "description": "Time Dilation lasts longer.",
+    "summary": "Dilation lasts longer",
     "unlocked_by": null
   },
   {
@@ -29,6 +30,7 @@
     ],
     "internal_cooldown": 0.0,
     "description": "Once per room: cancel an integrity-zero, restore 1 integrity, return to last safe position.",
+    "summary": "Cancels one death per room",
     "unlocked_by": null
   },
   {
@@ -45,6 +47,7 @@
     ],
     "internal_cooldown": 1.5,
     "description": "Rotating gravity restores Chrono Reserve.",
+    "summary": "Rotation refills chrono",
     "unlocked_by": null
   },
   {
@@ -61,6 +64,7 @@
     ],
     "internal_cooldown": 0.0,
     "description": "Rotating gravity grants brief invincibility.",
+    "summary": "Brief invincibility on rotate",
     "unlocked_by": null
   },
   {
@@ -77,6 +81,7 @@
     ],
     "internal_cooldown": 0.0,
     "description": "Black holes cost less stability. At max rank, white holes show an extra reward option.",
+    "summary": "Black holes cost less",
     "unlocked_by": null
   },
   {
@@ -93,6 +98,7 @@
     ],
     "internal_cooldown": 0.0,
     "description": "Chance to phase through a hit entirely.",
+    "summary": "Chance to phase through hits",
     "unlocked_by": null
   }
 ]

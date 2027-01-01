@@ -36,6 +36,7 @@ class BuildItem:
     name: str
     description: str
     rank: int | None           # modifiers have a rank (1–3); artifacts don't
+    summary: str = ""          # one short line (pause screen); empty means use the description
 
 
 def wrap_runs(font: pygame.font.Font, segments: list[tuple[str, tuple[int, int, int]]],
@@ -72,7 +73,7 @@ def item_entries(run_state: object, registry: object) -> tuple[list[BuildItem], 
         if defn is None:
             continue
         if defn.tier == "modifier":
-            mods.append(BuildItem(defn.name, defn.description, entry.get("rank", 1)))
+            mods.append(BuildItem(defn.name, defn.description, entry.get("rank", 1), getattr(defn, "summary", "")))
         else:
-            arts.append(BuildItem(defn.name, defn.description, None))
+            arts.append(BuildItem(defn.name, defn.description, None, getattr(defn, "summary", "")))
     return mods, arts

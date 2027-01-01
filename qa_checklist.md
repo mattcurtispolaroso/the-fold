@@ -389,3 +389,8 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Rank rivets match the rank shown on the reward screen
 - [ ] Stats line: depth, integrity, chrono (during play: current; on the star chart: the next room's full refill), Fold stability
 - [ ] Long descriptions cut to two lines with an ellipsis, never overflowing a plate
+
+### Pause screen fidelity (2027-01-01)
+- [ ] Looks like docs/art/menu-directions/review_E_mockup_vs_game.png: drained grey room, Jost menu words, outlined plates with one lowercase typewriter line
+- [ ] Colour returns instantly on resume (GPU: nothing stays grey)
+- [ ] Every item's one-line summary fits its plate without an ellipsis

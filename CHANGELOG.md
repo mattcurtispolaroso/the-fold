@@ -14,6 +14,17 @@ Detail lives elsewhere:
 
 ---
 
+## 2027-01-01: Pause screen rebuilt to mockup fidelity
+
+**Built**
+- The pause screen now matches mockup E (numbers ×1.2 to 1920×1080): held frame drained to grey and dimmed; RESUME / QUIT in Jost with the cyan bar; "YOUR RUN · n OF 6 MODIFIERS"; outlined plates with one short lowercase typewriter line and rank rivets. Removed: title card, stats line, headings, empty bays, two-line descriptions.
+- Jost and Courier Prime added to `assets/fonts/` (OFL, licences included). Font sizes calibrated against the mockup (pygame renders ~7-10% smaller).
+- Items have a `summary` field (short line for the pause screen); `description` stays for the reward screen.
+- GPU: `PostStack.set_desaturate` drains the final image under the pause screen.
+- Self design review done: reference and final side by side in `docs/art/menu-directions/`.
+
+Tests: 1018.
+
 ## 2027-01-01: Design fidelity rule
 
 **Decided**
