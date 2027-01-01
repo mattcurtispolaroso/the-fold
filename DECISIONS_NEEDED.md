@@ -1,5 +1,23 @@
 # Decisions Needed — Code Quality Audit
 
+## Time-immune platforms (plan, 2026-12-31; Matt: "add this to the next session")
+
+A moving platform can be marked `"time_immune": true` in level JSON. Time Dilation freezes every other mover but this one keeps going. Reference: Braid's objects that ignore rewind.
+
+| Task | Files | Done when |
+|---|---|---|
+| 1. Data flag | `src/levels/level_data.py` | `time_immune` loads (default false) and round-trips; old levels unchanged |
+| 2. Behaviour | `src/levels/level_renderer.py` | An immune mover keeps moving and carries a rider while time is frozen; plain movers behave exactly as before |
+| 3. Marker, both renderers | `constants.py`, `src/levels/level_renderer.py`, `src/rendering/gpu/world_draw.py` | Immune movers draw steel with dark bars across them, plain movers stay cyan |
+| 4. Teaching room | `levels/anomaly_07.json` (new), `src/systems/level_generator.py`, `tests/test_room_solutions.py` | "Two Clocks": a double door, one plain, one immune, never open together. Freeze the plain one open and wait for the immune one. Solve test passes on every preset |
+| 5. Tests and docs | `tests/test_time_immune.py` (new), `ROADMAP.md`, `CHANGELOG.md`, `SESSION_LOG.md`, `qa_checklist.md` | Full suite green |
+
+**Conservative choices made:**
+- **Marker colour.** Cyan already means "the Fold can touch this", so immune movers don't use it. They're steel (#9AA8B2, Art Bible palette) with dark exo bars across the short side, readable in all four gravity orientations. Placeholder until platform art exists; Matt signs off the look.
+- **Immune means full speed.** An immune mover ignores `time_scale` entirely (1.0), not just freezing. Any future slow-down effect also won't touch it.
+- **One flag, not a per-platform time scale.** Smallest thing that teaches the idea. A general per-object time rule can come later if rooms need it.
+- **Rotated copies.** No anomaly room is rotated by the picker yet (roadmap 6b), so the new room's solve test runs in its authored orientation only.
+
 ## Node map: Bonestell Descent placeholder (plan, 2026-12-31; Matt picked direction 01)
 
 Matt picked direction 01 (Bonestell Descent, the original) as a placeholder look for the node map, and asked for it to be built next. The other directions are filed in `docs/art/node-map-directions/` so the exploration can resume.

@@ -263,12 +263,23 @@ def _anomaly_06(p: Pilot) -> None:
     p.run_to_goal(-1 if p.p.py > 200 else 1)
 
 
+def _anomaly_07(p: Pilot) -> None:
+    """Freeze the plain door open; the striped door ignores the freeze, so wait for it to open."""
+    plain, striped = p.w.level.moving_platforms
+    p.walk_to(230)                                       # just short of the double door
+    p.freeze_when(lambda: plain.rect.y >= 505)           # plain door fully sunk into the floor
+    while not (striped.rect.y >= 470 and striped.delta[1] > 0):
+        p.step()                                         # striped door keeps cycling: wait for it
+    p.run_to_goal(1)
+
+
 SCRIPTS: dict[str, Callable[[Pilot], None]] = {
     "level_01": _level_01, "level_02": _level_02, "level_03": _level_03, "level_04": _level_04,
     "level_05": _level_05, "level_06": _level_06, "level_07": _level_07,
     "level_08": _level_08,
     "anomaly_01": _anomaly_01, "anomaly_02": _anomaly_02, "anomaly_03": _anomaly_03,
     "anomaly_04": _anomaly_04, "anomaly_05": _anomaly_05, "anomaly_06": _anomaly_06,
+    "anomaly_07": _anomaly_07,
 }
 
 

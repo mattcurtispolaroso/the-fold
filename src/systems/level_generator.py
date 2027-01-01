@@ -14,6 +14,7 @@ ANOMALY_LEVELS: list[str] = [
     os.path.join(_LEVEL_DIR, "anomaly_04.json"),
     os.path.join(_LEVEL_DIR, "anomaly_05.json"),
     os.path.join(_LEVEL_DIR, "anomaly_06.json"),
+    os.path.join(_LEVEL_DIR, "anomaly_07.json"),
 ]
 
 # Keeps the room order independent of RunState.new_run, which seeds its own RNG with run_seed.

@@ -14,6 +14,23 @@ Detail lives elsewhere:
 
 ---
 
+## 2026-12-31: Time-immune platforms and Two Clocks
+
+**Built**
+- **Time-immune platforms.** A moving platform with `"time_immune": true` ignores Time Dilation and keeps carrying whoever stands on it. Marked steel with dark bars (cyan still means "the Fold can freeze this"), in both renderers. Braid is the reference.
+- **Two Clocks** (`levels/anomaly_07.json`), the 7th puzzle room: a plain and a striped door that are never open together. Freeze the plain one open and wait for the striped one.
+- Moving platforms now draw under walls and floors, so a door sliding into the floor disappears into it.
+
+**Fixed**
+- A platform sinking away from the player's feet dragged them 1 px into the floor they stood on; validation then ejected them outside the level, counted as a fall.
+
+**Decided**
+- In-game feature order after the gate (Matt): content, then meta-progression, then singularity pressure v2. Merchant, abilities 2–3 and the ultimate, and readable holes postponed; first-run teaching near the end, once the end state is known.
+- Meta-progression unlocks give new options only, never permanent power (Matt).
+- Time-immune platforms built before the gate as an approved exception (Matt).
+
+Tests: 988.
+
 ## 2026-12-31: Node map look, Bonestell Descent placeholder
 
 **Built**

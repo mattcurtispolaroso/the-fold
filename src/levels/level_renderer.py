@@ -9,7 +9,13 @@ from pathlib import Path
 
 import pygame
 
-from constants import EPSILON
+from constants import (
+    EPSILON,
+    TIME_IMMUNE_PLATFORM_COLOR,
+    TIME_IMMUNE_STRIPE_COLOR,
+    TIME_IMMUNE_STRIPE_SPACING,
+    TIME_IMMUNE_STRIPE_WIDTH,
+)
 from src.levels.level_data import (
     GoalDef,
     GravityZoneDef,
@@ -28,6 +34,28 @@ GOAL_COLOR = (50, 220, 50)
 _BOUNDARY_THICKNESS: int = 100
 
 
+def immune_stripes(x: int, y: int, w: int, h: int) -> list[tuple[int, int, int, int]]:
+    """Bars across a time-immune platform's short side, as (x, y, w, h), for both renderers."""
+    step, bar = TIME_IMMUNE_STRIPE_SPACING, TIME_IMMUNE_STRIPE_WIDTH
+    if w >= h:
+        return [(x + off, y, bar, h) for off in range(step // 2, w - bar + 1, step)]
+    return [(x, y + off, w, bar) for off in range(step // 2, h - bar + 1, step)]
+
+
+def _foot_probe(px: float, py: float, player_w: float, player_h: float,
+                gravity_dir: tuple[int, int]) -> pygame.Rect | None:
+    """A 2px strip just past the player's feet in the gravity direction (None if no gravity)."""
+    if gravity_dir == (0, 1):
+        return pygame.Rect(px - player_w / 2 + 1, py + player_h / 2, player_w - 2, 2)
+    if gravity_dir == (0, -1):
+        return pygame.Rect(px - player_w / 2 + 1, py - player_h / 2 - 2, player_w - 2, 2)
+    if gravity_dir == (-1, 0):
+        return pygame.Rect(px - player_w / 2 - 2, py - player_h / 2 + 1, 2, player_h - 2)
+    if gravity_dir == (1, 0):
+        return pygame.Rect(px + player_w / 2, py - player_h / 2 + 1, 2, player_h - 2)
+    return None
+
+
 class MovingPlatform:
     """A platform that oscillates along one axis."""
 
@@ -40,6 +68,7 @@ class MovingPlatform:
         self.min_val: int = definition.min_val
         self.max_val: int = definition.max_val
         self.speed: int = definition.speed
+        self.time_immune: bool = definition.time_immune
         self.direction: int = 1
         # Float positions prevent drift from repeated int truncation at fractional
         # time_scale values (e.g. speed=1, time_scale=0.5 → int(0.5)=0 would freeze the platform)
@@ -54,11 +83,16 @@ class MovingPlatform:
     def update(self, time_scale: float = 1.0) -> None:
         """Move the platform one step and reverse at bounds.
 
-        time_scale=0.0 freezes the platform (Time Dilation ability).
+        time_scale=0.0 freezes the platform (Time Dilation ability), unless it
+        is time-immune: then it always runs at full speed.
         """
         self.prev_rect.update(self.rect)
-        self._advance(time_scale)
+        self._advance(self.effective_time_scale(time_scale))
         self.delta = (self.rect.x - self.prev_rect.x, self.rect.y - self.prev_rect.y)
+
+    def effective_time_scale(self, world_time_scale: float) -> float:
+        """The time scale this platform actually runs at: 1.0 if immune, else the world's."""
+        return 1.0 if self.time_immune else world_time_scale
 
     def _advance(self, time_scale: float) -> None:
         """Move the float position along the axis, reversing at the bounds."""
@@ -158,24 +192,29 @@ class LevelRenderer:
         check_ground_adjacent) against each platform's PREVIOUS rect — where
         the player was standing — and returns that platform's actual
         displacement, so the player stays locked to it even when it reverses.
-        Returns (0.0, 0.0) if not on a moving platform or time is frozen.
+        Returns (0.0, 0.0) if not on a moving platform, or if time is frozen
+        and the platform isn't time-immune. A platform sinking away from the
+        player's feet doesn't drag them down while static ground still holds
+        them (a door sliding into the floor they stand on).
         """
-        if abs(time_scale) < EPSILON or not self.moving_platforms:
+        probe = _foot_probe(px, py, player_w, player_h, gravity_dir)
+        if probe is None or not self.moving_platforms:
             return 0.0, 0.0
-        if gravity_dir == (0, 1):
-            probe = pygame.Rect(px - player_w / 2 + 1, py + player_h / 2, player_w - 2, 2)
-        elif gravity_dir == (0, -1):
-            probe = pygame.Rect(px - player_w / 2 + 1, py - player_h / 2 - 2, player_w - 2, 2)
-        elif gravity_dir == (-1, 0):
-            probe = pygame.Rect(px - player_w / 2 - 2, py - player_h / 2 + 1, 2, player_h - 2)
-        elif gravity_dir == (1, 0):
-            probe = pygame.Rect(px + player_w / 2, py - player_h / 2 + 1, 2, player_h - 2)
-        else:
-            return 0.0, 0.0
+        frozen = abs(time_scale) < EPSILON
         for mp in self.moving_platforms:
+            if frozen and not mp.time_immune:
+                continue
             if probe.colliderect(mp.prev_rect):
-                return float(mp.delta[0]), float(mp.delta[1])
+                return self._without_sinking(float(mp.delta[0]), float(mp.delta[1]), probe, gravity_dir)
         return 0.0, 0.0
+
+    def _without_sinking(self, dx: float, dy: float, probe: pygame.Rect,
+                         gravity_dir: tuple[int, int]) -> tuple[float, float]:
+        """Drop the part of a ride that points along gravity if static ground is under the feet."""
+        gx, gy = gravity_dir
+        if dx * gx + dy * gy <= 0 or probe.collidelist(self.static_platforms) < 0:
+            return dx, dy
+        return (0.0, dy) if gx else (dx, 0.0)
 
     def movers(self) -> list[tuple[pygame.Rect, int, int]]:
         """(rect, dx, dy) for each moving platform's motion this step — for pushing."""
@@ -207,8 +246,19 @@ class LevelRenderer:
             else:
                 color = (220, 80, 50)    # red-orange — high gravity
             pygame.draw.rect(surface, color, zone_rect, 2)
+        # Movers first, so one sliding into a wall or floor disappears into it.
+        for mp in self.moving_platforms:
+            self._draw_mover(surface, mp.rect.move(ox, oy), mp.time_immune)
         for plat in self.static_platforms:
             pygame.draw.rect(surface, PLATFORM_COLOR, plat.move(ox, oy))
-        for mp in self.moving_platforms:
-            pygame.draw.rect(surface, MOVING_PLATFORM_COLOR, mp.rect.move(ox, oy))
         pygame.draw.rect(surface, GOAL_COLOR, self.goal_rect.move(ox, oy))
+
+    @staticmethod
+    def _draw_mover(surface: pygame.Surface, rect: pygame.Rect, time_immune: bool) -> None:
+        """A moving platform: cyan, or steel with dark bars if Time Dilation can't freeze it."""
+        if not time_immune:
+            pygame.draw.rect(surface, MOVING_PLATFORM_COLOR, rect)
+            return
+        pygame.draw.rect(surface, TIME_IMMUNE_PLATFORM_COLOR, rect)
+        for bar in immune_stripes(rect.x, rect.y, rect.width, rect.height):
+            pygame.draw.rect(surface, TIME_IMMUNE_STRIPE_COLOR, bar)

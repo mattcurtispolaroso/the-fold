@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import constants as C
+from src.levels.level_renderer import immune_stripes
 from src.rendering.gpu.atlas import RuntimeAtlas
 from src.rendering.gpu.sprite_batch import NO_FLASH, SpriteBatch
 from src.rendering.puppet import ScreenPlacement
@@ -26,6 +27,8 @@ RGBA = tuple[float, float, float, float]
 STATIC_PLATFORM_COLOR: RGBA = (0.392, 0.392, 0.392, 1.0)   # (100, 100, 100)
 MOVING_PLATFORM_COLOR: RGBA = (0.196, 0.784, 0.784, 1.0)   # (50, 200, 200)
 GOAL_COLOR: RGBA = (0.196, 0.863, 0.196, 1.0)              # (50, 220, 50)
+TIME_IMMUNE_COLOR: RGBA = (*(c / 255 for c in C.TIME_IMMUNE_PLATFORM_COLOR), 1.0)
+TIME_IMMUNE_STRIPE: RGBA = (*(c / 255 for c in C.TIME_IMMUNE_STRIPE_COLOR), 1.0)
 PLAYER_FALLBACK_COLOR: RGBA = (0.863, 0.196, 0.196, 1.0)   # shown if a frame is missing
 ZONE_DIRECTION_COLOR: RGBA = (0.863, 0.627, 0.196, 1.0)    # amber: snaps gravity direction
 ZONE_WEAK_COLOR: RGBA = (0.314, 0.549, 0.863, 1.0)         # blue: weaker gravity
@@ -79,16 +82,29 @@ def _draw_gravity_zones(batch: SpriteBatch, level: object, cam_offset: tuple[flo
 
 def _draw_platforms_and_goal(batch: SpriteBatch, level: object, cam_offset: tuple[float, float],
                              interp: RenderInterpolator | None, alpha: float) -> None:
-    """Static platforms, then moving platforms (interpolated), then the goal rect."""
+    """Moving platforms (interpolated), then static ones over them, then the goal rect.
+
+    Movers go first so one sliding into a wall or floor disappears into it.
+    """
     ox, oy = cam_offset
-    for plat in level.static_platforms:
-        batch.draw_rect(plat.x + ox, plat.y + oy, plat.width, plat.height, STATIC_PLATFORM_COLOR)
     for mp in level.moving_platforms:
         r = mp.rect
         x, y = (r.x, r.y) if interp is None else interp.platform_pos(mp, alpha)
-        batch.draw_rect(x + ox, y + oy, r.width, r.height, MOVING_PLATFORM_COLOR)
+        _draw_mover(batch, x + ox, y + oy, r.width, r.height, getattr(mp, "time_immune", False))
+    for plat in level.static_platforms:
+        batch.draw_rect(plat.x + ox, plat.y + oy, plat.width, plat.height, STATIC_PLATFORM_COLOR)
     gr = level.goal_rect
     batch.draw_rect(gr.x + ox, gr.y + oy, gr.width, gr.height, GOAL_COLOR)
+
+
+def _draw_mover(batch: SpriteBatch, x: float, y: float, w: int, h: int, time_immune: bool) -> None:
+    """A moving platform: cyan, or steel with dark bars if Time Dilation can't freeze it."""
+    if not time_immune:
+        batch.draw_rect(x, y, w, h, MOVING_PLATFORM_COLOR)
+        return
+    batch.draw_rect(x, y, w, h, TIME_IMMUNE_COLOR)
+    for bx, by, bw, bh in immune_stripes(0, 0, w, h):
+        batch.draw_rect(x + bx, y + by, bw, bh, TIME_IMMUNE_STRIPE)
 
 
 def _draw_enemies(batch: SpriteBatch, enemies: list, cam_offset: tuple[float, float],

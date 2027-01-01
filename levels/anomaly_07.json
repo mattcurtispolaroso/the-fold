@@ -1,0 +1,63 @@
+{
+  "name": "Two Clocks",
+  "gravity_start": [
+    0,
+    1
+  ],
+  "spawn": [
+    100.0,
+    432.0
+  ],
+  "tile_size": 40,
+  "level_width": 800,
+  "level_height": 600,
+  "goal": {
+    "x": 620,
+    "y": 380,
+    "w": 140,
+    "h": 100
+  },
+  "static_platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 800,
+      "h": 40
+    },
+    {
+      "x": 0,
+      "y": 480,
+      "w": 800,
+      "h": 120
+    },
+    {
+      "x": 300,
+      "y": 40,
+      "w": 80,
+      "h": 330
+    }
+  ],
+  "moving_platforms": [
+    {
+      "x": 300,
+      "y": 370,
+      "w": 40,
+      "h": 110,
+      "axis": "y",
+      "min_val": 370,
+      "max_val": 510,
+      "speed": 1
+    },
+    {
+      "x": 340,
+      "y": 510,
+      "w": 40,
+      "h": 110,
+      "axis": "y",
+      "min_val": 370,
+      "max_val": 510,
+      "speed": 1,
+      "time_immune": true
+    }
+  ]
+}

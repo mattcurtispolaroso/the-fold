@@ -73,14 +73,18 @@ class MovingPlatformDef:
     min_val: int
     max_val: int
     speed: int
+    time_immune: bool = False   # Time Dilation can't freeze it (Braid-style authored time rule)
 
     def to_dict(self) -> dict[str, Any]:
-        """Serialise to JSON-compatible dict."""
-        return {
+        """Serialise to JSON-compatible dict. `time_immune` is written only when set."""
+        d: dict[str, Any] = {
             "x": self.x, "y": self.y, "w": self.w, "h": self.h,
             "axis": self.axis, "min_val": self.min_val,
             "max_val": self.max_val, "speed": self.speed,
         }
+        if self.time_immune:
+            d["time_immune"] = True
+        return d
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> MovingPlatformDef:
@@ -89,6 +93,7 @@ class MovingPlatformDef:
             x=int(d["x"]), y=int(d["y"]), w=int(d["w"]), h=int(d["h"]),
             axis=str(d["axis"]), min_val=int(d["min_val"]),
             max_val=int(d["max_val"]), speed=int(d["speed"]),
+            time_immune=bool(d.get("time_immune", False)),
         )
 
 

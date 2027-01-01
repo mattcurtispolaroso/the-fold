@@ -398,6 +398,14 @@ TIME_DILATION_POST_EFFECT_WAIT: float = 2.0  # seconds AFTER effect ends before 
                                               # total recharge = DURATION + POST_EFFECT_WAIT = 5.0s
 TIME_DILATION_FACTOR: float = 0.0            # platform time scale while active (0 = frozen)
 
+# --- Time-immune platforms (movers Time Dilation can't freeze; Braid reference) ---
+# Cyan means "the Fold can touch this", so immune movers are steel with dark bars
+# across their short side (readable in every gravity orientation). Placeholder art.
+TIME_IMMUNE_PLATFORM_COLOR: tuple[int, int, int] = (154, 168, 178)   # Art Bible steel #9AA8B2
+TIME_IMMUNE_STRIPE_COLOR: tuple[int, int, int] = (35, 40, 45)        # Art Bible exo #23282D
+TIME_IMMUNE_STRIPE_WIDTH: int = 4     # px, each bar
+TIME_IMMUNE_STRIPE_SPACING: int = 14  # px, bar to bar along the platform's long side
+
 # --- Star chart routes (G1) ---
 # The run is a chart of RUN_MAP_DEPTH playable depths plus the singularity, so a
 # run is still 9 nodes long and singularity_pressure is unchanged.

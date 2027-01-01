@@ -32,7 +32,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 |---|---|
 | Physics: 4 gravity orientations, coyote time, jump buffer, variable jump, corner correction, fixed 60 Hz step | Done |
 | Simulation: `World.step(InputFrame)`, snapshot/restore, determinism tests | Done |
-| Levels: 8 combat levels, 6 anomaly rooms, gravity zones, moving platforms. Every room has a scripted solve test. | Done |
+| Levels: 8 combat levels, 7 anomaly rooms, gravity zones, moving platforms, time-immune platforms. Every room has a scripted solve test. | Done; time-immune platforms and Two Clocks built 2026-12-31, waiting for Matt's play |
 | Run loop: star chart route choice (G1), optional hole encounters, rest points, reward pick-1-of-3, death/win screens, save + meta-progression | Done; G1 awaiting Matt's play |
 | Resources: `anchor_integrity` (carries over between rooms, built 2026-12-31), `chrono_reserve`, `fold_stability` | Done |
 | Enemies: Temporal Echo, Fold Predator, The Anchored (fixed in level JSON) | Done |
@@ -44,7 +44,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 | Room-turn presentation (the room turns, gravity always points down on screen) | Prototype, on by default, decision 13 open |
 | Jump feel presets (Today / Gentle / Middle / Snappy, J to switch) | Built, waiting for Matt's pick |
 | Audio (Module 12), Steam (Module 19) | Not started |
-| Tests | 974 passing (2026-12-31) |
+| Tests | 988 passing (2026-12-31) |
 
 ## Current milestone
 
@@ -65,6 +65,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
   - **Decision 13:** does the room turn or the player (V switches)?
   - **G1 star chart:** is choosing a route interesting? Do you take holes on purpose? Keep or change the defaults in `constants.py` ("Star chart routes", "Rest points").
   - **Node map look:** approve the Bonestell Descent placeholder or ask for changes.
+  - **Time-immune platforms:** does Two Clocks teach the idea? Does the striped marker read? (Reach it through holes; it's one of 7 rooms.)
   - **Jump arms:** approve style B (`assets/data/animations/player_puppet.json`) or ask for another.
 
   Done = each item has an answer (write them in chat; Claude logs them).
@@ -79,7 +80,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 ## Up next (in order)
 
-0. **Time-immune platforms (next Claude session, approved exception).** A per-platform JSON flag (`"time_immune": true`) for moving platforms that Time Dilation can't freeze, with a clear, consistent visual marker (same look everywhere, so the Physics Rule holds). Reference: Braid's objects that ignore rewind. Includes one small authored anomaly room built around the idea, with its scripted solve test and rotated-copy check. Done = flag works in both renderers, the marker reads at a glance, the new room's solve test passes, full suite green. About 1 session.
+0. ~~**Time-immune platforms**~~ **Built 2026-12-31** (approved exception). Movers with `"time_immune": true` ignore Time Dilation; steel with dark bars, both renderers. New room Two Clocks (`anomaly_07`). Matt: try it in the play session (hole rooms are picked at random; Two Clocks is one of 7).
 1. **Display scaling (suggested 2026-12-31; needs Matt's go).** Matt: "the screen is too small." The window is a fixed 800×600 with no scaling, though the standing decision says the 800×600 frame is upscaled to the display. Scale the finished frame to fill a resizable window or fullscreen (F11 / Alt+Enter), letterboxed to keep 4:3, in both renderers. Game logic, levels and tests stay at 800×600. About 1 session; can run before or after the lock-in. It doesn't settle Art Bible conflict 3 (1920×1080 internal).
 2. **Windows smoke test.** The GitHub Actions workflow (`.github/workflows/build-windows.yml`) is committed but not pushed. Push, start it from the Actions tab, then run the `.exe` on a real PC before testers see it.
 3. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on a built `.app`/`.exe`. Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
@@ -191,6 +192,7 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
   - `main.py` is 728 lines: allowed as orchestrator, but it still holds some flow logic.
 - **Unused imports** in 8 untouched modules. Harmless; one-minute cleanup in a refactor session.
 - **Solve tests ignore singularity pressure.** They run at pressure 0, but rooms late in a run play at up to 1.5× gravity. Fixed as part of Singularity pressure v2.
+- **Validation can eject the player outside the level.** When the player is stuck in geometry, the nearest free spot it finds can lie past the level edge, which then counts as a fall. Seen once while building Two Clocks (the trigger is fixed). Worth bounding the search to the level in a refactor session.
 - **`dist/` app was rebuilt 2026-12-31** before the node map look. Rebuild after the lock-in (sprint task 3).
 - **Built app writes its save and logs inside the `.app`.** Fine for testers; fixed in pre-ship work.
 
@@ -240,10 +242,9 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 
 - **Date:** 2026-12-31
 - **Did:**
-  - Playtest build code: developer keys off in the built app, Esc confirm, two-column node map with the build panel, Mac app rebuilt, route stats tool, Windows CI workflow (not pushed).
-  - Node map design exploration (10 directions, 15 evolutions, filed in `docs/art/node-map-directions/`); Matt picked 01 Bonestell Descent as the placeholder and it's built.
-  - Earlier the same day: G1 star chart routes, health carry-over, agent docs.
-- **Tests:** 974 passing.
-- **Not pushed:** 6 commits, including the Windows workflow.
-  - In-game feature roadmap set by Matt: time-immune platforms next; after the gate, content → meta-progression → singularity pressure v2; merchant, abilities, holes and teaching postponed.
-- **Next up:** time-immune platforms (Claude). Matt's play session → lock-in → rebuild and play the app → Windows smoke test → M4 playtest. Display scaling can slot in any time Matt says go.
+  - In-game feature roadmap set by Matt: time-immune platforms next; after the gate, content → meta-progression (new options only) → singularity pressure v2; merchant, abilities, holes and teaching postponed.
+  - Time-immune platforms built, with the Two Clocks room and a fix for a sinking platform dragging the player into the floor.
+  - Earlier the same day: node map placeholder (Bonestell Descent), playtest build code, G1 star chart routes, health carry-over.
+- **Tests:** 988 passing.
+- **Not pushed:** 9 commits, including the Windows workflow.
+- **Next up:** Matt's play session → lock-in → rebuild and play the app → Windows smoke test → M4 playtest. Display scaling can slot in any time Matt says go.

@@ -6,7 +6,7 @@ Snapshot: 2026-12-31 (after G1).
 - `src/`: ~8,100 lines.
 - `main.py`: 728 lines.
 - `constants.py`: 459 lines.
-- Tests: 974.
+- Tests: 988.
 
 ## 1. Big picture
 
@@ -43,7 +43,7 @@ Three ideas carry the whole design:
 ```
 main.py               entry point and game loop: events → simulate → present → render
 constants.py          every tunable value (physics, resources, feel, render, presets)
-levels/               level JSON: level_01–08 (combat), anomaly_01–06 (puzzle rooms)
+levels/               level JSON: level_01–08 (combat), anomaly_01–07 (puzzle rooms)
 assets/
   data/items/         modifiers.json, artifacts.json, resonances.json
   data/animations/    player_puppet.json (puppet clips)
@@ -177,7 +177,7 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
 ## 6. Data and content
 
 - **Levels:** `levels/*.json`.
-  - Keys: `name`, `gravity_start`, `spawn`, `tile_size`, `level_width`, `level_height`, `goal`, `static_platforms`, `moving_platforms`.
+  - Keys: `name`, `gravity_start`, `spawn`, `tile_size`, `level_width`, `level_height`, `goal`, `static_platforms`, `moving_platforms`. A moving platform may set `"time_immune": true`: Time Dilation doesn't freeze it, and it draws steel with dark bars instead of cyan.
   - Optional keys: `enemies`, `lights`, `gravity_zones`, `layers`, `gravity_multiplier`.
   - `level_data.py` validates on load; a bad file logs and falls back.
   - The spawn must rest on the start-gravity surface (`tests/test_spawn_grounding.py`).
