@@ -47,6 +47,13 @@ ROTATION_BLOCKED_SHAKE_DURATION: float = 0.08
 
 # --- Frame pacing & render interpolation (Engine Session 2) ---
 VSYNC_ENABLED: bool = True        # GPU path: sync to the display (falls back if unsupported)
+
+# --- Display scaling: the 800×600 frame is scaled into any window, letterboxed to 4:3 ---
+DISPLAY_START_HEIGHT_FRACTION: float = 0.85   # starting window uses at most this much of the desktop height...
+DISPLAY_START_WIDTH_FRACTION: float = 0.90    # ...and this much of its width
+DISPLAY_SCALE_STEP: float = 0.25              # starting scale rounds down to a multiple of this
+DISPLAY_MIN_SCALE: float = 1.0                # never open smaller than 800×600
+DISPLAY_BAR_COLOR: tuple[int, int, int] = (0, 0, 0)   # letterbox bars
 MAX_RENDER_FPS: int = 240         # render-loop cap; physics stays at FPS (60 Hz) regardless
 TELEPORT_SNAP_PX: float = 300.0   # a per-step move larger than this is a teleport: don't lerp
                                   # (must exceed the fastest legit step: 5× terminal ≈ 221 px)

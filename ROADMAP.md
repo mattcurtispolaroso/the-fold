@@ -44,7 +44,8 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 | Room-turn presentation (the room turns, gravity always points down on screen) | Prototype, on by default, decision 13 open |
 | Jump feel presets (Today / Gentle / Middle / Snappy, J to switch) | Built, waiting for Matt's pick |
 | Audio (Module 12), Steam (Module 19) | Not started |
-| Tests | 988 passing (2026-12-31) |
+| Display: resizable window, fullscreen (F11 / Alt+Enter), 800×600 frame letterboxed to 4:3 | Built 2026-12-31 |
+| Tests | 1003 passing (2026-12-31) |
 
 ## Current milestone
 
@@ -66,6 +67,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
   - **G1 star chart:** is choosing a route interesting? Do you take holes on purpose? Keep or change the defaults in `constants.py` ("Star chart routes", "Rest points").
   - **Node map look:** approve the Bonestell Descent placeholder or ask for changes.
   - **Time-immune platforms:** does Two Clocks teach the idea? Does the striped marker read? (Reach it through holes; it's one of 7 rooms.)
+  - **Display scaling:** is the starting window a good size? Does fullscreen (F11) look right?
   - **Jump arms:** approve style B (`assets/data/animations/player_puppet.json`) or ask for another.
 
   Done = each item has an answer (write them in chat; Claude logs them).
@@ -81,7 +83,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 ## Up next (in order)
 
 0. ~~**Time-immune platforms**~~ **Built 2026-12-31** (approved exception). Movers with `"time_immune": true` ignore Time Dilation; steel with dark bars, both renderers. New room Two Clocks (`anomaly_07`). Matt: try it in the play session (hole rooms are picked at random; Two Clocks is one of 7).
-1. **Display scaling (suggested 2026-12-31; needs Matt's go).** Matt: "the screen is too small." The window is a fixed 800×600 with no scaling, though the standing decision says the 800×600 frame is upscaled to the display. Scale the finished frame to fill a resizable window or fullscreen (F11 / Alt+Enter), letterboxed to keep 4:3, in both renderers. Game logic, levels and tests stay at 800×600. About 1 session; can run before or after the lock-in. It doesn't settle Art Bible conflict 3 (1920×1080 internal).
+1. ~~**Display scaling**~~ **Built 2026-12-31** (Matt's go). Resizable window that opens sized to the desktop, F11 / Alt+Enter fullscreen, the 800×600 frame letterboxed to 4:3 in both renderers. Logic, levels and tests unchanged. Matt: check it in the play session.
 2. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on the built Mac `.app` (Windows waits for ship prep, Matt 2026-12-31, so testers need a Mac). Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
 
 ## After the M4 gate (only on a logged "go", in order)
@@ -130,7 +132,6 @@ Audio v1 and rewind also sit behind the gate.
 - **Jump preset:** Today, Gentle, Middle or Snappy (sprint task 1).
 - **13. Room turns or player turns** (sprint task 1). Matt leans toward the room turning with the background still.
 - **Hole odds (found 2026-12-31; postponed by Matt the same day).** Holes are a good bet, not a risk. The average hole gains +2.5 stability (50% × +15, 50% × −10); a white hole fully heals and a black one costs 1 integrity and never drops you below 1. So the smart play is to enter every hole. Simplest lever: `BLACK_HOLE_STABILITY_COST` 10 → 15 makes holes break-even. Other levers: `WHITE_HOLE_STABILITY_RESTORE`, `RUN_MAP_WHITE_HOLE_CHANCE`, `INTEGRITY_FLOOR_BETWEEN_ROOMS`.
-- **Display scaling** (Up next 1): go or not.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
   1. **Amber exoskeleton glow.** `CLAUDE.md` makes amber suit glow the health/chrono display. The Art Bible says the Agent has no glow and amber means threat only. The player also carries a warm amber light today (`PLAYER_LIGHT_COLOR`). Biggest conflict: it decides how resources are shown.
@@ -192,6 +193,7 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 - **Unused imports** in 8 untouched modules. Harmless; one-minute cleanup in a refactor session.
 - **Solve tests ignore singularity pressure.** They run at pressure 0, but rooms late in a run play at up to 1.5× gravity. Fixed as part of Singularity pressure v2.
 - **Validation can eject the player outside the level.** When the player is stuck in geometry, the nearest free spot it finds can lie past the level edge, which then counts as a fall. Seen once while building Two Clocks (the trigger is fixed). Worth bounding the search to the level in a refactor session.
+- **Software renderer: other plain surfaces may carry the macOS window's alpha.** The display frame is fixed (24-bit); `surfaces["world"]` (rotation zoom) and the turned-room surface in `main.py` are still plain Surfaces. Check in the software renderer on a Mac if ever user-facing (TA Q3).
 - **`dist/` app was rebuilt 2026-12-31** before the node map look. Rebuild after the lock-in (sprint task 3).
 - **Built app writes its save and logs inside the `.app`.** Fine for testers; fixed in pre-ship work.
 
@@ -244,7 +246,8 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 - **Did:**
   - In-game feature roadmap set by Matt: time-immune platforms next; after the gate, content → meta-progression (new options only) → singularity pressure v2; merchant, abilities, holes and teaching postponed.
   - Time-immune platforms built, with the Two Clocks room and a fix for a sinking platform dragging the player into the floor.
+  - Display scaling built (resizable window, F11 / Alt+Enter fullscreen, letterboxed in both renderers). Fixed on the way: software renderer drew black boxes round node sprites on macOS. Windows smoke test deferred to ship prep (Matt).
   - Earlier the same day: node map placeholder (Bonestell Descent), playtest build code, G1 star chart routes, health carry-over.
-- **Tests:** 988 passing.
-- **Pushed:** everything, including the Windows workflow (2026-12-31).
-- **Next up:** Matt's play session → lock-in → rebuild and play the app → M4 playtest (Mac testers). Windows deferred to ship prep. Display scaling can slot in any time Matt says go.
+- **Tests:** 1003 passing.
+- **Pushed:** everything up to the Windows deferral; display scaling committed locally.
+- **Next up:** Matt's play session → lock-in → rebuild and play the app → M4 playtest (Mac testers). Windows deferred to ship prep. 

@@ -6,7 +6,7 @@ Snapshot: 2026-12-31 (after G1).
 - `src/`: ~8,100 lines.
 - `main.py`: 728 lines.
 - `constants.py`: 459 lines.
-- Tests: 988.
+- Tests: 1003.
 
 ## 1. Big picture
 
@@ -19,8 +19,11 @@ Snapshot: 2026-12-31 (after G1).
             │                                 particles, anim) │
             │                                         │        │
             │                       render: GPU path or software path
+            │                       → Display: 800×600 frame letterboxed into the window
             └──────────────────────────────────────────────────┘
 ```
+
+**Display scaling** (`src/rendering/display.py`). Everything renders an 800×600 frame; only the final step knows the window size. The window is resizable and opens at the largest 0.25 step of 800×600 that fits the desktop; F11 or Alt+Enter toggles fullscreen (`pygame.display.toggle_fullscreen`; the SDL2 window API segfaulted on macOS). GPU: `Display.apply_gpu_viewport` clears the window and points the screen framebuffer's viewport at the letterbox, so every pass ending with `ctx.screen.use()` lands inside it. Software: draw into `Display.frame` (24-bit, no alpha; a plain Surface copied the macOS window's alpha channel and broke sprite blending), then `present_software` smooth-scales it into the window. Game logic, camera, HUD, menus and tests never see the window size.
 
 Three ideas carry the whole design:
 

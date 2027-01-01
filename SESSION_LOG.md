@@ -212,3 +212,10 @@
 - [Room] levels/anomaly_07.json "Two Clocks": a double door, plain and striped, never open together. Freeze the plain one open, wait for the striped one. Solve script in test_room_solutions (all presets, no integrity lost). Picker now has 7 rooms.
 - [Fix] A mover sinking away from the player's feet no longer drags them down while static ground holds them. Found on Snappy: the 1 px drag put the player into the floor and validation ejected them outside the level (counted as a fall).
 - [Tests] tests/test_time_immune.py (14): flag, behaviour, rider, sinking fix, marker, and Two Clocks (doors never open together, walking through fails, solution breaks if the striped door froze too). Real GPU loop driven into the room, frame checked. 988 tests, green.
+
+## 2026-12-31: Display scaling (Matt: "yes")
+- [Roadmap] Windows smoke test deferred to ship prep (Matt); playtest on Mac. Pushed.
+- [Build] src/rendering/display.py: letterbox maths, starting window size from the desktop, fullscreen toggle, software present (smoothscale into the window), GPU viewport (clear whole window, then screen viewport = letterbox; every pass ends on ctx.screen.use()). main.py: resizable window at the starting size, VIDEORESIZE/WINDOWSIZECHANGED refit, F11 and Alt+Enter toggle on any screen (Alt+Enter is not a plain Enter). Overlay texture (menus, HUD) now linear-filtered.
+- [Found] SDL2 Window.set_windowed segfaulted inside the game on the way back from fullscreen (isolated probes were fine); switched to pygame.display.toggle_fullscreen, which round-trips in both renderers. Software renderer black boxes round node sprites on macOS were pre-existing (frame copied the window's alpha channel); fixed with a 24-bit frame.
+- [Checked] Real main() driven: GPU and software at 1200×900 start, resized to 1400×700 and 1000×963 (gameplay), four fullscreen toggles (1728×1084 GPU, 1496×935 software), no crash; frames inspected.
+- [Tests] tests/test_display.py (15). 1003 tests, green.

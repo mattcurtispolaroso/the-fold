@@ -1,5 +1,21 @@
 # Decisions Needed — Code Quality Audit
 
+## Display scaling (plan, 2026-12-31; Matt: "yes" to Up next 1)
+
+The game still renders an 800×600 frame; the window around it can now be any size or fullscreen, and the frame is scaled to fit with black bars (letterboxed, 4:3 kept).
+
+| Task | Files | Done when |
+|---|---|---|
+| 1. Display module | `src/rendering/display.py` (new), `constants.py` | Pure letterbox maths, starting window size from the desktop, fullscreen toggle, software present, GPU viewport |
+| 2. Wire it in | `main.py`, `src/rendering/gpu/sprite_batch.py` (menu/HUD texture filtered linearly so text scales smoothly) | Window opens resizable at a size that fits the desktop; F11 and Alt+Enter toggle fullscreen; resizing keeps the picture 4:3 and centred, in both renderers |
+| 3. Tests and docs | `tests/test_display.py` (new), `ROADMAP.md`, `CHANGELOG.md`, `ARCHITECTURE.md`, `SESSION_LOG.md`, `qa_checklist.md` | Full suite green; real GPU and software windows checked |
+
+**Conservative choices made:**
+- **Logic stays 800×600.** World, camera, HUD, menus and tests all still see 800×600; only the last step scales. No sharper rendering at high resolution (that's Art Bible conflict 3).
+- **Smooth scaling, not whole-number steps.** Whole-number scaling would leave big borders (a 1440×900 screen fits only 1×). The picture is filtered, so it softens slightly at odd sizes.
+- **Starting size.** The window opens at the largest 0.25 step of 800×600 that fits 85% of the desktop height and 90% of its width, never below 1×.
+- **Fullscreen uses `pygame.display.toggle_fullscreen()`.** The SDL2 window API segfaulted on the way back to windowed inside the game, so it is not used.
+
 ## Time-immune platforms (plan, 2026-12-31; Matt: "add this to the next session")
 
 A moving platform can be marked `"time_immune": true` in level JSON. Time Dilation freezes every other mover but this one keeps going. Reference: Braid's objects that ignore rewind.

@@ -348,3 +348,12 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] A door sliding into the floor disappears into it (no door drawn over the floor) in GPU and software renderers
 - [ ] Standing on the floor beside a sinking door never drops you out of the level (bug found and fixed while building the room)
 - [ ] Edge case to watch: physics validation can eject a stuck player to a spot outside the level, which then counts as a fall. Seen once, before the sinking-door fix
+
+### Display scaling (2026-12-31)
+- [ ] The window opens large (about 85% of the screen height) with the picture filling it
+- [ ] Dragging the window to any shape keeps the picture 4:3 and centred, with black bars
+- [ ] F11 and Alt+Enter switch to fullscreen and back, on every screen, without a crash
+- [ ] Alt+Enter on the start screen doesn't start a run
+- [ ] Text stays readable when scaled up; no stretched or squashed picture
+- [ ] Same in the software renderer (`FOLD_RENDERER=software`), including node sprites without black boxes
+- [ ] macOS green-button fullscreen also refits the picture

@@ -63,9 +63,13 @@ def _quad_indices(quad_count: int) -> array.array:
 
 
 def _overlay_texture(ctx: moderngl.Context, resolution: tuple[int, int]) -> moderngl.Texture:
-    """Screen-sized texture for uploading a software-rendered Surface each frame."""
+    """Screen-sized texture for uploading a software-rendered Surface each frame.
+
+    Linear filtering: exact at 1× (samples land on texel centres), smooth when
+    display scaling stretches the 800×600 frame into a bigger window.
+    """
     texture = ctx.texture(resolution, 4)
-    texture.filter = (moderngl.NEAREST, moderngl.NEAREST)
+    texture.filter = (moderngl.LINEAR, moderngl.LINEAR)
     return texture
 
 

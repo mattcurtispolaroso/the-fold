@@ -37,6 +37,7 @@ from src.entities.player import Player
 from src.physics import feel_presets, gravity_is_vertical
 from src.rendering.animation import PlayerAnimator, determine_player_state
 from src.rendering.camera import Camera
+from src.rendering.display import Display, desktop_size, starting_window_size
 from src.rendering.gpu.atlas import RuntimeAtlas
 from src.rendering.gpu.context import GPUContext, use_gpu_renderer
 from src.rendering.gpu.debug_overlay import REDUCED_EFFECTS_KEY, draw_layer_timings, post_pass_for_key
@@ -138,8 +139,8 @@ class Presentation:
 # --- Small helpers -------------------------------------------------------------
 
 def _open_gl_window(width: int, height: int) -> pygame.Surface:
-    """Open the OpenGL window, with vsync when enabled and supported (fallback: without)."""
-    flags = pygame.OPENGL | pygame.DOUBLEBUF
+    """Open the resizable OpenGL window, with vsync when enabled and supported (fallback: without)."""
+    flags = pygame.OPENGL | pygame.DOUBLEBUF | pygame.RESIZABLE
     if VSYNC_ENABLED:
         try:
             return pygame.display.set_mode((width, height), flags, vsync=1)
@@ -514,13 +515,34 @@ def _tick_ui_timers(flow: Flow, frame_dt: float) -> None:
     flow.quit_confirm_timer = max(0.0, flow.quit_confirm_timer - frame_dt)
 
 
+def _is_fullscreen_key(event: pygame.event.Event) -> bool:
+    """F11, or Alt+Enter: toggle fullscreen on any screen."""
+    alt_enter = event.key == pygame.K_RETURN and bool(getattr(event, "mod", 0) & pygame.KMOD_ALT)
+    return event.key == pygame.K_F11 or alt_enter
+
+
+def _handle_display_event(event: pygame.event.Event, display: Display | None) -> bool:
+    """Window resizes and the fullscreen keys. Returns True when the event was used."""
+    if display is None:
+        return False
+    if event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+        display.on_resize()
+        return True
+    if event.type == pygame.KEYDOWN and _is_fullscreen_key(event):
+        display.toggle_fullscreen()
+        return True
+    return False
+
+
 def _handle_events(world: World, pres: Presentation, flow: Flow, inputs: InputBuffer,
                    meta: object, save_manager: SaveManager, gpu_post: PostStack | None,
-                   registry: object) -> bool:
+                   registry: object, display: Display | None = None) -> bool:
     """Process this frame's events. Returns False when the game should quit."""
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             return False
+        if _handle_display_event(event, display):
+            continue
         if event.type == pygame.KEYUP and event.key in JUMP_KEYS:
             inputs.release_jump()
         if event.type != pygame.KEYDOWN:
@@ -551,6 +573,7 @@ class Gfx:
     background: pygame.Surface | None
     surfaces: dict[str, pygame.Surface]
     small_font: pygame.font.Font | None = None
+    display: Display | None = None        # window scaling; None draws straight to `screen`
     gpu_ctx: GPUContext | None = None
     atlas: RuntimeAtlas | None = None
     batch: SpriteBatch | None = None
@@ -695,7 +718,10 @@ def _render(gfx: Gfx, world: World, pres: Presentation, flow: Flow, meta: object
                  if _is_modifier(registry, o.get("id", ""))) >= MODIFIER_CAP
     playing = flow.state is GameState.PLAYING
     if gfx.gpu_ready:
-        gfx.gpu_ctx.clear()
+        if gfx.display is not None:
+            gfx.display.apply_gpu_viewport(gfx.gpu_ctx.ctx)
+        else:
+            gfx.gpu_ctx.clear()
         if playing:
             _render_gpu_world(gfx, world, pres, flow)
         else:
@@ -707,33 +733,42 @@ def _render(gfx: Gfx, world: World, pres: Presentation, flow: Flow, meta: object
         _render_software_world(gfx, world, pres, flow)
     else:
         _draw_menu_screen(gfx.screen, gfx, world, flow, meta, registry, at_cap)
+    if not gfx.gpu_ready and gfx.display is not None:
+        gfx.display.present_software(pygame.display.get_surface())
     pygame.display.flip()
 
 
 # --- Startup / shutdown ----------------------------------------------------------
 
 def _open_display(use_gpu: bool) -> pygame.Surface:
-    """Create the window: an OpenGL 3.3 core context for the GPU path, else software."""
+    """Create the resizable window, sized to the desktop: OpenGL 3.3 core for the GPU path, else software."""
+    size = starting_window_size(desktop_size((WIDTH, HEIGHT)), (WIDTH, HEIGHT))
     if not use_gpu:
-        return pygame.display.set_mode((WIDTH, HEIGHT))
+        return pygame.display.set_mode(size, pygame.RESIZABLE)
     # macOS requires an explicit Core Profile request before set_mode — without it
     # SDL2 returns a legacy 2.1 context and ModernGL refuses to initialise.
     pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MAJOR_VERSION, 3)
     pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MINOR_VERSION, 3)
     pygame.display.gl_set_attribute(pygame.GL_CONTEXT_PROFILE_MASK, pygame.GL_CONTEXT_PROFILE_CORE)
     pygame.display.gl_set_attribute(pygame.GL_CONTEXT_FORWARD_COMPATIBLE_FLAG, True)
-    return _open_gl_window(WIDTH, HEIGHT)
+    return _open_gl_window(*size)
 
 
 def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) -> Gfx:
-    """Load fonts/art and build the GPU pipeline (when enabled)."""
+    """Load fonts/art and build the GPU pipeline (when enabled).
+
+    The software renderer draws into the display's 800×600 frame, not the window;
+    Display scales it into the window at present time.
+    """
+    display = Display((WIDTH, HEIGHT))
+    display.on_resize(screen.get_size())
     background = load_background(BASE_DIR, WIDTH, HEIGHT)
     surfaces = {name: pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
                 for name in ("flash", "impact", "tint", "hud")}
     surfaces["world"] = pygame.Surface((WIDTH, HEIGHT))
     surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT))
-    gfx = Gfx(screen=screen, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
-              small_font=load_font(BASE_DIR, SMALL_FONT_SIZE))
+    gfx = Gfx(screen=display.frame, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
+              small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), display=display)
     warm_node_map(WIDTH, HEIGHT)
     if not use_gpu:
         return gfx
@@ -800,7 +835,8 @@ def main() -> None:
             frame_dt = min(clock.tick(MAX_RENDER_FPS) / 1000.0, 0.05)  # render rate; physics 60 Hz
             flow.accumulator += pres.feel.physics_time(frame_dt)        # 0 during hitstop
             _tick_ui_timers(flow, frame_dt)
-            running = _handle_events(world, pres, flow, inputs, meta, save_manager, gfx.post, registry)
+            running = _handle_events(world, pres, flow, inputs, meta, save_manager, gfx.post, registry,
+                                     gfx.display)
             if flow.state is GameState.HOLE_ENCOUNTER:
                 _tick_hole_encounter(world, flow, frame_dt)
             if flow.state is GameState.PLAYING:

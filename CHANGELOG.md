@@ -14,6 +14,20 @@ Detail lives elsewhere:
 
 ---
 
+## 2026-12-31: Display scaling
+
+**Built**
+- **Display scaling** (`src/rendering/display.py`). The window is resizable and opens at the largest 0.25 step of 800×600 that fits the desktop (1200×900 on a 1080p screen). F11 or Alt+Enter toggles fullscreen. The 800×600 frame is letterboxed to 4:3 in both renderers; logic, levels and tests are unchanged. Menu and HUD text scale smoothly (linear filtering).
+
+**Fixed**
+- Software renderer on macOS drew black boxes around translucent node sprites: the frame copied the window's alpha channel. The frame is now 24-bit.
+- Not shipped: the SDL2 window fullscreen API segfaulted when returning to windowed inside the game; `toggle_fullscreen` is used instead.
+
+**Decided**
+- Display scaling go (Matt). Windows smoke test deferred to ship prep (Matt); the outside playtest runs on Mac.
+
+Tests: 1003.
+
 ## 2026-12-31: Time-immune platforms and Two Clocks
 
 **Built**
