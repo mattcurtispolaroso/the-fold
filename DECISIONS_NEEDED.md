@@ -1,5 +1,24 @@
 # Decisions Needed — Code Quality Audit
 
+## HD frame: approach 2 (plan, 2026-12-31; Matt: "let's do approach 2")
+
+Follow the HD hand-drawn norm: a 1920×1080 16:9 reference frame, world units separate from pixels, rendering at the display's real resolution. Today "800×600" is three things at once (world ruler, UI layout, render size); each gets its own value.
+
+| Session | What | Files (main ones) | Done when |
+|---|---|---|---|
+| 0. Lock-in (needs Matt's preset) | Preset default, J and V switches gone, Core Mechanic 2 in `CLAUDE.md` says the room turns | `constants.py`, `main.py`, `src/physics/feel_presets.py`, `CLAUDE.md`, tests | One jump feel, room always turns, suite green |
+| a. World ×2 (refactor only) | Every world-space size, speed, acceleration and tolerance ×2; 15 level files converted by a script in `tools/`; tests with hard-coded positions updated | `constants.py`, `levels/*.json`, `tools/scale_levels.py` (new), tests | Golden test: every room's solve run, recorded before the change, replays with every position exactly ×2; suite green; plays identically |
+| b. 16:9 frame | UI frame 1920×1080 (menus, HUD, node map, fonts); camera view 2133×1200 world units; display letterboxes 16:9; node map rebuilt toward the mockup | `constants.py`, `main.py`, `src/rendering/` (screens, hud, star_chart, bonestell, build_panel, camera, display) | Every screen laid out at 1920×1080; node map reviewed by Matt against the mockup |
+| c. Native resolution | GPU buffers (parallax, lights, post, particles) sized to the window's letterbox; software path draws the 1920×1080 frame | `src/rendering/gpu/*`, `main.py` | Fullscreen sharp on Matt's Mac; both renderers green |
+| d. Rooms for the wider view | 7 puzzle rooms widened or framed so nothing past their walls shows; 8 combat rooms checked; app rebuilt | `levels/*.json`, tests | All solve tests green (human timing); Matt plays one run in the built app |
+
+**Conservative choices made:**
+- **Exactly ×2.** Integer factor: platform speeds, level coordinates and collision boxes stay whole numbers, and the jump feel is provably unchanged. An odd factor (×1.8 to hit 1080 exactly) would break Two Clocks' timing.
+- **Camera keeps today's world height (1200 units after ×2).** Same vertical framing and player size on screen; 16:9 only adds width. A zoom change is a separate decision.
+- **Units aren't pixels.** 2133×1200 world units draw into a 1920×1080 frame (0.9 px per unit at 1080p); art is authored for that.
+- **UI reference is 1920×1080,** the industry norm, independent of the world.
+- **Order:** the lock-in first, so only one jump preset needs converting.
+
 ## Display scaling (plan, 2026-12-31; Matt: "yes" to Up next 1)
 
 The game still renders an 800×600 frame; the window around it can now be any size or fullscreen, and the frame is scaled to fit with black bars (letterboxed, 4:3 kept).

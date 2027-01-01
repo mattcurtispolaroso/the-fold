@@ -57,6 +57,8 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 **Approved exception (2026-12-31, Matt):** a placeholder node map look. Matt picked direction 01, Bonestell Descent, from the design exploration, and asked for it to be built next. Built the same day (`src/rendering/bonestell.py`). The other directions are filed in `docs/art/node-map-directions/` to resume later.
 
+**Approved exception (2026-12-31, Matt):** the HD frame (Up next 2) runs before the outside playtest, so testers see the game at full sharpness.
+
 **Approved exception (2026-12-31, Matt):** time-immune platforms are the next Claude session ("add this to the next session"). They don't depend on the play session answers.
 
 ## This sprint (max 3 tasks)
@@ -84,10 +86,13 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 0. ~~**Time-immune platforms**~~ **Built 2026-12-31** (approved exception). Movers with `"time_immune": true` ignore Time Dilation; steel with dark bars, both renderers. New room Two Clocks (`anomaly_07`). Matt: try it in the play session (hole rooms are picked at random; Two Clocks is one of 7).
 1. ~~**Display scaling**~~ **Built 2026-12-31** (Matt's go). Resizable window that opens sized to the desktop, F11 / Alt+Enter fullscreen, the 800×600 frame letterboxed to 4:3 in both renderers. Logic, levels and tests unchanged. Matt: check it in the play session.
-2. **Sharp rendering (proposed 2026-12-31; needs Matt's go).** Matt: fullscreen is pixelated, and the node map looks far worse than the mockup. Both come from the fixed 800×600 frame being stretched. Logic stays 800×600; only drawing gets more pixels.
-   - **A. Menus and node map at 2× (1600×1200), about 1 session.** Draw every menu screen at twice the size, with fonts and shapes at full detail, then shrink to fit (which also smooths edges). Rebuild the node map at that size closer to the mockup: wider chart, soft glows, smooth curves.
-   - **B. Game world at 2× on the GPU, 1–2 sessions.** Render the rooms, backgrounds and effects into 2× buffers (the resize hooks already exist). Platforms, the background and text go sharp; the player stays slightly soft until the rig parts are exported bigger (they're ~22–40 px today).
-   - Partly settles Art Bible conflict 3 (1920×1080 internal). Open question: stay 4:3 (bars on a Mac screen) or move to 16:9.
+2. **HD frame: approach 2 (Matt, 2026-12-31).** Follow the HD hand-drawn norm (Hollow Knight, Cuphead): a 1920×1080 16:9 reference frame, world units separate from pixels, rendered at the display's real resolution. Fixes the pixelated fullscreen and gives the node map room to match the mockup. Plan and checks in `DECISIONS_NEEDED.md`. About 5–6 sessions, each ending playable; refactor sessions carry no features.
+   - **a. World ×2 (refactor).** Every size, speed and level coordinate doubles (tiles 40 → 80, player 64×96 → 128×192). Camera still shows the same world, so it plays identically. A golden test replays every room's solve run and checks each position is exactly double.
+   - **b. 16:9 frame at 1920×1080.** Menus, HUD and the node map laid out at 1920×1080 with fonts at full size; the node map rebuilt toward the mockup. The camera shows 2133×1200 world units (same height as today, a third wider). Display letterboxes 16:9 (thin bars on 16:10 Macs).
+   - **c. Native resolution.** The GPU draws at the window's real pixel size; the software path at 1920×1080.
+   - **d. Rooms for the wider view.** Widen the 7 puzzle rooms so you can't see past their walls; check the 8 combat rooms; every solve test green; rebuild the app.
+   - Needs first: the jump preset pick (else all four presets are converted), then the lock-in.
+   - Costs: delays the outside playtest by the same 5–6 sessions.
 3. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on the built Mac `.app` (Windows waits for ship prep, Matt 2026-12-31, so testers need a Mac). Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
 
 ## After the M4 gate (only on a logged "go", in order)
@@ -139,7 +144,7 @@ Audio v1 and rewind also sit behind the gate.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
   1. **Amber exoskeleton glow.** `CLAUDE.md` makes amber suit glow the health/chrono display. The Art Bible says the Agent has no glow and amber means threat only. The player also carries a warm amber light today (`PLAYER_LIGHT_COLOR`). Biggest conflict: it decides how resources are shown.
   2. **Fold stability tint.** It's red today (`FOLD_TINT_*`). The Art Bible reserves warm hues for threats and makes the Fold cyan-white.
-  3. **Resolution and Agent size.** The Art Bible plans 1920×1080 internal and a ~200 px Agent. The game renders 800×600 world units (decided 2026-11-05) with a 90 px player.
+  3. ~~**Resolution and Agent size.**~~ **Decided 2026-12-31 (Matt): approach 2,** a 1920×1080 16:9 reference frame, world ×2 (player 128×192 units), rendered at native resolution. Being built (Up next 2).
   4. **"Heavy, not floaty: fast fall, no long hang time."** This bears on the jump preset pick. Snappy fits it best; Today (1.67 s air time) fits it least.
   5. **Animation export.** The Art Bible says to export frames from Spine/DragonBones. The game now poses the rig at runtime (puppet). Suggest updating the Art Bible to match.
   6. **Asset folders.** The Art Bible says `assets/game/`; the code uses `assets/sprites/` and `assets/backgrounds/`. Suggest updating the Art Bible.
