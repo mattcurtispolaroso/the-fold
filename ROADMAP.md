@@ -82,7 +82,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 0. ~~**Time-immune platforms**~~ **Built 2026-12-31** (approved exception). Movers with `"time_immune": true` ignore Time Dilation; steel with dark bars, both renderers. New room Two Clocks (`anomaly_07`). Matt: try it in the play session (hole rooms are picked at random; Two Clocks is one of 7).
 1. **Display scaling (suggested 2026-12-31; needs Matt's go).** Matt: "the screen is too small." The window is a fixed 800×600 with no scaling, though the standing decision says the 800×600 frame is upscaled to the display. Scale the finished frame to fill a resizable window or fullscreen (F11 / Alt+Enter), letterboxed to keep 4:3, in both renderers. Game logic, levels and tests stay at 800×600. About 1 session; can run before or after the lock-in. It doesn't settle Art Bible conflict 3 (1920×1080 internal).
-2. **Windows smoke test.** The GitHub Actions workflow (`.github/workflows/build-windows.yml`) is committed but not pushed. Push, start it from the Actions tab, then run the `.exe` on a real PC before testers see it.
+2. **Windows smoke test.** The GitHub Actions workflow (`.github/workflows/build-windows.yml`) is pushed (2026-12-31). Start it from the Actions tab (Run workflow), then run the `.exe` on a real PC before testers see it.
 3. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on a built `.app`/`.exe`. Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
 
 ## After the M4 gate (only on a logged "go", in order)
@@ -246,5 +246,5 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
   - Time-immune platforms built, with the Two Clocks room and a fix for a sinking platform dragging the player into the floor.
   - Earlier the same day: node map placeholder (Bonestell Descent), playtest build code, G1 star chart routes, health carry-over.
 - **Tests:** 988 passing.
-- **Not pushed:** 9 commits, including the Windows workflow.
+- **Pushed:** everything, including the Windows workflow (2026-12-31).
 - **Next up:** Matt's play session → lock-in → rebuild and play the app → Windows smoke test → M4 playtest. Display scaling can slot in any time Matt says go.
