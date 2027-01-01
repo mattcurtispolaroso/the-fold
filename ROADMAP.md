@@ -24,28 +24,29 @@ Everything else is backlog.
 
 Build **thin vertical slices**, each ending in something playable. A go/no-go "is the loop fun?" gate sits after the first full run (M4). Content breadth (items, enemies, procgen, polish) comes only after that gate.
 
-## Where the project is (2026-12-31)
+## Where the project is (2027-01-01)
 
-A complete 9-node run is playable from start screen to win or "RUN OVER", routed through a painted star chart. The playtest build's code is done (developer keys off, Esc confirm, two-column node map). Nothing has been played by outside players yet, and most recent work is waiting on Matt's play session.
+A complete 9-node run is playable from start screen to win or "RUN OVER", routed through a painted star chart, in a sharp 16:9 HD frame (Retina via pygame-ce), with an in-game menu and build screen. The playtest build is rebuilt and waiting for Matt's run in the built app; then the outside playtest. Nothing has been played by outside players yet.
 
 | Area | State |
 |---|---|
 | Physics: 4 gravity orientations, coyote time, jump buffer, variable jump, corner correction, fixed 60 Hz step | Done |
 | Simulation: `World.step(InputFrame)`, snapshot/restore, determinism tests | Done |
 | Levels: 8 combat levels, 7 anomaly rooms, gravity zones, moving platforms, time-immune platforms. Every room has a scripted solve test. | Done; time-immune platforms and Two Clocks built 2026-12-31, waiting for Matt's play |
-| Run loop: star chart route choice (G1), optional hole encounters, rest points, reward pick-1-of-3, death/win screens, save + meta-progression | Done; G1 awaiting Matt's play |
+| Run loop: star chart route choice (G1), optional hole encounters, rest points, reward pick-1-of-3, death/win screens, save + meta-progression | Done; routes approved by Matt 2026-12-31 |
 | Resources: `anchor_integrity` (carries over between rooms, built 2026-12-31), `chrono_reserve`, `fold_stability` | Done |
 | Enemies: Temporal Echo, Fold Predator, The Anchored (fixed in level JSON) | Done |
 | Items: 1 ability (Time Dilation), 6 modifiers, 3 artifacts, 3 resonances (JSON) | Done |
 | GPU renderer: parallax, lights, post stack, distortion, feel framework, particles. A software fallback is kept green. | Done |
-| Player animation: cut-out puppet (idle, walk, jump, land) | Works; arm poses still being tuned |
-| Node map: two-column layout, build panel, Bonestell Descent look (placeholder) | Built 2026-12-31; waiting for Matt's play |
-| Playtest build: developer keys off in the built app, Esc needs two presses | Built 2026-12-31 |
+| Player animation: cut-out puppet (idle, walk, jump, land) | Done; arm pose approved 2026-12-31 |
+| Node map: full window, Bonestell Descent look after the mockup (placeholder) | Approved by Matt 2027-01-01 |
+| In-game menu (Esc): Resume / Build / Quit, blueprint build screen | Built 2027-01-01; look waiting for Matt's play |
+| Playtest build: developer keys off in the built app; app rebuilt 2027-01-01 | Waiting for Matt's run in the built app |
 | Room-turn presentation (the room turns, gravity always points down on screen) | Locked 2026-12-31 (Matt); V switch removed |
 | Jump feel | Glide locked 2026-12-31; presets and J switch removed |
 | Audio (Module 12), Steam (Module 19) | Not started |
-| Display: resizable window, fullscreen (F11 / Alt+Enter), 1920×1080 16:9 frame letterboxed; world units ×2; node map rebuilt after the mockup | Built 2026-12-31; Retina output open (Decisions) |
-| Tests | 1002 passing (2026-12-31) |
+| Display: resizable window, fullscreen (F11 / Alt+Enter), 1920×1080 16:9 frame letterboxed; world units ×2; Retina via pygame-ce | Done; sharp (Matt, 2027-01-01) |
+| Tests | 1017 passing (2027-01-01) |
 
 ## Current milestone
 
@@ -252,12 +253,12 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 
 ## Last session
 
-- **Date:** 2026-12-31
+- **Date:** 2027-01-01
 - **Did:**
-  - Lock-in: Glide is the movement tuning; the room always turns; J and V switches removed.
-  - HD frame: world units ×2 (golden test proves identical play), 16:9 1920×1080 frame, node map rebuilt after the Bonestell mockup, puzzle rooms framed and centred, GPU menus no longer too dark. App rebuilt.
-  - Node map uses the whole window (build list moves to a future menu screen, logged); pygame-ce for Retina output.
-  - Earlier the same day: Glide preset, Two Clocks retune, display scaling, time-immune platforms, feature roadmap.
-- **Tests:** 1002 passing.
-- **Pushed:** everything (2026-12-31).
-- **Next up:** Matt's play session (Two Clocks, the new node map and fullscreen, level_04 by hand) → menu + build screen (decide if the playtest needs it) → M4 playtest (Mac testers).
+  - In-game menu (Esc in play and on the star chart): Resume / Build / Quit, Saul Bass-style title card, blueprint build screen. App rebuilt.
+  - Checked Matt's report that dilation and rotation can't combine: they do in every case (likely chrono running out); no change, per Matt.
+  - Core docs brought up to date (AGENTS.md: pygame-ce, keys, test count; standing rule to keep the core docs current).
+  - Before that (2026-12-31): lock-in, HD frame, full-window node map, pygame-ce.
+- **Tests:** 1017 passing.
+- **Pushed:** up to the roadmap update after pygame-ce; the menu and doc updates are committed locally.
+- **Next up:** Matt's run in the built app (menu, build screen, Two Clocks, level_04) → M4 playtest (Mac testers). Native resolution (Up next 2c) suggested for after the playtest, waiting for Matt's answer.

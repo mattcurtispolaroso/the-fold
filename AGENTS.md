@@ -6,7 +6,7 @@ This guide is for any AI agent (Claude Code or another) working in this repo. It
 
 ## 1. The project in five lines
 
-- **The Fold** is a 2D roguelite platformer (Python 3.9, pygame 2.6, ModernGL) shipping on Steam for Mac and Windows.
+- **The Fold** is a 2D roguelite platformer (Python 3.9, pygame-ce 2.5, ModernGL) shipping on Steam for Mac and Windows.
 - **Tone:** retrofuturistic 1962, optimistic technology meeting cosmic indifference. Sleek, strange, alive; not post-apocalyptic.
 - **Core mechanics:**
   1. Bend time and gravity with abilities.
@@ -54,14 +54,14 @@ Read these in this order. Each one owns a different question.
 ## 3. Environment
 
 - **Python:** use the Conda base environment: `python`, never `python3` or `/usr/bin/python3`. A `ModuleNotFoundError` almost always means the wrong interpreter, not a missing package.
-- **Tests:** `python test_game.py` runs the full suite headless (885 tests on 2026-12-31). GPU tests skip without OpenGL.
+- **pygame-ce, not pygame** (since 2026-12-31): the GPU window needs high-DPI for Retina screens. Both install as `import pygame` and can't coexist; never `pip install pygame`.
+- **Tests:** `python test_game.py` runs the full suite headless (1017 tests on 2027-01-01). GPU tests skip without OpenGL.
 - **Running the game:** `python main.py`.
+- **Player keys:** A/D move, Space jump, R rotate gravity, E Time Dilation, Esc in-game menu (during play and on the star chart), F11 or Alt+Enter fullscreen.
 - **Developer keys** (dev builds):
   - F3: debug overlay (Fn+F3 on a Mac).
   - Tab: next level.
   - F: grant items.
-  - J: jump preset.
-  - V: room turn vs player turn.
 - **macOS intercepts some F keys** (F3 needs Fn; F4 and F5 never arrive). Prefer letter keys for new developer toggles.
 
 ## 4. Hard rules
@@ -83,7 +83,7 @@ These come from `CLAUDE.md` and Matt's standing instructions. Don't break them, 
    - Each room has one idea and one intended solution, proven by a scripted `World.step` test.
    - No repeats within a run while unused rooms remain.
    - No random enemies in puzzle rooms.
-6. **Movement changes are expensive.** Any change to the jump arc or run speed means rechecking every room. The solve tests do this; they must stay green under every preset.
+6. **Movement changes are expensive.** The movement tuning (Glide) and the room turn are locked (2026-12-31). Any change to the jump arc or run speed means rechecking every room; the solve tests do this (human timing, not frame-perfect) and must stay green.
 
 **Process**
 7. **More than 3 files.** If a task changes more than 3 files, write the plan to `DECISIONS_NEEDED.md` first. A brief that lists the files counts as approval, but still copy the plan there.
@@ -146,7 +146,7 @@ The full list is in `CLAUDE.md` → "Coding Standards" and "Stability, Performan
    - Write `SUMMARY.md`: what was done, what was skipped and why, what Matt must do or decide, and the next session.
    - Add edge cases found to `qa_checklist.md`.
    - Add a dated entry to `CHANGELOG.md`.
-   - Propose `ROADMAP.md` updates. The `/pm end` skill shows the diff and waits for Matt's approval before editing.
+   - Keep the core docs current as part of every task, without asking (Matt, 2027-01-01): `AGENTS.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CHANGELOG.md`. Fix any fact the work changed (versions, keys, test counts, status, structure, decisions) and commit it with the task.
 
 **Creative decisions are Matt's.** When you hit one, write the question to `DECISIONS_NEEDED.md`, take the most conservative option, and keep going. Don't stall.
 
@@ -167,13 +167,13 @@ A task is done when all of these hold:
 
 | When you… | Update |
 |---|---|
-| finish a task | `SESSION_LOG.md` (one line), commit |
-| finish a session | `SUMMARY.md`, `CHANGELOG.md`, `qa_checklist.md`, proposed `ROADMAP.md` diff |
+| finish a task | `SESSION_LOG.md` (one line), plus any core doc (`AGENTS.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `CHANGELOG.md`) whose facts changed; commit |
+| finish a session | `SUMMARY.md`, `CHANGELOG.md`, `qa_checklist.md`, `ROADMAP.md` (status, last session) |
 | make or record a decision | `CHANGELOG.md` → "Decided"; `ROADMAP.md` → "Standing decisions" if it binds future work |
 | need Matt to decide | `DECISIONS_NEEDED.md` and `ROADMAP.md` → "Decisions needed from Matt" |
 | add or move modules, or change a data format | `ARCHITECTURE.md` |
 | find a bug you won't fix now | `ROADMAP.md` → "Known bugs and open items" |
-| change how agents should work | `AGENTS.md` (with Matt's OK) |
+| change how agents should work | `AGENTS.md` (factual upkeep any time; ask Matt before changing the rules themselves) |
 
 ## 9. Writing for Matt
 

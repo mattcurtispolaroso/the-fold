@@ -2,11 +2,11 @@
 
 How the code is put together today, and the rules that keep it that way. Read this before any structural change. The intended final module map (Modules 1–19) is in `CLAUDE.md` under "Full Module Architecture". This file describes what actually exists.
 
-Snapshot: 2026-12-31 (after G1).
-- `src/`: ~8,100 lines.
-- `main.py`: 728 lines.
-- `constants.py`: 459 lines.
-- Tests: 1002.
+Snapshot: 2027-01-01 (after the HD frame, pygame-ce and the in-game menu).
+- `src/`: ~9,200 lines.
+- `main.py`: 919 lines.
+- `constants.py`: 506 lines.
+- Tests: 1017.
 
 ## 1. Big picture
 
@@ -28,7 +28,7 @@ Snapshot: 2026-12-31 (after G1).
 - **View**: the camera shows `VIEW_WIDTH × VIEW_HEIGHT` = 2133×1200 world units (16:9). GPU world passes (parallax, lights, post, particles, sprite batch) are sized to the view; software draws the world onto a view-sized surface and scales it. Rooms narrower than the view are centred and the space past their edges is drawn as hull (`LevelRenderer.outside()`, never collided).
 - **Frame** (menus, HUD): 1920×1080, the HD reference; UI layout numbers are frame pixels. `FRAME_PER_UNIT` = 0.9 maps world to frame.
 
-**Display scaling** (`src/rendering/display.py`). The frame is letterboxed (16:9) into any window size; only this last step knows the window. The window is resizable and opens at the largest 1/8 step of the frame that fits the desktop (min half size); F11 or Alt+Enter toggles fullscreen (`pygame.display.toggle_fullscreen`; the SDL2 window API segfaulted on macOS). GPU: `Display.apply_gpu_viewport` clears the window and points the screen framebuffer's viewport at the letterbox, so every pass ending with `ctx.screen.use()` lands inside it. Software: draw into `Display.frame`, then `present_software` smooth-scales it. Opaque surfaces (`Display.frame`, the menu and world surfaces) are 24-bit: a plain Surface copies the macOS window's junk alpha channel, which broke sprite blending and made GPU menus far too dark. High-DPI (2026-12-31): the project uses **pygame-ce**. The GPU path opens a `pygame.Window(opengl=True, allow_high_dpi=True)` (`gpu/context.open_gl_window`), so a Retina Mac draws at its real pixels; `Display` converts window points to drawable pixels with the pixel ratio measured at startup. That window sets no display mode, so images go through `loader.prepare` instead of `convert()`, and vsync is set through pygame-ce's own SDL (`gpu/context.enable_vsync`; PyInstaller renames `.dylibs` to `__dot__dylibs` in the bundle). The software path still uses `display.set_mode`. World buffers stay 2133×1200 and menus 1920×1080, upscaled on a Retina panel (native-size buffers are a suggested next step).
+**Display scaling** (`src/rendering/display.py`). The frame is letterboxed (16:9) into any window size; only this last step knows the window. The window is resizable and opens at the largest 1/8 step of the frame that fits the desktop (min half size); F11 or Alt+Enter toggles fullscreen (GPU: `Window.set_fullscreen(desktop=True)` / `set_windowed()` on pygame-ce; software: `pygame.display.toggle_fullscreen`. On plain pygame 2.6 the SDL2 window calls segfaulted, one reason for pygame-ce). GPU: `Display.apply_gpu_viewport` clears the window and points the screen framebuffer's viewport at the letterbox, so every pass ending with `ctx.screen.use()` lands inside it. Software: draw into `Display.frame`, then `present_software` smooth-scales it. Opaque surfaces (`Display.frame`, the menu and world surfaces) are 24-bit: a plain Surface copies the macOS window's junk alpha channel, which broke sprite blending and made GPU menus far too dark. High-DPI (2026-12-31): the project uses **pygame-ce**. The GPU path opens a `pygame.Window(opengl=True, allow_high_dpi=True)` (`gpu/context.open_gl_window`), so a Retina Mac draws at its real pixels; `Display` converts window points to drawable pixels with the pixel ratio measured at startup. That window sets no display mode, so images go through `loader.prepare` instead of `convert()`, and vsync is set through pygame-ce's own SDL (`gpu/context.enable_vsync`; PyInstaller renames `.dylibs` to `__dot__dylibs` in the bundle). The software path still uses `display.set_mode`. World buffers stay 2133×1200 and menus 1920×1080, upscaled on a Retina panel (native-size buffers are a suggested next step).
 
 Three ideas carry the whole design:
 
