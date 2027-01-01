@@ -70,30 +70,47 @@ class Display:
         # copies the window's format, which on macOS carries an alpha channel that
         # broke sprite blending (black boxes around translucent node sprites).
         self.frame = pygame.Surface(logical, 0, _FRAME_DEPTH)
-        self.window_size: Size = logical
+        self.window_size: Size = logical          # in real pixels (the GL drawable on the GPU path)
         self.viewport = pygame.Rect(0, 0, *logical)
         self.fullscreen = False
+        self.gl_window: Any = None                # pygame.Window on the GPU path (high-DPI OpenGL)
+        self.pixel_ratio = 1.0                    # drawable pixels per window point (2 on Retina)
+
+    def attach_gl_window(self, window: Any, pixel_ratio: float) -> None:
+        """Use a pygame-ce OpenGL window: sizes come from it, scaled to real pixels."""
+        self.gl_window, self.pixel_ratio = window, pixel_ratio
+        self.on_resize()
 
     def on_resize(self, window_size: Size | None = None) -> None:
         """Recompute the letterbox after the window changed size (or was created)."""
+        if window_size is None and self.gl_window is not None:
+            w, h = self.gl_window.size
+            window_size = (round(w * self.pixel_ratio), round(h * self.pixel_ratio))
         size = window_size or pygame.display.get_window_size()
         self.window_size = (int(size[0]), int(size[1]))
         self.viewport = letterbox(self.window_size, self.logical)
 
     def toggle_fullscreen(self) -> None:
-        """Switch between fullscreen and the window, then refit the frame.
-
-        Uses pygame.display.toggle_fullscreen, which keeps the GL context. The SDL2
-        Window API (set_fullscreen / set_windowed) segfaulted on the way back to the
-        window inside the game on macOS (2026-12-31), so it isn't used.
-        """
+        """Switch between desktop fullscreen and the window, then refit the frame."""
         try:
-            pygame.display.toggle_fullscreen()
+            if self.gl_window is None:
+                pygame.display.toggle_fullscreen()
+            elif self.fullscreen:
+                self.gl_window.set_windowed()
+            else:
+                self.gl_window.set_fullscreen(desktop=True)
         except pygame.error as exc:
             logger.warning("Fullscreen toggle failed: %s", exc)
             return
         self.fullscreen = not self.fullscreen
         self.on_resize()
+
+    def flip(self) -> None:
+        """Show the finished frame."""
+        if self.gl_window is not None:
+            self.gl_window.flip()
+        else:
+            pygame.display.flip()
 
     def present_software(self, window: pygame.Surface) -> None:
         """Scale the software frame into the window with bars around it."""

@@ -13,6 +13,7 @@ from enum import Enum, auto
 import pygame
 
 import constants as C
+from src.rendering.loader import prepare
 from src.rendering.sprite_sheet import load_sheet
 
 logger = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ def _load_sprite(path: str) -> pygame.Surface | None:
     if not os.path.isfile(path):
         logger.warning("Sprite not found: %s", path)
         return None
-    img = pygame.image.load(path).convert_alpha()
+    img = prepare(pygame.image.load(path), alpha=True)
     return pygame.transform.smoothscale(
         img, (C.PLAYER_SPRITE_WIDTH, C.PLAYER_SPRITE_HEIGHT),
     )

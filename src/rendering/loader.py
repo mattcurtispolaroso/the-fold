@@ -19,10 +19,21 @@ def load_font(base_dir: str, size: int = C.FONT_SIZE) -> pygame.font.Font:
     return pygame.font.SysFont(None, size)
 
 
+def prepare(img: pygame.Surface, alpha: bool) -> pygame.Surface:
+    """Convert an image to the display's pixel format when there is a display mode to match.
+
+    The GPU window (pygame.Window) sets no display mode, so there convert() would fail;
+    images are uploaded to textures as RGBA anyway, so they're left as loaded.
+    """
+    if pygame.display.get_surface() is None:
+        return img
+    return img.convert_alpha() if alpha else img.convert()
+
+
 def load_background(base_dir: str, width: int, height: int) -> pygame.Surface | None:
     """Load background.png scaled to screen size. Returns None if not found."""
     path = os.path.join(base_dir, "assets", "backgrounds", "background.png")
     if not os.path.isfile(path):
         return None
-    img = pygame.image.load(path).convert()
+    img = prepare(pygame.image.load(path), alpha=False)
     return pygame.transform.smoothscale(img, (width, height))

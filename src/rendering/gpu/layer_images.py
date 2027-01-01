@@ -14,6 +14,8 @@ import os
 import numpy as np
 import pygame
 
+from src.rendering.loader import prepare
+
 import constants as C
 
 logger = logging.getLogger(__name__)
@@ -48,7 +50,7 @@ def _load_layer_art(base_dir: str, name: str, size: tuple[int, int]) -> pygame.S
     if not os.path.isfile(path):
         return None
     try:
-        img = pygame.image.load(path).convert_alpha()
+        img = prepare(pygame.image.load(path), alpha=True)
     except pygame.error as e:
         logger.warning("Layer art failed to load (%s): %s — using placeholder", path, e)
         return None

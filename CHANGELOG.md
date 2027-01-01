@@ -14,6 +14,17 @@ Detail lives elsewhere:
 
 ---
 
+## 2026-12-31: Full-window node map, pygame-ce (Retina)
+
+**Built**
+- The node map uses the whole window; the build list moves to its own screen behind a future menu (logged in ROADMAP).
+- **pygame-ce** replaces pygame: the GPU window is high-DPI, so a Retina Mac draws at its real pixels (3456×1944 in fullscreen on Matt's Mac, was 1728×972 stretched 2×). Vsync set through pygame-ce's SDL; images skip `convert()` when there's no display mode.
+
+**Decided**
+- pygame-ce (Matt). Choosing a route is interesting; star chart defaults kept (Matt).
+
+Tests: 1002.
+
 ## 2026-12-31: Lock-in and HD frame
 
 **Built**

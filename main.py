@@ -40,7 +40,7 @@ from src.rendering.animation import PlayerAnimator, determine_player_state
 from src.rendering.camera import Camera
 from src.rendering.display import Display, desktop_size, starting_window_size
 from src.rendering.gpu.atlas import RuntimeAtlas
-from src.rendering.gpu.context import GPUContext, use_gpu_renderer
+from src.rendering.gpu.context import GPUContext, enable_vsync, open_gl_window, use_gpu_renderer
 from src.rendering.gpu.debug_overlay import REDUCED_EFFECTS_KEY, draw_layer_timings, post_pass_for_key
 from src.rendering.gpu.feel import Feel
 from src.rendering.gpu.layer import LIGHT_TIMING_KEY, ParallaxStack
@@ -81,6 +81,7 @@ WIDTH, HEIGHT = SCREEN_WIDTH, SCREEN_HEIGHT    # UI frame: menus, HUD, overlays
 VIEW = (VIEW_WIDTH, VIEW_HEIGHT)              # world units the camera shows (scaled into the frame)
 FRAME_PER_UNIT = HEIGHT / VIEW_HEIGHT         # frame pixels per world unit
 OPAQUE_DEPTH = 24                             # bits per pixel for surfaces with no transparency
+WINDOW_TITLE = "The Fold"
 JUMP_KEYS = (pygame.K_SPACE, pygame.K_UP, pygame.K_w)
 REWARD_KEYS = {pygame.K_1: 0, pygame.K_2: 1, pygame.K_3: 2, pygame.K_4: 3}
 REWARD_SKIP_KEYS = (pygame.K_s, pygame.K_0)
@@ -141,17 +142,6 @@ class Presentation:
 
 
 # --- Small helpers -------------------------------------------------------------
-
-def _open_gl_window(width: int, height: int) -> pygame.Surface:
-    """Open the resizable OpenGL window, with vsync when enabled and supported (fallback: without)."""
-    flags = pygame.OPENGL | pygame.DOUBLEBUF | pygame.RESIZABLE
-    if VSYNC_ENABLED:
-        try:
-            return pygame.display.set_mode((width, height), flags, vsync=1)
-        except pygame.error as e:
-            print(f"[Display] vsync unavailable ({e}); continuing without it")
-    return pygame.display.set_mode((width, height), flags)
-
 
 def _held_axes(keys: object, view: RoomView | None = None) -> tuple[int, int]:
     """(move_x, move_y) from held keys: A/D or ←/→, and W/S or ↑/↓.
@@ -537,7 +527,7 @@ def _handle_events(world: World, pres: Presentation, flow: Flow, inputs: InputBu
                    registry: object, display: Display | None = None) -> bool:
     """Process this frame's events. Returns False when the game should quit."""
     for event in pygame.event.get():
-        if event.type == pygame.QUIT:
+        if event.type in (pygame.QUIT, pygame.WINDOWCLOSE):
             return False
         if _handle_display_event(event, display):
             continue
@@ -730,35 +720,44 @@ def _render(gfx: Gfx, world: World, pres: Presentation, flow: Flow, meta: object
         _render_software_world(gfx, world, pres, flow)
     else:
         _draw_menu_screen(gfx.screen, gfx, world, flow, meta, registry, at_cap)
-    if not gfx.gpu_ready and gfx.display is not None:
+    _present(gfx)
+
+
+def _present(gfx: Gfx) -> None:
+    """Show the finished frame: software frames are scaled into the window first."""
+    if gfx.display is None:
+        pygame.display.flip()
+        return
+    if not gfx.gpu_ready:
         gfx.display.present_software(pygame.display.get_surface())
-    pygame.display.flip()
+    gfx.display.flip()
 
 
 # --- Startup / shutdown ----------------------------------------------------------
 
-def _open_display(use_gpu: bool) -> pygame.Surface:
-    """Create the resizable window, sized to the desktop: OpenGL 3.3 core for the GPU path, else software."""
+def _open_display(use_gpu: bool) -> tuple[pygame.Surface | None, pygame.Window | None]:
+    """Create the resizable window sized to the desktop: (software surface, None) or (None, GPU window).
+
+    The GPU path uses a pygame-ce high-DPI OpenGL window, so Retina screens get their real pixels.
+    """
     size = starting_window_size(desktop_size((WIDTH, HEIGHT)), (WIDTH, HEIGHT))
-    if not use_gpu:
-        return pygame.display.set_mode(size, pygame.RESIZABLE)
-    # macOS requires an explicit Core Profile request before set_mode — without it
-    # SDL2 returns a legacy 2.1 context and ModernGL refuses to initialise.
-    pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MAJOR_VERSION, 3)
-    pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MINOR_VERSION, 3)
-    pygame.display.gl_set_attribute(pygame.GL_CONTEXT_PROFILE_MASK, pygame.GL_CONTEXT_PROFILE_CORE)
-    pygame.display.gl_set_attribute(pygame.GL_CONTEXT_FORWARD_COMPATIBLE_FLAG, True)
-    return _open_gl_window(*size)
+    if use_gpu:
+        return None, open_gl_window(WINDOW_TITLE, size)
+    surface = pygame.display.set_mode(size, pygame.RESIZABLE)
+    pygame.display.set_caption(WINDOW_TITLE)
+    return surface, None
 
 
-def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) -> Gfx:
+def _build_gfx(screen: pygame.Surface | None, window: pygame.Window | None, use_gpu: bool,
+               animator: PlayerAnimator) -> Gfx:
     """Load fonts/art and build the GPU pipeline (when enabled).
 
-    The software renderer draws into the display's 800×600 frame, not the window;
+    The software renderer draws into the display's 1920×1080 frame, not the window;
     Display scales it into the window at present time.
     """
     display = Display((WIDTH, HEIGHT))
-    display.on_resize(screen.get_size())
+    if screen is not None:
+        display.on_resize(screen.get_size())
     background = load_background(BASE_DIR, VIEW_WIDTH, VIEW_HEIGHT)   # world units, behind the room
     surfaces = {name: pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
                 for name in ("flash", "impact", "tint", "hud")}
@@ -775,6 +774,9 @@ def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) 
         return gfx
     gfx.gpu_ctx = GPUContext()
     ctx = gfx.gpu_ctx.ctx
+    display.attach_gl_window(window, ctx.screen.size[0] / window.size[0])   # drawable pixels per point
+    if VSYNC_ENABLED:
+        enable_vsync()
     frames = {f"player_{st.name.lower()}_{i}": surf
               for st, frame_list in animator._sprites.items() for i, surf in enumerate(frame_list)}
     if animator.puppet is not None:
@@ -816,14 +818,13 @@ def main() -> None:
     """Start the game and run the loop: events → fixed-step simulation → present → render."""
     pygame.init()
     use_gpu = use_gpu_renderer()
-    screen = _open_display(use_gpu)
-    pygame.display.set_caption("The Fold")
+    screen, window = _open_display(use_gpu)
     clock = pygame.time.Clock()
     logger, save_manager, meta, registry = _init_services()
     world = World(registry, EventBus())
     world.load_level(LEVELS[0], announce=False)
     animator = PlayerAnimator()
-    gfx = _build_gfx(screen, use_gpu, animator)
+    gfx = _build_gfx(screen, window, use_gpu, animator)
     camera = Camera(*VIEW)
     pres = Presentation(camera=camera, feel=Feel(camera), particles=ParticlePool(),
                         animator=animator, interp=RenderInterpolator(), logger=logger)

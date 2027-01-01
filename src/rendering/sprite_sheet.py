@@ -10,6 +10,8 @@ import logging
 
 import pygame
 
+from src.rendering.loader import prepare
+
 logger = logging.getLogger(__name__)
 
 
@@ -42,7 +44,7 @@ def load_sheet(
         return []
 
     try:
-        sheet = pygame.image.load(path).convert_alpha()
+        sheet = prepare(pygame.image.load(path), alpha=True)
     except pygame.error as e:
         logger.warning("Failed to load sprite sheet %s: %s", path, e)
         return []

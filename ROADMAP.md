@@ -89,7 +89,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 2. ~~**HD frame: approach 2**~~ **Built 2026-12-31 (a, b, d; c deferred).** Follow the HD hand-drawn norm (Hollow Knight, Cuphead): a 1920×1080 16:9 reference frame, world units separate from pixels, rendered at the display's real resolution. Fixes the pixelated fullscreen and gives the node map room to match the mockup. Plan and checks in `DECISIONS_NEEDED.md`. About 5–6 sessions, each ending playable; refactor sessions carry no features.
    - **a. World ×2 (refactor).** Every size, speed and level coordinate doubles (tiles 40 → 80, player 64×96 → 128×192). Camera still shows the same world, so it plays identically. A golden test replays every room's solve run and checks each position is exactly double.
    - **b. 16:9 frame at 1920×1080.** Menus, HUD and the node map laid out at 1920×1080 with fonts at full size; the node map rebuilt toward the mockup. The camera shows 2133×1200 world units (same height as today, a third wider). Display letterboxes 16:9 (thin bars on 16:10 Macs).
-   - **c. Native resolution.** Deferred: the remaining softness on Matt's Mac is Retina (pygame 2.6 can't ask for a high-DPI window, so it draws at half the panel's resolution). Needs Matt's call on pygame-ce (Decisions needed). Buffers already exceed the largest drawable pygame gets here.
+   - **c. Native resolution.** Retina output done (pygame-ce, 2026-12-31). Suggested next: size the world buffers (2133×1200) to the window's real pixels, and draw menus at 2× (today 1920×1080, stretched 1.8× in fullscreen on a Retina Mac). About 1–2 sessions; the light and distortion passes need their world-to-pixel mapping reworked.
    - **d. Rooms for the wider view.** Widen the 7 puzzle rooms so you can't see past their walls; check the 8 combat rooms; every solve test green; rebuild the app.
    - Needs first: the jump preset pick (else all four presets are converted), then the lock-in.
    - Costs: delays the outside playtest by the same 5–6 sessions.
@@ -141,7 +141,7 @@ Audio v1 and rewind also sit behind the gate.
 
 - **Hole odds (found 2026-12-31; postponed by Matt the same day).** Holes are a good bet, not a risk. The average hole gains +2.5 stability (50% × +15, 50% × −10); a white hole fully heals and a black one costs 1 integrity and never drops you below 1. So the smart play is to enter every hole. Simplest lever: `BLACK_HOLE_STABILITY_COST` 10 → 15 makes holes break-even. Other levers: `WHITE_HOLE_STABILITY_RESTORE`, `RUN_MAP_WHITE_HOLE_CHANCE`, `INTEGRITY_FLOOR_BETWEEN_ROOMS`.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
-- **Retina output (found 2026-12-31).** pygame 2.6 can't request a high-DPI window, so on a Retina Mac the game draws at half the panel's resolution and macOS stretches it 2×: the last cause of softness. Recommendation: switch to pygame-ce (its `Window` supports high-DPI with OpenGL), about 1 session, at ship prep or sooner if sharpness blocks feedback. Details in `DECISIONS_NEEDED.md`.
+- ~~**Retina output**~~ **Done 2026-12-31 (Matt: "let's do pygame-ce").** The project now uses pygame-ce; the GPU window draws at the screen's real pixels (2880×1620 windowed, 3456×1944 fullscreen on Matt's Mac).
 - **Puzzle rooms in 16:9:** they're framed (hull past the walls), not widened. Widen any you'd like to feel roomier; each needs its solve test rechecked.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
   1. **Amber exoskeleton glow.** `CLAUDE.md` makes amber suit glow the health/chrono display. The Art Bible says the Agent has no glow and amber means threat only. The player also carries a warm amber light today (`PLAYER_LIGHT_COLOR`). Biggest conflict: it decides how resources are shown.
@@ -203,7 +203,8 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 - **Solve tests ignore singularity pressure.** They run at pressure 0, but rooms late in a run play at up to 1.5× gravity. Fixed as part of Singularity pressure v2.
 - **Validation can eject the player outside the level.** When the player is stuck in geometry, the nearest free spot it finds can lie past the level edge, which then counts as a fall. Seen once while building Two Clocks (the trigger is fixed). Worth bounding the search to the level in a refactor session.
 - **Software renderer: other plain surfaces may carry the macOS window's alpha.** The display frame is fixed (24-bit); `surfaces["world"]` (rotation zoom) and the turned-room surface in `main.py` are still plain Surfaces. Check in the software renderer on a Mac if ever user-facing (TA Q3).
-- **`dist/` app rebuilt 2026-12-31** after the lock-in and HD frame; launched and ran.
+- **`dist/` app rebuilt 2026-12-31** with pygame-ce; launched and ran.
+- **First launch of the built app takes ~30 s** (Rosetta translating the Intel build's new libraries); later launches ~2 s. Goes away with the native arm64 build (Pre-ship packaging).
 - **Built app writes its save and logs inside the `.app`.** Fine for testers; fixed in pre-ship work.
 
 ## Risks
@@ -255,7 +256,8 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 - **Did:**
   - Lock-in: Glide is the movement tuning; the room always turns; J and V switches removed.
   - HD frame: world units ×2 (golden test proves identical play), 16:9 1920×1080 frame, node map rebuilt after the Bonestell mockup, puzzle rooms framed and centred, GPU menus no longer too dark. App rebuilt.
+  - Node map uses the whole window (build list moves to a future menu screen, logged); pygame-ce for Retina output.
   - Earlier the same day: Glide preset, Two Clocks retune, display scaling, time-immune platforms, feature roadmap.
 - **Tests:** 1002 passing.
-- **Pushed:** up to the roadmap update before the lock-in; lock-in and HD frame committed locally.
-- **Next up:** Matt's play session (star chart routes, Two Clocks, the new node map and fullscreen, level_04 by hand) → Retina decision → M4 playtest (Mac testers).
+- **Pushed:** up to the roadmap update before the lock-in; later work committed locally.
+- **Next up:** Matt's play session (Two Clocks, the new node map and fullscreen, level_04 by hand) → menu + build screen (decide if the playtest needs it) → M4 playtest (Mac testers).

@@ -16,7 +16,7 @@ Always use the Conda base Python environment, never `/usr/bin/python3`. Run test
 - `src/` — game modules (physics, levels, rendering, systems)
 - `test_game.py` — test runner; discovers all tests in `tests/` (unittest, runs headless)
 - `qa_checklist.md` — manual QA checklist for playtesting
-- `requirements.txt` — Python dependencies (pygame)
+- `requirements.txt` — Python dependencies (pygame-ce, not plain pygame: the GPU window needs high-DPI; both install as `import pygame` and can't coexist)
 
 ## Automated QA Rules
 

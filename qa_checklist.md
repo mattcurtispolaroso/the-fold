@@ -369,3 +369,10 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Combat rooms show a third more width and never show past their edges
 - [ ] HUD pips, chrono bar, toasts and dilation status are in the right places and readable
 - [ ] Known limit: on Retina the picture is drawn at half the panel's resolution (pygame 2.6). Judge sharpness with that in mind
+
+### pygame-ce and full-window node map (2026-12-31)
+- [ ] The node map fills the window; no build list on it
+- [ ] On a Retina Mac the game is crisp (text edges, node rings), windowed and fullscreen
+- [ ] F11 / Alt+Enter still toggle fullscreen; closing the window quits; Esc twice quits
+- [ ] No tearing (vsync on); the log has no "vsync not enabled" warning
+- [ ] Built app: first launch can take ~30 s (Rosetta); later launches ~2 s
