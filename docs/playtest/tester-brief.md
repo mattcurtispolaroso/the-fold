@@ -14,6 +14,6 @@ Thanks for helping. You'll play an early version of a 2D platformer for about 30
 - **I won't help much.** If you ask a question, I'll probably ask what you think. I'll step in if you're truly stuck.
 - **Stop whenever you like.** Wanting to stop is useful too, so just tell me.
 
-**Controls:** they're on the start screen. F11 (or Alt+Enter) switches to fullscreen, and you can resize the window. Esc opens a menu during play and on the star chart: Resume, Build (the items you've picked) and Quit. On other screens, Esc twice quits.
+**Controls:** they're on the start screen. F11 (or Alt+Enter) switches to fullscreen, and you can resize the window. Esc opens the pause screen during play and on the star chart: it shows everything you've picked this run, with Resume and Quit. On other screens, Esc twice quits.
 
 With your permission, I'll record the screen and your voice. Only I will use the recording, and I'll delete it when I've finished my notes.

@@ -40,7 +40,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 | GPU renderer: parallax, lights, post stack, distortion, feel framework, particles. A software fallback is kept green. | Done |
 | Player animation: cut-out puppet (idle, walk, jump, land) | Done; arm pose approved 2026-12-31 |
 | Node map: full window, Bonestell Descent look after the mockup (placeholder) | Approved by Matt 2027-01-01 |
-| In-game menu (Esc): Resume / Build / Quit, blueprint build screen | Built 2027-01-01; design study done (`docs/art/menu-directions/`), recommended "Mission Hold" waiting for Matt's pick |
+| In-game menu (Esc): build-forward pause (approach E, Matt's pick from `docs/art/menu-directions/`): the whole build as plates beside Resume / Quit | Built 2027-01-01; look waiting for Matt's play |
 | Playtest build: developer keys off in the built app; app rebuilt 2027-01-01 | Waiting for Matt's run in the built app |
 | Room-turn presentation (the room turns, gravity always points down on screen) | Locked 2026-12-31 (Matt); V switch removed |
 | Jump feel | Glide locked 2026-12-31; presets and J switch removed |

@@ -14,6 +14,14 @@ Detail lives elsewhere:
 
 ---
 
+## 2027-01-01: Build-forward pause screen (menu approach E)
+
+**Built**
+- The pause screen is the run (Matt picked approach E from the study): title card, RESUME / QUIT on the left; on the right a stats line (depth, integrity, chrono, Fold stability) and every ability, modifier and artifact as a same-shaped plate, with rank as cyan rivets, ability keys and current costs, and all six modifier bays always shown (empty ones dashed).
+- The separate Build page and the BUILD item are gone (redundant); the unused column build panel drawing was removed.
+
+Tests: 1017.
+
 ## 2027-01-01: Menu design study
 
 **Built**

@@ -383,3 +383,9 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Build shows abilities with current costs, modifiers and artifacts; Esc or Enter goes back
 - [ ] Quit in the menu quits at once; on the start, reward, rest and end screens Esc still needs two presses (built app)
 - [ ] Holding a move key while resuming doesn't cause a jump or rotation nobody pressed
+
+### Build-forward pause screen (2027-01-01)
+- [ ] Esc shows the whole build at once: abilities with keys and current costs, six modifier bays (empty ones dashed), artifacts
+- [ ] Rank rivets match the rank shown on the reward screen
+- [ ] Stats line: depth, integrity, chrono (during play: current; on the star chart: the next room's full refill), Fold stability
+- [ ] Long descriptions cut to two lines with an ellipsis, never overflowing a plate
