@@ -80,6 +80,7 @@ from src.systems.world import StepEvents, World
 WIDTH, HEIGHT = SCREEN_WIDTH, SCREEN_HEIGHT    # UI frame: menus, HUD, overlays
 VIEW = (VIEW_WIDTH, VIEW_HEIGHT)              # world units the camera shows (scaled into the frame)
 FRAME_PER_UNIT = HEIGHT / VIEW_HEIGHT         # frame pixels per world unit
+OPAQUE_DEPTH = 24                             # bits per pixel for surfaces with no transparency
 JUMP_KEYS = (pygame.K_SPACE, pygame.K_UP, pygame.K_w)
 REWARD_KEYS = {pygame.K_1: 0, pygame.K_2: 1, pygame.K_3: 2, pygame.K_4: 3}
 REWARD_SKIP_KEYS = (pygame.K_s, pygame.K_0)
@@ -761,10 +762,12 @@ def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) 
     background = load_background(BASE_DIR, VIEW_WIDTH, VIEW_HEIGHT)   # world units, behind the room
     surfaces = {name: pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
                 for name in ("flash", "impact", "tint", "hud")}
-    surfaces["world"] = pygame.Surface(VIEW)     # software renderer draws the world here, then scales
+    # Opaque surfaces get a fixed 24-bit format: a plain Surface copies the window's format, which
+    # on macOS carries a junk alpha channel (the GPU then blended menus over black: far too dark).
+    surfaces["world"] = pygame.Surface(VIEW, 0, OPAQUE_DEPTH)   # software renderer draws the world here
     if background is not None:
         surfaces["background_frame"] = pygame.transform.smoothscale(background, (WIDTH, HEIGHT))
-    surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT))
+    surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT), 0, OPAQUE_DEPTH)
     gfx = Gfx(screen=display.frame, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
               small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), display=display)
     warm_node_map(WIDTH, HEIGHT)

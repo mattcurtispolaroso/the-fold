@@ -12,6 +12,10 @@ Follow the HD hand-drawn norm: a 1920×1080 16:9 reference frame, world units se
 | c. Native resolution | GPU buffers (parallax, lights, post, particles) sized to the window's letterbox; software path draws the 1920×1080 frame | `src/rendering/gpu/*`, `main.py` | Fullscreen sharp on Matt's Mac; both renderers green |
 | d. Rooms for the wider view | 7 puzzle rooms widened or framed so nothing past their walls shows; 8 combat rooms checked; app rebuilt | `levels/*.json`, tests | All solve tests green (human timing); Matt plays one run in the built app |
 
+**Found while building (2026-12-31), needs Matt:**
+- **Retina output (biggest remaining cause of softness).** Matt's screen is 3456×2234 physical pixels, but pygame 2.6 can't ask SDL for a high-DPI window, so the game draws at most 1728×1117 and macOS stretches it 2×. Options: (a) switch to pygame-ce (community fork; its `Window` API supports `allow_high_dpi` with OpenGL; a dependency change, ~1 session to port and test); (b) create the window through SDL directly with ctypes (fragile, ship-prep territory); (c) accept it for now. Recommendation: (a) at ship prep, or sooner if sharpness blocks playtest feedback. Conservative choice taken: (c).
+- **Native-size GPU buffers (task c) deferred until Retina is decided.** World buffers are 2133×1200 and menus 1920×1080, already above the largest drawable pygame gives on this Mac (1728×972 in fullscreen), so resizing them to the window changes nothing here. The resize hooks exist (parallax, lights, post); the light and distortion passes convert world units with the buffer size and need that mapping reworked when buffers stop matching the view.
+
 **Conservative choices made:**
 - **Exactly ×2.** Integer factor: platform speeds, level coordinates and collision boxes stay whole numbers, and the jump feel is provably unchanged. An odd factor (×1.8 to hit 1080 exactly) would break Two Clocks' timing.
 - **Camera keeps today's world height (1200 units after ×2).** Same vertical framing and player size on screen; 16:9 only adds width. A zoom change is a separate decision.

@@ -16,6 +16,7 @@ from src.rendering.gpu.feel import Feel
 from src.rendering.interpolation import RenderInterpolator
 from src.rendering.build_panel import NodeMapInfo
 from src.rendering.loader import load_font
+from src.rendering import bonestell
 from src.rendering.star_chart import CHART_RECT, describe_node, draw_node_map, node_xy
 from src.rendering.vfx import ParticlePool
 from src.systems.events import EventBus
@@ -71,7 +72,7 @@ def _finish_node(game: tuple) -> None:
 
 
 class TestDrawing(unittest.TestCase):
-    """The screen draws in every situation and fits the 800×600 menu."""
+    """The screen draws in every situation and fits the 1920×1080 frame."""
 
     def _draw(self, rs: object, lane: int | None) -> pygame.Surface:
         surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT))
@@ -97,7 +98,8 @@ class TestDrawing(unittest.TestCase):
         world, _, _, _ = _game()
         surf = self._draw(world.run_state, 2)
         x, y = node_xy(CHART_RECT, 0, 2)
-        ring = [surf.get_at((x + dx, y)) for dx in range(-20, 21)]
+        reach = bonestell.NODE_R + 20
+        ring = [surf.get_at((x + dx, y)) for dx in range(-reach, reach + 1)]
         self.assertTrue(any(tuple(p)[:3] == _SELECTED_RGB for p in ring))
 
     def test_nodes_sit_inside_the_chart(self) -> None:

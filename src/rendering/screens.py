@@ -3,6 +3,7 @@
 Split out of hud.py (which keeps the in-game HUD and overlays). Every function
 is a pure draw: it reads state and renders, never mutates it. These run on the
 software path; the GPU path uploads the same surface as a fullscreen quad.
+Layout numbers are 1920×1080 frame pixels.
 """
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ _STAT_COLOR = (160, 160, 180)
 _BEST_COLOR = (70, 80, 100)           # all-time line on death / win screens
 _START_BEST_COLOR = (50, 60, 80)      # all-time line on the start screen
 _PROMPT_COLOR = (80, 100, 140)
-_STAT_LINE_STEP = 40
+_STAT_LINE_STEP = 72
 
 
 def _blit_centered(screen: pygame.Surface, surf: pygame.Surface, cx: int, y: int) -> None:
@@ -63,12 +64,12 @@ def draw_start_screen(
     screen.fill((0, 0, 0))
     cx = screen_width // 2
     cy = screen_height // 2
-    _draw_text(screen, font, "THE FOLD", _TITLE_COLOR, cx, cy - 60)
+    _draw_text(screen, font, "THE FOLD", _TITLE_COLOR, cx, cy - 108)
     _draw_text(screen, font, "Press ENTER to begin", (120, 140, 180), cx, cy)
     _draw_text(screen, font,
                "Move: A/D   Jump: Space   Rotate gravity: R   Time Dilation: E",
-               (60, 75, 95), cx, cy + 46)
-    _draw_all_time_best(screen, font, meta, cx, cy + 80, _START_BEST_COLOR)
+               (60, 75, 95), cx, cy + 83)
+    _draw_all_time_best(screen, font, meta, cx, cy + 144, _START_BEST_COLOR)
 
 
 def draw_reward_screen(
@@ -83,18 +84,18 @@ def draw_reward_screen(
     """Draw the pick-1-of-N reward screen after a combat room or white hole."""
     screen.fill((0, 0, 0))
     cx = screen_width // 2
-    _draw_text(screen, font, "CHOOSE YOUR REWARD", _TITLE_COLOR, cx, 60)
+    _draw_text(screen, font, "CHOOSE YOUR REWARD", _TITLE_COLOR, cx, 108)
     if at_modifier_cap:
         _draw_text(screen, font, "MODIFIER CAP REACHED — OLDEST WILL BE DROPPED",
-                   (220, 160, 60), cx, 100)
-    y = 155
+                   (220, 160, 60), cx, 180)
+    y = 279
     for i, offer in enumerate(offers):
         header, name_color, desc, desc_color = _offer_lines(offer, i + 1, fold_stability)
         _draw_text(screen, font, header, name_color, cx, y)
-        y += 28
+        y += 50
         _draw_text(screen, font, desc, desc_color, cx, y)
-        y += 40
-    _draw_text(screen, font, "  S. Skip — take nothing", (80, 100, 140), cx, y + 10)
+        y += 72
+    _draw_text(screen, font, "  S. Skip — take nothing", (80, 100, 140), cx, y + 18)
 
 
 def _offer_lines(offer: object, key: int, fold_stability: float) -> tuple[str, tuple, str, tuple]:
@@ -143,7 +144,7 @@ def draw_hole_screen(
         lines = ["BLACK HOLE",
                  f"ANCHOR DESTABILISED  −{C.BLACK_HOLE_STABILITY_COST:.0f} STABILITY"]
     for j, text in enumerate(lines):
-        _draw_text(screen, font, text, color, cx, cy - 20 + j * 50)
+        _draw_text(screen, font, text, color, cx, cy - 36 + j * 90)
 
 
 def draw_rest_screen(
@@ -157,10 +158,10 @@ def draw_rest_screen(
     """Draw the rest point screen: how much integrity came back."""
     screen.fill((0, 0, 0))
     cx, cy = screen_width // 2, screen_height // 2
-    _draw_text(screen, font, "REST POINT", _TITLE_COLOR, cx, cy - 70)
+    _draw_text(screen, font, "REST POINT", _TITLE_COLOR, cx, cy - 126)
     gained = f"Integrity +{healed}" if healed > 0 else "Integrity already full"
-    _draw_text(screen, font, f"{gained}   ({integrity}/{C.ANCHOR_INTEGRITY_MAX})", _STAT_COLOR, cx, cy - 10)
-    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 60)
+    _draw_text(screen, font, f"{gained}   ({integrity}/{C.ANCHOR_INTEGRITY_MAX})", _STAT_COLOR, cx, cy - 18)
+    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 108)
 
 
 def draw_death_screen(
@@ -174,13 +175,13 @@ def draw_death_screen(
     """Draw the end-of-run death screen with stats and all-time bests."""
     screen.fill((0, 0, 0))
     cx, cy = screen_width // 2, screen_height // 2
-    _draw_text(screen, font, "RUN OVER", (220, 80, 80), cx, cy - 110)
+    _draw_text(screen, font, "RUN OVER", (220, 80, 80), cx, cy - 198)
     cause = getattr(run_state, "last_death_cause", "")
     if cause:
-        _draw_text(screen, font, f"Cause: {cause}", (200, 100, 100), cx, cy - 60)
-    _draw_run_stats(screen, font, run_state, cx, cy + 10)
-    _draw_all_time_best(screen, font, meta, cx, cy + 140, _BEST_COLOR, prefix="All time — ")
-    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 190)
+        _draw_text(screen, font, f"Cause: {cause}", (200, 100, 100), cx, cy - 108)
+    _draw_run_stats(screen, font, run_state, cx, cy + 18)
+    _draw_all_time_best(screen, font, meta, cx, cy + 252, _BEST_COLOR, prefix="All time — ")
+    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 342)
 
 
 def draw_win_screen(
@@ -194,7 +195,7 @@ def draw_win_screen(
     """Draw the win screen shown when the singularity node is reached."""
     screen.fill((0, 0, 0))
     cx, cy = screen_width // 2, screen_height // 2
-    _draw_text(screen, font, "THE FOLD HOLDS", (200, 220, 100), cx, cy - 90)
-    _draw_run_stats(screen, font, run_state, cx, cy - 20)
-    _draw_all_time_best(screen, font, meta, cx, cy + 120, _BEST_COLOR, prefix="All time — ")
-    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 170)
+    _draw_text(screen, font, "THE FOLD HOLDS", (200, 220, 100), cx, cy - 162)
+    _draw_run_stats(screen, font, run_state, cx, cy - 36)
+    _draw_all_time_best(screen, font, meta, cx, cy + 216, _BEST_COLOR, prefix="All time — ")
+    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 306)

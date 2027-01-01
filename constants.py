@@ -9,12 +9,12 @@ Import from here — never hardcode numeric values in logic files.
 # UNITS ARE NOT PIXELS: the camera shows VIEW_WIDTH × VIEW_HEIGHT world units, and
 # the renderer maps them onto whatever pixels the frame has.
 WORLD_SCALE: int = 2                  # world units per original unit (tools/scale_levels.py, golden test)
-VIEW_WIDTH: int = 1600                # world units the camera shows across
-VIEW_HEIGHT: int = 1200               # world units the camera shows top to bottom
+VIEW_WIDTH: int = 2133                # world units the camera shows across (16:9 of the height)
+VIEW_HEIGHT: int = 1200               # world units the camera shows top to bottom (today's framing)
 
-# --- Display (UI frame: menus, HUD; the world is scaled into it) ---
-SCREEN_WIDTH: int = 800
-SCREEN_HEIGHT: int = 600
+# --- Display (UI frame: menus and HUD are laid out at 1920×1080, the HD reference; the world is scaled into it) ---
+SCREEN_WIDTH: int = 1920
+SCREEN_HEIGHT: int = 1080
 FPS: int = 60
 PHYSICS_DT: float = 1.0 / FPS  # fixed physics timestep (seconds per step)
 
@@ -57,11 +57,11 @@ ROTATION_BLOCKED_SHAKE_DURATION: float = 0.08
 # --- Frame pacing & render interpolation (Engine Session 2) ---
 VSYNC_ENABLED: bool = True        # GPU path: sync to the display (falls back if unsupported)
 
-# --- Display scaling: the 800×600 frame is scaled into any window, letterboxed to 4:3 ---
+# --- Display scaling: the 1920×1080 frame is scaled into any window, letterboxed to 16:9 ---
 DISPLAY_START_HEIGHT_FRACTION: float = 0.85   # starting window uses at most this much of the desktop height...
 DISPLAY_START_WIDTH_FRACTION: float = 0.90    # ...and this much of its width
-DISPLAY_SCALE_STEP: float = 0.25              # starting scale rounds down to a multiple of this
-DISPLAY_MIN_SCALE: float = 1.0                # never open smaller than 800×600
+DISPLAY_SCALE_STEP: float = 0.125             # starting scale rounds down to a multiple of this
+DISPLAY_MIN_SCALE: float = 0.5                # never open smaller than half the frame (960×540)
 DISPLAY_BAR_COLOR: tuple[int, int, int] = (0, 0, 0)   # letterbox bars
 MAX_RENDER_FPS: int = 240         # render-loop cap; physics stays at FPS (60 Hz) regardless
 TELEPORT_SNAP_PX: float = 600.0   # world units: a per-step move larger than this is a teleport: don't lerp
@@ -435,17 +435,17 @@ BLACK_HOLE_STABILITY_COST: float = 10.0      # fold_stability lost on black hole
 HOLE_ENCOUNTER_PHASE1_DURATION: float = 1.5  # seconds showing "ENTERING THE ANOMALY..."
 HOLE_ENCOUNTER_PHASE2_DURATION: float = 2.0  # seconds showing the outcome
 
-# --- HUD Layout ---
-HUD_PIP_SIZE: int = 16               # integrity pip square size (px)
-HUD_PIP_GAP: int = 5                 # gap between pips
-HUD_PIP_X: int = 14                  # pip row left edge
-HUD_PIP_Y: int = 14                  # pip row top edge
-HUD_CHRONO_SEG_W: int = 16           # chrono segment width
-HUD_CHRONO_SEG_H: int = 8            # chrono segment height
-HUD_CHRONO_SEG_GAP: int = 2          # gap between segments
+# --- HUD Layout (1920×1080 frame pixels) ---
+HUD_PIP_SIZE: int = 29               # integrity pip square size (px)
+HUD_PIP_GAP: int = 9                 # gap between pips
+HUD_PIP_X: int = 25                  # pip row left edge
+HUD_PIP_Y: int = 25                  # pip row top edge
+HUD_CHRONO_SEG_W: int = 29           # chrono segment width
+HUD_CHRONO_SEG_H: int = 14            # chrono segment height
+HUD_CHRONO_SEG_GAP: int = 4          # gap between segments
 HUD_CHRONO_SEG_COUNT: int = 10       # total segments
-HUD_CHRONO_X: int = 14               # chrono bar left edge
-HUD_CHRONO_BOTTOM_OFFSET: int = 36   # pixels from screen bottom
+HUD_CHRONO_X: int = 25               # chrono bar left edge
+HUD_CHRONO_BOTTOM_OFFSET: int = 65   # pixels from screen bottom
 HUD_COLOR_PIP_FULL: tuple = (210, 160, 50)    # amber
 HUD_COLOR_PIP_LOST: tuple = (45, 33, 14)      # dark amber
 HUD_COLOR_PIP_ZERO: tuple = (140, 28, 28)     # danger red
@@ -483,5 +483,5 @@ PARTICLE_GLOW_CORE: float = 0.25 # fraction of radius a glow particle keeps at f
 
 # --- Font ---
 FONT_PATH: str = "assets/fonts/main_font.ttf"
-FONT_SIZE: int = 28
-SMALL_FONT_SIZE: int = 20   # node map build panel and descriptions
+FONT_SIZE: int = 50
+SMALL_FONT_SIZE: int = 36   # node map build panel and descriptions

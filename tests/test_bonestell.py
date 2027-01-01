@@ -109,9 +109,10 @@ class TestArcs(unittest.TestCase):
         self.assertEqual(pts[0], (10, 200))
         self.assertEqual(pts[-1], (40, 100))
 
-    def test_bows_sideways(self) -> None:
-        pts = bonestell.arc_points((100, 300), (100, 100))
-        self.assertGreater(max(abs(x - 100) for x, _ in pts), 10)
+    def test_lifts_like_a_trajectory(self) -> None:
+        """A level arc rises above the straight line at its middle (mockup: quadratic lift)."""
+        pts = bonestell.arc_points((100, 300), (400, 300))
+        self.assertLess(min(y for _, y in pts), 300 - 10)
 
     def test_zero_length_is_safe(self) -> None:
         self.assertEqual(len(bonestell.arc_points((5, 5), (5, 5))), 2)

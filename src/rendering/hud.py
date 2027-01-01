@@ -75,20 +75,20 @@ def draw_debug_overlay(
         player.player_w, player.player_h,
     )
     corners = [view.point(*c, size) for c in (dr.topleft, dr.topright, dr.bottomright, dr.bottomleft)]
-    pygame.draw.polygon(screen, (255, 0, 0), [(x * k, y * k) for x, y in corners], 2)
+    pygame.draw.polygon(screen, (255, 0, 0), [(x * k, y * k) for x, y in corners], 4)
     cx, cy = view.point(player.px + ox, player.py + oy, size)
-    pygame.draw.circle(screen, (0, 255, 0), (int(cx * k), int(cy * k)), 4)
+    pygame.draw.circle(screen, (0, 255, 0), (int(cx * k), int(cy * k)), 7)
     cr_pct = player.chrono_reserve / C.CHRONO_RESERVE_MAX
-    pygame.draw.rect(screen, (40, 40, 60), (10, screen_height - 30, 200, 14))
-    pygame.draw.rect(screen, (80, 180, 255), (10, screen_height - 30, int(200 * cr_pct), 14))
+    pygame.draw.rect(screen, (40, 40, 60), (18, screen_height - 54, 360, 25))
+    pygame.draw.rect(screen, (80, 180, 255), (18, screen_height - 54, int(360 * cr_pct), 25))
     cr_surf = font.render(
         f"CR {player.chrono_reserve:.0f}  [Q drain]", True, (160, 200, 255),
     )
-    screen.blit(cr_surf, (220, screen_height - 40))
+    screen.blit(cr_surf, (396, screen_height - 72))
     ai_surf = font.render(
         f"AI {player.anchor_integrity}/{C.ANCHOR_INTEGRITY_MAX}", True, (255, 180, 80),
     )
-    screen.blit(ai_surf, (10, screen_height - 60))
+    screen.blit(ai_surf, (18, screen_height - 108))
 
 
 def draw_flash_overlay(
@@ -120,9 +120,9 @@ def draw_impact_flash(
 def draw_toast(screen: pygame.Surface, font: pygame.font.Font, text: str) -> None:
     """A short message near the top centre (development switches)."""
     label = font.render(text, True, (255, 220, 120))
-    box = label.get_rect(midtop=(screen.get_width() // 2, C.HUD_PIP_Y + 40)).inflate(24, 14)
+    box = label.get_rect(midtop=(screen.get_width() // 2, C.HUD_PIP_Y + 72)).inflate(43, 25)
     pygame.draw.rect(screen, (10, 14, 22), box)
-    pygame.draw.rect(screen, (255, 220, 120), box, 1)
+    pygame.draw.rect(screen, (255, 220, 120), box, 2)
     screen.blit(label, label.get_rect(center=box.center))
 
 
@@ -179,7 +179,7 @@ def _draw_chrono_bar(
         pygame.draw.rect(screen, color, (x, y, C.HUD_CHRONO_SEG_W, C.HUD_CHRONO_SEG_H))
         x += C.HUD_CHRONO_SEG_W + C.HUD_CHRONO_SEG_GAP
     label = font.render("CHRONO", True, (80, 60, 20))
-    screen.blit(label, (x + 4, y - 2))
+    screen.blit(label, (x + 7, y - 4))
 
 
 def _draw_dilation_status(
@@ -197,7 +197,7 @@ def _draw_dilation_status(
     else:
         return
     surf = font.render(text, True, color)
-    screen.blit(surf, (screen_width // 2 - surf.get_width() // 2, screen_height - 52))
+    screen.blit(surf, (screen_width // 2 - surf.get_width() // 2, screen_height - 94))
 
 
 def _draw_anomaly_label(

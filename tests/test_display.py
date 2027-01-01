@@ -1,4 +1,4 @@
-"""Display scaling: the 800×600 frame fits any window, letterboxed to 4:3, and F11 / Alt+Enter toggle fullscreen."""
+"""Display scaling: the 1920×1080 frame fits any window, letterboxed to 16:9, and F11 / Alt+Enter toggle fullscreen."""
 from __future__ import annotations
 
 import unittest
@@ -20,21 +20,21 @@ class TestLetterbox(unittest.TestCase):
     """The frame fills as much of the window as it can without changing shape."""
 
     def test_native_size_is_exact(self) -> None:
-        self.assertEqual(tuple(letterbox(LOGICAL, LOGICAL)), (0, 0, 800, 600))
+        self.assertEqual(tuple(letterbox(LOGICAL, LOGICAL)), (0, 0, 1920, 1080))
 
     def test_wide_window_gets_bars_left_and_right(self) -> None:
-        r = letterbox((1400, 700), LOGICAL)
-        self.assertEqual((r.height, r.y), (700, 0))
-        self.assertEqual(r.x, (1400 - r.width) // 2)
+        r = letterbox((2560, 1080), LOGICAL)
+        self.assertEqual((r.width, r.height, r.x, r.y), (1920, 1080, 320, 0))
 
-    def test_tall_window_gets_bars_top_and_bottom(self) -> None:
-        r = letterbox((1000, 1000), LOGICAL)
-        self.assertEqual((r.width, r.x, r.height, r.y), (1000, 0, 750, 125))
+    def test_mac_screen_gets_thin_bars_top_and_bottom(self) -> None:
+        """16:10 (1728×1117, a 16-inch MacBook) keeps the full width."""
+        r = letterbox((1728, 1117), LOGICAL)
+        self.assertEqual((r.width, r.x, r.height, r.y), (1728, 0, 972, 72))
 
-    def test_shape_is_always_four_by_three(self) -> None:
+    def test_shape_is_always_sixteen_by_nine(self) -> None:
         for window in ((1728, 1084), (1496, 935), (1024, 768), (3000, 1000), (640, 2000)):
             r = letterbox(window, LOGICAL)
-            self.assertLessEqual(abs(r.width * 3 - r.height * 4), 4, window)
+            self.assertLessEqual(abs(r.width * 9 - r.height * 16), 16, window)
             self.assertTrue(pygame.Rect(0, 0, *window).contains(r), window)
 
     def test_degenerate_window_is_safe(self) -> None:
@@ -45,11 +45,11 @@ class TestLetterbox(unittest.TestCase):
 
 
 class TestStartingSize(unittest.TestCase):
-    """The window opens as big as the desktop comfortably allows, in 0.25 steps, never below 1×."""
+    """The window opens as big as the desktop comfortably allows, in 1/8 steps, never below half size."""
 
     def test_common_desktops(self) -> None:
-        cases = {(1440, 900): (1000, 750), (1920, 1080): (1200, 900), (2560, 1440): (1600, 1200),
-                 (1280, 720): (800, 600), (640, 480): (800, 600)}
+        cases = {(1440, 900): (1200, 675), (1920, 1080): (1440, 810), (2560, 1440): (2160, 1215),
+                 (1728, 1117): (1440, 810), (640, 480): (960, 540)}
         for desktop, expected in cases.items():
             self.assertEqual(starting_window_size(desktop, LOGICAL), expected, desktop)
 
@@ -63,13 +63,13 @@ class TestSoftwarePresent(unittest.TestCase):
 
     def test_scaled_with_bars(self) -> None:
         display = Display(LOGICAL)
-        display.on_resize((1400, 700))
+        display.on_resize((2560, 1080))
         display.frame.fill((200, 30, 30))
-        window = pygame.Surface((1400, 700))
+        window = pygame.Surface((2560, 1080))
         window.fill((255, 255, 255))
         display.present_software(window)
-        self.assertEqual(tuple(window.get_at((10, 350)))[:3], C.DISPLAY_BAR_COLOR)
-        self.assertEqual(tuple(window.get_at((700, 350)))[:3], (200, 30, 30))
+        self.assertEqual(tuple(window.get_at((10, 540)))[:3], C.DISPLAY_BAR_COLOR)
+        self.assertEqual(tuple(window.get_at((1280, 540)))[:3], (200, 30, 30))
 
     def test_native_is_a_plain_copy(self) -> None:
         display = Display(LOGICAL)
