@@ -56,13 +56,14 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 **Approved exception (2026-12-31, Matt):** a placeholder node map look. Matt picked direction 01, Bonestell Descent, from the design exploration, and asked for it to be built next. Built the same day (`src/rendering/bonestell.py`). The other directions are filed in `docs/art/node-map-directions/` to resume later.
 
+**Approved exception (2026-12-31, Matt):** time-immune platforms are the next Claude session ("add this to the next session"). They don't depend on the play session answers.
+
 ## This sprint (max 3 tasks)
 
 - [ ] **1. Matt's play session (one sitting, about an hour, from source: `python main.py`).** Everything built in December waits on this. Play two or three full runs and decide:
   - **Jump preset:** Today, Gentle, Middle or Snappy (J switches while playing).
   - **Decision 13:** does the room turn or the player (V switches)?
   - **G1 star chart:** is choosing a route interesting? Do you take holes on purpose? Keep or change the defaults in `constants.py` ("Star chart routes", "Rest points").
-  - **Hole odds:** should holes be riskier? Today the average hole is worth +2.5 stability (see Decisions needed).
   - **Node map look:** approve the Bonestell Descent placeholder or ask for changes.
   - **Jump arms:** approve style B (`assets/data/animations/player_puppet.json`) or ask for another.
 
@@ -70,7 +71,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 - [ ] **2. Lock-in session (Claude, after task 1).** Apply every answer in one go:
   - make the chosen preset the default and remove the J switch; apply any level edits Matt approves (if Snappy: The Overhang needs an edit or a shorter rotation cooldown);
   - room turns: remove the V switch and update Core Mechanic 2 in `CLAUDE.md`; player turns: delete `src/rendering/room_view.py` and its tests;
-  - any hole, route or rest tuning in `constants.py`;
+  - any route or rest tuning in `constants.py` (hole tuning is postponed, see Later);
   - node map or arm pose changes.
 
   Done = all switches gone, all 14 rooms solvable (solve tests green), full suite green.
@@ -78,17 +79,49 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 
 ## Up next (in order)
 
+0. **Time-immune platforms (next Claude session, approved exception).** A per-platform JSON flag (`"time_immune": true`) for moving platforms that Time Dilation can't freeze, with a clear, consistent visual marker (same look everywhere, so the Physics Rule holds). Reference: Braid's objects that ignore rewind. Includes one small authored anomaly room built around the idea, with its scripted solve test and rotated-copy check. Done = flag works in both renderers, the marker reads at a glance, the new room's solve test passes, full suite green. About 1 session.
 1. **Display scaling (suggested 2026-12-31; needs Matt's go).** Matt: "the screen is too small." The window is a fixed 800×600 with no scaling, though the standing decision says the 800×600 frame is upscaled to the display. Scale the finished frame to fill a resizable window or fullscreen (F11 / Alt+Enter), letterboxed to keep 4:3, in both renderers. Game logic, levels and tests stay at 800×600. About 1 session; can run before or after the lock-in. It doesn't settle Art Bible conflict 3 (1920×1080 internal).
 2. **Windows smoke test.** The GitHub Actions workflow (`.github/workflows/build-windows.yml`) is committed but not pushed. Push, start it from the Actions tab, then run the `.exe` on a real PC before testers see it.
 3. **M4 playtest run.** Kit: `docs/playtest/` (`run-guide.md`, `tester-brief.md`, `observation-sheet.md`). 2–3 external testers on a built `.app`/`.exe`. Done = notes in `docs/`, go / redesign / cut decision logged in `CHANGELOG.md`.
 
 ## After the M4 gate (only on a logged "go", in order)
 
-1. **Time-immune platforms.** A per-platform flag for movers that Time Dilation can't freeze, with a clear visual marker. Reference: Braid's objects that ignore rewind.
-2. **More anomaly rooms:** 6 → 15–20, following the Puzzle Room Rules in `CLAUDE.md`.
-   - Test whether rotating a room 90° preserves its solution. If it does, use rotations as cheap variety.
-   - Never assume a mirrored room works: R only turns gravity counter-clockwise.
-3. **Enemy spawn slots in combat rooms.** Levels mark slots with allowed enemy types; the run seed fills them from a difficulty budget set by node position.
+Order set by Matt on 2026-12-31. Estimates are ~3 hr sessions.
+
+### 1. Content (G6), ~10–14 sessions, can interleave with 2 and 3
+
+- [ ] **6a. Anomaly rooms 6 → 15–20**, about 3 rooms per session (~4 sessions). Puzzle Room Rules in `CLAUDE.md` apply: one idea per room, one intended solution, a scripted solve test, no random enemies. Ideas to draw from: time-immune platforms, dilation timing, rotation order, gravity zones, crushing hazards. Done = each new room has a passing solve test and the picker still never repeats a room while unused ones remain.
+- [ ] **6b. Rotated rooms as variety** (1 session). Test whether each room rotated 90° still passes its solve test; add the ones that do to the picker. Never assume a mirrored copy works (R only turns counter-clockwise). Done = a list of which rooms rotate, with tests for each rotated copy used.
+- [ ] **6c. Enemy spawn slots** (2 sessions). Combat levels mark slots (position, allowed enemy types); the run seed fills them from a difficulty budget set by depth. Today's fixed enemies become slots. Done = same seed gives the same enemies, budget rises with depth, no enemy ever spawns off a slot, determinism tests green.
+- [ ] **6d. More combat rooms** (2–3 sessions). 8 → 12–16 so a run rarely repeats one. Done = `COMBAT_LEVELS_PER_TIER` pools widened, each room reachable in play, solve tests green.
+- [ ] **6e. Second biome** (2–3 sessions, needs Matt's art direction first). A new backdrop and tile set for the back half of the run. Done = depths 5–8 use the new biome in both renderers.
+
+### 2. Meta-progression that matters (G7), ~4–5 sessions
+
+Today `save.json` only keeps stats (runs, wins, best stability, best depth), and every item has an `unlocked_by` field that is always null.
+
+- [ ] **7a. Unlocks into the item pool** (2 sessions). Some items start locked; conditions live in the item JSON (`unlocked_by`: e.g. "reach depth 5", "win a run", "enter 3 holes"). Offers only draw from unlocked items. The run-over screen announces new unlocks. Save version 1 → 2 with migration so old saves keep their stats. Done = a fresh save offers only the starter pool, meeting a condition unlocks the item for the next run, old saves load.
+- [ ] **7b. Run history and the Fold Watch across runs** (1 session). A records screen from the start menu: past runs, best depth, how each ended. Done = screen shows the last 10 runs, persists across launches.
+- [ ] **7c. Codex** (1–2 sessions, text from Matt). Entries appear as you first meet enemies, holes, items and rooms, with short Rovelli-flavoured notes. Done = entries unlock on first encounter and persist.
+- Decided (Matt, 2026-12-31): unlocks give new options only, never permanent power, so the physics stays the same every run.
+
+### 3. Singularity pressure v2 (proposed 2026-12-31, ~2–3 sessions)
+
+Matt: powers should weaken in every room as the run nears the singularity. Much of this already exists: `singularity_pressure` (0 at the first node, 1 at the last) cuts chrono regen to 33%, doubles Time Dilation's cost, raises gravity to 1.5×, and limits rest heals late. v2 makes it a designed, visible system:
+
+- [ ] **Pressure curve as data.** A per-depth table in `constants.py` instead of a straight line, so the early run feels expansive and the last two depths feel desperate.
+- [ ] **More levers.** Time Dilation lasts less, gravity rotation costs more, off-default gravity drains faster. Every future ability gets a pressure factor by default, so new abilities inherit the rule.
+- [ ] **Make it felt and seen.** Powers visibly weaker (shorter dilation ripple, strained rotation), and the node map shows how strong powers will be at the next depth. Fixed by depth and always shown, never random, so the Physics Rule holds.
+- [ ] **Solve tests at full pressure.** Gap found 2026-12-31: solve tests run at pressure 0, but late rooms play at 1.5× gravity. Every room that can appear late must pass at the pressure it can appear at.
+- Done = curve and levers tunable in one place, every room's solve test passes at its worst-case pressure, Matt confirms late runs feel constrained.
+- The singularity node itself (pressure at its peak) could later get a dedicated finale room; parked.
+
+### Later (postponed by Matt 2026-12-31, not ordered yet)
+
+- **Merchant and run currency.** Earn currency through risk, spend on items or healing. Wanted, later in the roadmap.
+- **Abilities 2 and 3 + the ultimate** (Gravity Anchor, Fold Burst, Dead Reckoning). Open question first: can the player ever defeat an enemy? Risk: new abilities may open shortcuts in puzzle rooms built before them (solve tests prove the intended solution works, not that nothing else does), so recheck every room when they land.
+- **Readable holes and hole odds.** Matt isn't sure how to handle holes yet. The odds finding stays in Decisions needed.
+- **First-run teaching** (one of the last modules). Build it once the game's end state is known, so we know how much to show and how much to leave for players to discover.
 
 Audio v1 and rewind also sit behind the gate.
 
@@ -96,7 +129,7 @@ Audio v1 and rewind also sit behind the gate.
 
 - **Jump preset:** Today, Gentle, Middle or Snappy (sprint task 1).
 - **13. Room turns or player turns** (sprint task 1). Matt leans toward the room turning with the background still.
-- **Hole odds (found 2026-12-31).** Holes are a good bet, not a risk. The average hole gains +2.5 stability (50% × +15, 50% × −10); a white hole fully heals and a black one costs 1 integrity and never drops you below 1. So the smart play is to enter every hole. Simplest lever: `BLACK_HOLE_STABILITY_COST` 10 → 15 makes holes break-even. Other levers: `WHITE_HOLE_STABILITY_RESTORE`, `RUN_MAP_WHITE_HOLE_CHANCE`, `INTEGRITY_FLOOR_BETWEEN_ROOMS`.
+- **Hole odds (found 2026-12-31; postponed by Matt the same day).** Holes are a good bet, not a risk. The average hole gains +2.5 stability (50% × +15, 50% × −10); a white hole fully heals and a black one costs 1 integrity and never drops you below 1. So the smart play is to enter every hole. Simplest lever: `BLACK_HOLE_STABILITY_COST` 10 → 15 makes holes break-even. Other levers: `WHITE_HOLE_STABILITY_RESTORE`, `RUN_MAP_WHITE_HOLE_CHANCE`, `INTEGRITY_FLOOR_BETWEEN_ROOMS`.
 - **Display scaling** (Up next 1): go or not.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
@@ -131,6 +164,7 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
   - White holes restore 3 integrity; black holes take 1 but never below 1.
   - Crushing costs 1 integrity, like a fall.
   - Death costs 15 fold stability, black holes −10, white holes +15.
+- **Meta-progression:** unlocks add new options (items into the pool, Codex), never permanent power (decided 2026-12-31).
 - **Spawns:** the player always starts resting on the surface the starting gravity points at. A "start falling" opt-out for narrative levels is not built.
 - **Refused rotation:** no cost plus a tiny shake.
 - **Controls:** Space/Up/W jump in every orientation in player-turn mode. The room-turn prototype removes the Up/W overlap.
@@ -156,6 +190,7 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
   - `src/rendering/camera.py` is 324 lines (over the 300 cap).
   - `main.py` is 728 lines: allowed as orchestrator, but it still holds some flow logic.
 - **Unused imports** in 8 untouched modules. Harmless; one-minute cleanup in a refactor session.
+- **Solve tests ignore singularity pressure.** They run at pressure 0, but rooms late in a run play at up to 1.5× gravity. Fixed as part of Singularity pressure v2.
 - **`dist/` app was rebuilt 2026-12-31** before the node map look. Rebuild after the lock-in (sprint task 3).
 - **Built app writes its save and logs inside the `.app`.** Fine for testers; fixed in pre-ship work.
 
@@ -210,4 +245,5 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
   - Earlier the same day: G1 star chart routes, health carry-over, agent docs.
 - **Tests:** 974 passing.
 - **Not pushed:** 6 commits, including the Windows workflow.
-- **Next up:** Matt's play session → lock-in → rebuild and play the app → Windows smoke test → M4 playtest. Display scaling can slot in any time Matt says go.
+  - In-game feature roadmap set by Matt: time-immune platforms next; after the gate, content → meta-progression → singularity pressure v2; merchant, abilities, holes and teaching postponed.
+- **Next up:** time-immune platforms (Claude). Matt's play session → lock-in → rebuild and play the app → Windows smoke test → M4 playtest. Display scaling can slot in any time Matt says go.
