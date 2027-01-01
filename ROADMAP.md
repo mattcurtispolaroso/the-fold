@@ -64,7 +64,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 ## This sprint (max 3 tasks)
 
 - [ ] **1. Matt's play session (one sitting, about an hour, from source: `python main.py`).** Everything built in December waits on this. Play two or three full runs and decide:
-  - **Jump preset:** Today, Gentle, Middle or Snappy (J switches while playing).
+  - **Jump preset:** Today, Glide, Gentle, Middle or Snappy (J switches while playing). Glide added 2026-12-31 at Matt's request: between Today and Gentle, ~1.48 s air time, same height.
   - ~~**Decision 13:**~~ **Answered 2026-12-31: the room turns.**
   - **G1 star chart:** is choosing a route interesting? Do you take holes on purpose? Keep or change the defaults in `constants.py` ("Star chart routes", "Rest points").
   - **Node map look:** answered 2026-12-31: not approved. It looks much worse than the mockup. Cause and fix in Up next ("Sharp rendering").
@@ -138,7 +138,7 @@ Audio v1 and rewind also sit behind the gate.
 
 ## Decisions needed from Matt
 
-- **Jump preset:** Today, Gentle, Middle or Snappy (sprint task 1).
+- **Jump preset:** Today, Glide, Gentle, Middle or Snappy (sprint task 1).
 - **Hole odds (found 2026-12-31; postponed by Matt the same day).** Holes are a good bet, not a risk. The average hole gains +2.5 stability (50% × +15, 50% × −10); a white hole fully heals and a black one costs 1 integrity and never drops you below 1. So the smart play is to enter every hole. Simplest lever: `BLACK_HOLE_STABILITY_COST` 10 → 15 makes holes break-even. Other levers: `WHITE_HOLE_STABILITY_RESTORE`, `RUN_MAP_WHITE_HOLE_CHANCE`, `INTEGRITY_FLOOR_BETWEEN_ROOMS`.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.

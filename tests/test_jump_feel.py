@@ -133,14 +133,14 @@ class TestPresets(unittest.TestCase):
                          (C.GRAVITY_STRENGTH, C.JUMP_SPEED, C.MAX_MOVE_SPEED, C.HARD_LAND_VELOCITY))
 
     def test_cycle_visits_all_and_wraps(self) -> None:
-        """Four presses come back to the start."""
-        names = [feel_presets.cycle().name for _ in range(4)]
-        self.assertEqual(names, ["Gentle", "Middle", "Snappy", "Today"])
+        """Five presses come back to the start."""
+        names = [feel_presets.cycle().name for _ in range(5)]
+        self.assertEqual(names, ["Glide", "Gentle", "Middle", "Snappy", "Today"])
 
     def test_same_jump_height_less_air_time(self) -> None:
         """Heights stay within 5% of today's; air time steps down as specified."""
         height, _ = _jump(_world("level_02"), 999)
-        for name, seconds in (("Today", 1.65), ("Gentle", 1.3), ("Middle", 1.1), ("Snappy", 0.9)):
+        for name, seconds in (("Today", 1.65), ("Glide", 1.48), ("Gentle", 1.3), ("Middle", 1.1), ("Snappy", 0.9)):
             with self.subTest(preset=name):
                 feel_presets.set_active(name)
                 h, steps = _jump(_world("level_02"), 999)
@@ -190,8 +190,8 @@ class TestPresets(unittest.TestCase):
         pres, flow = mock.Mock(), main.Flow(state=main.GameState.PLAYING)
         args = (mock.Mock(), pres, flow, InputBuffer(), None, None)
         main._on_playing_key(pygame.K_j, *args)
-        self.assertEqual(feel_presets.active().name, "Gentle")
-        self.assertIn("Gentle", flow.toast)
+        self.assertEqual(feel_presets.active().name, "Glide")
+        self.assertIn("Glide", flow.toast)
 
 
 if __name__ == "__main__":

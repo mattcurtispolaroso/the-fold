@@ -93,10 +93,14 @@ TOAST_DURATION: float = 2.0           # seconds a switch message stays on screen
 
 # --- Jump Presets (development: J switches while playing; see src/physics/feel_presets.py) ---
 # Missing values fall back to the constants above, so "Today" is exactly the current feel.
-# Gentle / Middle / Snappy keep today's ~231 px full jump and get there faster.
+# Glide / Gentle / Middle / Snappy keep today's ~231 px full jump and get there faster.
 DEFAULT_JUMP_PRESET: str = "Today"
 JUMP_PRESETS: dict[str, dict[str, float]] = {
     "Today": {},
+    # Glide (Matt, 2026-12-31: "between Today and Gentle"): ~1.48 s air time, peak hang halfway.
+    "Glide": {"gravity": 0.205, "jump_speed": 9.7, "move_speed": 5.59, "accel": 1.68, "decel": 1.12,
+              "air_accel": 0.501, "air_decel": 0.313, "peak_mult_held": 1.5, "peak_mult_released": 1.75,
+              "hard_land_velocity": 15.9},
     "Gentle": {"gravity": 0.38, "jump_speed": 12.95, "move_speed": 6.3, "accel": 1.9, "decel": 1.3,
                "air_accel": 0.65, "air_decel": 0.4, "peak_mult_held": 0.5, "peak_mult_released": 1.0,
                "hard_land_velocity": 21.7},
