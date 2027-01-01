@@ -1,0 +1,762 @@
+<title>Node Map Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* Layout: a mission file. Brief up top, then one section per surviving direction: the original plate plus three evolutions. */
+:root{
+  --void:#0A0F11; --panel:#101719; --line:#22323A; --fg:#D8E4E6; --dim:#8FA0A8; --faint:#5E6B75;
+  --rim:#5C8FB8; --amber:#E0902A; --fold:#4FD1E0;
+  --display:"Jost","Futura","Century Gothic","Avenir Next",sans-serif;
+  --mono:"Courier Prime","Courier New",Courier,monospace;
+  color-scheme:dark;
+}
+body{background:var(--void);color:var(--fg);font-family:var(--display);font-size:16px;line-height:1.55}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:48px 96px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+h1{font-weight:800;font-size:clamp(40px,6vw,76px);line-height:1;letter-spacing:-.01em;margin:10px 0 18px;text-wrap:balance}
+.lead{max-width:68ch;color:var(--dim);font-size:18px;margin:0}
+.brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;margin-top:36px}
+.note{border:1px solid var(--line);background:var(--panel);padding:20px 22px;min-width:0}
+.note h2{font-size:14px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:700}
+.note p{margin:0 0 10px;max-width:62ch}
+.note p:last-child{margin-bottom:0}
+.note.pick{border-color:var(--rim)}
+.key{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:12px;height:12px;display:inline-block}
+.jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;font-family:var(--mono);font-size:14px}
+.jump a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line)}
+.jump a:hover,.jump a:focus-visible{color:var(--fg);border-color:var(--rim);outline:none}
+.family{margin-top:88px}
+.famhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;border-top:1px solid var(--line);padding-top:22px}
+.famhead .num{font-family:var(--mono);color:var(--faint);font-size:18px}
+.famhead h2{margin:0;font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.05}
+.famhead p{flex-basis:100%;margin:4px 0 0;color:var(--dim);max-width:70ch}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:48px 36px;margin-top:32px}
+.plate{margin:0;min-width:0;display:flex;flex-direction:column;gap:14px}
+.plate canvas{display:block;width:100%;aspect-ratio:16/9;max-width:100%;border:1px solid var(--line);background:#000;cursor:zoom-in}
+.plate.big{grid-column:1/-1}
+.plate.big canvas{cursor:zoom-out}
+.plate.orig canvas{opacity:.92}
+.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tag{font-family:var(--mono);color:var(--faint);font-size:14px}
+.plate h3{margin:0;font-size:25px;font-weight:700;line-height:1.15;text-wrap:balance}
+.cost{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--dim);border:1px solid var(--line);padding:2px 8px;white-space:nowrap}
+.mine{color:var(--rim);font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.pitch{margin:0;font-size:16.5px;max-width:64ch}
+dl{display:grid;grid-template-columns:110px 1fr;gap:6px 16px;margin:0;font-size:15px}
+dt{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:3px}
+dd{margin:0;color:var(--dim);min-width:0}
+footer{margin-top:88px;color:var(--faint);font-size:14px;max-width:70ch}
+@media (max-width:520px){dl{grid-template-columns:1fr}dt{padding-top:6px}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">The Fold · node map · round 2</div>
+  <h1>Node Map Directions</h1>
+  <p class="lead">Five directions survive: 01, 03, 04, 08 and 10. Each gets three evolutions built from specific Art Bible rules: the five parallax layers, the signature moments, Googie shapes, Fold residue and Saul Bass cards. Every mockup still shows the same run. Click any mockup to enlarge it.</p>
+
+  <div class="brief">
+    <div class="note pick">
+      <h2>My pick</h2>
+      <p><b>04a Painted Well</b> as the map. Add <b>04b</b>'s echo trail to mark where you've been, and <b>01c</b>'s crease as the moment you commit to a node.</p>
+      <p>All three are Bible signatures, and the crease shader is needed for the Fold cast anyway. <b>08c Journey Strip</b> stays the long-term journey, and its paintings double as level backgrounds.</p>
+    </div>
+    <div class="note">
+      <h2>The screen size</h2>
+      <p>This is still separate from the map style. The window is a fixed 800×600 with no scaling. The cheap fix scales it up to fill the display, about 1 session. The full fix, 1920×1080, is open Art Bible conflict 3.</p>
+      <p>The mockups are 16:9, so they assume the wider frame.</p>
+    </div>
+    <div class="note">
+      <h2>The example run</h2>
+      <p>There are 8 depths × 3 lanes, then the singularity. You are at depth 3 with the hole at depth 4 selected. Every plate keeps the two rules:</p>
+      <div class="key">
+        <span><i class="sw" style="background:var(--amber)"></i>Combat: amber, hostile only</span>
+        <span><i class="sw" style="border:2px solid var(--fold);border-radius:50%"></i>Hole: white and black drawn the same</span>
+        <span><i class="sw" style="background:#D8E4E6"></i>Rest: cold white</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="jump" id="jump" aria-label="Directions"></nav>
+  <div id="families"></div>
+
+  <footer>These are browser sketches of direction, not final art. The chosen direction gets painted backdrops through the image pipeline and a vertical slice first. Costs are in sessions of about 3 hours. The node map visual upgrade sits after the M4 gate in the roadmap, so building one needs your go decision.</footer>
+</div>
+
+<script>
+(() => {
+const P={void:'#0A0F11',teal:'#12201F',neb:'#2F5A50',navy:'#1C2536',char:'#3A4046',exo:'#23282D',steel:'#5E6B75',steelHi:'#9AA8B2',skin:'#A9B3B8',rim:'#5C8FB8',star:'#D8E4E6',amber:'#E0902A',fold:'#4FD1E0',foldCore:'#BFF6FF'};
+const W=1600,H=900, TAU=Math.PI*2;
+const FD='"Jost","Futura","Century Gothic",sans-serif', FM='"Courier Prime","Courier New",monospace';
+
+/* ---------- the shared example run ---------- */
+const KINDS=['CCC','CHC','HCR','CHC','RCH','HCC','CRH','CHC'];
+const LINKS=[[[0,1],[1],[2]],[[0],[1,2],[2]],[[0,1],[1,2],[2]],[[0],[1],[1,2]],[[0,1],[1],[2]],[[0],[1,2],[2]],[[0],[0,1],[2]],[[],[],[]]];
+const PATH=[[0,1],[1,1],[2,1]], CUR={d:2,l:1}, NEXT=[1,2], SEL={d:3,l:1};
+const kind=(d,l)=>KINDS[d][l];
+const onPath=(d,l)=>PATH.some(p=>p[0]===d&&p[1]===l);
+function nodeState(d,l){
+  if(d===CUR.d&&l===CUR.l) return 'cur';
+  if(onPath(d,l)) return 'past';
+  if(d===SEL.d&&l===SEL.l) return 'sel';
+  if(d===CUR.d+1&&NEXT.includes(l)) return 'next';
+  if(d<=CUR.d) return 'dead';
+  return 'future';
+}
+function eachNode(fn){for(let d=0;d<8;d++)for(let l=0;l<3;l++)fn(d,l,kind(d,l),nodeState(d,l));}
+function eachLink(fn){
+  for(let d=0;d<7;d++)for(let l=0;l<3;l++)for(const l2 of LINKS[d][l]){
+    let s='future';
+    if(onPath(d,l)&&onPath(d+1,l2)) s='path';
+    else if(d===CUR.d&&l===CUR.l) s='next';
+    else if(d<CUR.d) s='dead';
+    fn(d,l,d+1,l2,s);
+  }
+  for(let l=0;l<3;l++) fn(7,l,8,null,'future');
+}
+
+/* ---------- paint helpers ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function glow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(col,a));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+function stars(c,r,n,x0,y0,w,h,amax){for(let i=0;i<n;i++){const x=x0+r()*w,y=y0+r()*h,s=Math.pow(r(),4)*2.4+.5;c.fillStyle=rgba(P.star,.15+r()*amax);c.beginPath();c.arc(x,y,s,0,TAU);c.fill();}}
+function wash(c,r,x,y,rad,col,a,n){for(let i=0;i<n;i++){glow(c,x+(r()-.5)*rad*1.4,y+(r()-.5)*rad*.8,rad*(.35+r()*.6),col,a*(.4+r()*.6));}}
+function brush(c,r,x,y,w,h,col,n,alpha,ang){c.save();c.lineCap='round';for(let i=0;i<n;i++){const px=x+r()*w,py=y+r()*h,len=18+r()*70,a=ang+(r()-.5)*.3;c.strokeStyle=rgba(col,alpha*r());c.lineWidth=2+r()*7;c.beginPath();c.moveTo(px,py);c.lineTo(px+Math.cos(a)*len,py+Math.sin(a)*len);c.stroke();}c.restore()}
+function vignette(c,s){const g=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${s})`);c.fillStyle=g;c.fillRect(0,0,W,H)}
+function text(c,s,x,y,font,col,align='left',base='alphabetic'){c.font=font;c.fillStyle=col;c.textAlign=align;c.textBaseline=base;c.fillText(s,x,y)}
+function spaced(c,s,x,y,font,col,sp,align='left'){c.font=font;c.fillStyle=col;c.textBaseline='alphabetic';let w=0;for(const ch of s)w+=c.measureText(ch).width+sp;w-=sp;let cx=align==='center'?x-w/2:align==='right'?x-w:x;c.textAlign='left';for(const ch of s){c.fillText(ch,cx,y);cx+=c.measureText(ch).width+sp}}
+const GRAIN=(()=>{const g=document.createElement('canvas');g.width=400;g.height=225;const x=g.getContext('2d'),r=rng(7),im=x.createImageData(400,225);for(let i=0;i<im.data.length;i+=4){const v=r()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=r()<.5?26:0}x.putImageData(im,0,0);return g})();
+function grain(c){c.save();c.globalAlpha=.5;c.imageSmoothingEnabled=false;c.drawImage(GRAIN,0,0,W,H);c.restore()}
+function off(draw){const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');draw(x);return o}
+function singularity(c,x,y,rad,t,tilt=.32){
+  glow(c,x,y,rad*4,P.fold,.10);
+  c.save();c.translate(x,y);
+  for(let i=0;i<5;i++){c.strokeStyle=rgba(i%2?P.foldCore:P.fold,.18-i*.025);c.lineWidth=rad*(.22-i*.03);c.beginPath();c.ellipse(0,0,rad*(1.9+i*.32),rad*(1.9+i*.32)*tilt,Math.sin(t*.2)*.03-.12,0,TAU);c.stroke();}
+  c.fillStyle='#000';c.beginPath();c.arc(0,0,rad,0,TAU);c.fill();
+  c.strokeStyle=rgba(P.foldCore,.85);c.lineWidth=Math.max(1.5,rad*.06);c.beginPath();c.arc(0,0,rad*1.04,0,TAU);c.stroke();
+  c.strokeStyle=rgba(P.fold,.35);c.lineWidth=rad*.18;c.beginPath();c.arc(0,0,rad*1.15,Math.PI*1.05,Math.PI*1.95);c.stroke();
+  c.restore();
+}
+function alphaFor(st){return {dead:.22,future:.62,past:.7,cur:1,next:1,sel:1}[st]}
+/* The default glyph family: amber diamond, cyan-rimmed ring, white cross. k='' draws only the state marks. */
+function glyph(c,k,x,y,s,st,t){
+  c.save();c.globalAlpha=alphaFor(st);c.translate(x,y);
+  if(k==='C'){c.fillStyle=P.exo;c.strokeStyle=P.amber;c.lineWidth=Math.max(1.5,s*.14);c.beginPath();c.moveTo(0,-s);c.lineTo(s,0);c.lineTo(0,s);c.lineTo(-s,0);c.closePath();c.fill();c.stroke();glow(c,0,0,s*.7,P.amber,.9);}
+  else if(k==='H'){glow(c,0,0,s*1.8,P.fold,.18);c.fillStyle='#000';c.beginPath();c.arc(0,0,s*.8,0,TAU);c.fill();c.strokeStyle=rgba(P.foldCore,.9);c.lineWidth=Math.max(1.2,s*.12);c.beginPath();c.arc(0,0,s*.85,0,TAU);c.stroke();}
+  else if(k==='R'){c.strokeStyle=P.star;c.lineWidth=Math.max(1.5,s*.14);c.beginPath();c.arc(0,0,s*.85,0,TAU);c.stroke();c.beginPath();c.moveTo(-s*.5,0);c.lineTo(s*.5,0);c.moveTo(0,-s*.5);c.lineTo(0,s*.5);c.stroke();}
+  c.restore();
+  if(st==='cur'){c.save();c.strokeStyle=rgba(P.star,.9);c.lineWidth=2;c.beginPath();c.arc(x,y,s*1.7,0,TAU);c.stroke();c.strokeStyle=rgba(P.star,.35*(1-(t*.6%1)));c.beginPath();c.arc(x,y,s*(1.7+(t*.6%1)*1.4),0,TAU);c.stroke();c.restore();}
+  if(st==='sel'){c.save();c.strokeStyle=P.star;c.lineWidth=2;c.setLineDash([s*.5,s*.35]);c.lineDashOffset=-t*12;c.beginPath();c.arc(x,y,s*1.9,0,TAU);c.stroke();c.restore();}
+  if(st==='next'){c.save();c.strokeStyle=rgba(P.star,.55);c.lineWidth=1.5;const b=s*1.7,q=s*.6;for(const[sx,sy]of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.beginPath();c.moveTo(x+sx*b,y+sy*(b-q));c.lineTo(x+sx*b,y+sy*b);c.lineTo(x+sx*(b-q),y+sy*b);c.stroke();}c.restore();}
+}
+function linkStyle(c,s,scale=1){
+  if(s==='path'){c.strokeStyle=rgba(P.star,.85);c.lineWidth=3*scale;c.setLineDash([]);}
+  else if(s==='next'){c.strokeStyle=rgba(P.foldCore,.9);c.lineWidth=2.5*scale;c.setLineDash([10*scale,8*scale]);}
+  else if(s==='dead'){c.strokeStyle=rgba(P.steel,.18);c.lineWidth=1.5*scale;c.setLineDash([]);}
+  else {c.strokeStyle=rgba(P.steelHi,.32);c.lineWidth=1.5*scale;c.setLineDash([4*scale,7*scale]);}
+}
+function caption(c,x,y,align='left',col=P.star){
+  spaced(c,'DEPTH 4 · HOLE',x,y,`700 30px ${FD}`,col,4,align);
+  text(c,'White or black. No way to tell from here.',x,y+34,`400 22px ${FD}`,rgba(P.steelHi,.9),align);
+}
+function leader(c,x1,y1,x2,y2,x3){c.save();c.strokeStyle=rgba(P.star,.5);c.lineWidth=1.5;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineTo(x3,y2);c.stroke();c.restore();}
+
+/* The Agent as a solid silhouette (Bible: silhouette first, rim light instead of outlines). Feet at (x,y), facing right. */
+function agent(c,x,y,h,o={}){
+  const u=h/7.5;c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);c.globalAlpha=o.alpha??1;c.fillStyle=o.fill||'#04070a';
+  const poly=pts=>{c.beginPath();pts.forEach(([px,py],i)=>i?c.lineTo(px*u,py*u):c.moveTo(px*u,py*u));c.closePath();c.fill();};
+  poly([[-.75,0],[.15,0],[.15,-.45],[-.6,-.45]]);poly([[.05,0],[.95,0],[.9,-.45],[.15,-.45]]);
+  poly([[-.55,-.4],[-.15,-.4],[-.05,-3.7],[-.5,-3.7]]);poly([[.15,-.4],[.55,-.4],[.35,-3.7],[-.05,-3.7]]);
+  poly([[-.55,-3.6],[.5,-3.6],[.55,-6.1],[-.6,-6.15]]);
+  poly([[-.66,-6],[-.36,-6],[-.42,-3.9],[-.7,-3.9]]);poly([[.35,-6],[.62,-6],[.75,-3.9],[.45,-3.9]]);poly([[.4,-4.9],[.82,-4.9],[.84,-4.05],[.44,-4.05]]);
+  poly([[-.6,-6.1],[-.2,-6.1],[-.48,-6.9]]);poly([[.2,-6.1],[.6,-6.1],[.48,-6.9]]);
+  const hr=(o.helmet?.62:.5)*u;c.beginPath();c.arc(.05*u,-6.95*u,hr,0,TAU);c.fill();
+  if(o.helmet&&!o.ghost){c.save();c.beginPath();c.arc(.05*u,-6.95*u,hr,0,TAU);c.clip();c.strokeStyle=rgba(P.steel,.55);c.lineWidth=Math.max(1,u*.04);for(let i=1;i<5;i++){c.beginPath();c.moveTo(-hr,-6.95*u-hr+i*hr*.42);c.lineTo(hr*1.3,-6.95*u-hr+i*hr*.42);c.stroke();}c.fillStyle=rgba(P.rim,.55);c.fillRect(.15*u,-7.0*u,hr,u*.09);c.restore();}
+  if(!o.ghost){c.strokeStyle=rgba(P.rim,o.rimA??.75);c.lineWidth=Math.max(1,u*.07);c.beginPath();c.moveTo(-.7*u,-3.9*u);c.lineTo(-.66*u,-6*u);c.lineTo(-.6*u,-6.15*u);c.stroke();c.beginPath();c.arc(.05*u,-6.95*u,hr,Math.PI*.85,Math.PI*1.5);c.stroke();}
+  c.restore();
+}
+/* The echo (Bible signature): a translucent afterimage with a red/cyan channel offset. */
+function echo(c,x,y,h,rot=0,a=1){agent(c,x+h*.03,y,h,{rot,ghost:true,fill:rgba(P.fold,.26*a)});agent(c,x-h*.03,y,h,{rot,ghost:true,fill:`rgba(255,110,110,${.11*a})`});}
+/* Lattice truss in near-black (Bible: foreground framing, environment = trusses and right angles). */
+function truss(c,x1,y1,x2,y2,w,col='#030506'){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*w/2,ny=dx/L*w/2;c.save();c.strokeStyle=col;c.lineWidth=w*.17;c.beginPath();c.moveTo(x1+nx,y1+ny);c.lineTo(x2+nx,y2+ny);c.moveTo(x1-nx,y1-ny);c.lineTo(x2-nx,y2-ny);const n=Math.max(1,Math.floor(L/w));for(let i=0;i<n;i++){const f1=i/n,f2=(i+1)/n,s=i%2?1:-1;c.moveTo(x1+dx*f1+nx*s,y1+dy*f1+ny*s);c.lineTo(x1+dx*f2-nx*s,y1+dy*f2-ny*s);}c.stroke();c.restore()}
+/* Googie ship hull: teardrop body and fins, rim-lit along the top (Bible: retrofuturist tech shapes). */
+function hull(c,x,y,L,fill='#0c1315',rimA=.6){c.save();c.translate(x,y);c.fillStyle=fill;c.beginPath();c.moveTo(L*.5,0);c.bezierCurveTo(L*.3,-L*.14,-L*.3,-L*.12,-L*.5,-L*.03);c.lineTo(-L*.5,L*.03);c.bezierCurveTo(-L*.3,L*.12,L*.3,L*.12,L*.5,0);c.fill();c.beginPath();c.moveTo(-L*.28,-L*.08);c.lineTo(-L*.56,-L*.22);c.lineTo(-L*.45,-L*.04);c.fill();c.beginPath();c.moveTo(-L*.28,L*.08);c.lineTo(-L*.56,L*.2);c.lineTo(-L*.45,L*.04);c.fill();c.strokeStyle=rgba(P.rim,rimA);c.lineWidth=2;c.beginPath();c.moveTo(L*.48,-L*.01);c.bezierCurveTo(L*.3,-L*.13,-L*.3,-L*.115,-L*.5,-L*.03);c.stroke();c.restore()}
+function torn(c,r,pts,j){c.beginPath();pts.forEach(([x,y],i)=>{const px=x+(r()-.5)*j,py=y+(r()-.5)*j;i?c.lineTo(px,py):c.moveTo(px,py)});c.closePath()}
+function circlePts(x,y,rad,n){return Array.from({length:n},(_,i)=>[x+Math.cos(i/n*TAU)*rad,y+Math.sin(i/n*TAU)*rad])}
+
+/* ================= 01 Bonestell Descent ================= */
+const pos01=(d,l)=>[170+d*148+(l-1)*26,190+l*150+d*d*4.6];
+function d01(c,t){
+  const r=rng(11);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1a1c');g.addColorStop(.55,P.teal);g.addColorStop(1,P.void);c.fillStyle=g;c.fillRect(0,0,W,H);
+  wash(c,r,1150,260,420,P.neb,.22,9);wash(c,r,500,180,300,P.rim,.07,5);
+  stars(c,r,420,0,0,W,H,.7);
+  brush(c,r,0,0,W,H,P.neb,160,.05,-.35);
+  const pos=pos01, SX=1440,SY=540;
+  singularity(c,SX,SY,62,t,.28);
+  c.save();c.beginPath();c.arc(-260,1320,860,0,TAU);c.fillStyle='#0d1315';c.fill();
+  const pg=c.createRadialGradient(200,700,100,-260,1320,860);pg.addColorStop(0,'rgba(92,143,184,.16)');pg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=pg;c.fill();
+  c.strokeStyle=rgba(P.rim,.7);c.lineWidth=3;c.beginPath();c.arc(-260,1320,860,-1.25,-.55);c.stroke();
+  c.strokeStyle=rgba(P.rim,.15);c.lineWidth=18;c.beginPath();c.arc(-260,1320,872,-1.25,-.55);c.stroke();c.restore();
+  brush(c,r,0,650,520,250,P.steel,60,.05,-.2);
+  eachLink((d,l,d2,l2,s)=>{const[a,b]=pos(d,l);const[e,f]=l2===null?[SX-70,SY]:pos(d2,l2);c.save();linkStyle(c,s);c.beginPath();c.moveTo(a,b);c.quadraticCurveTo((a+e)/2,(b+f)/2-38,e,f);c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);const s=13+d*.6;
+    c.save();c.globalAlpha=alphaFor(st);
+    if(k==='H'){glow(c,x,y,s*2.6,P.fold,.16);c.fillStyle='#000';c.beginPath();c.arc(x,y,s,0,TAU);c.fill();c.strokeStyle=rgba(P.foldCore,.8);c.lineWidth=2;c.beginPath();c.arc(x,y,s*1.08,0,TAU);c.stroke();}
+    else{const sg=c.createRadialGradient(x+s*.4,y-s*.4,1,x,y,s);sg.addColorStop(0,k==='R'?P.steelHi:P.steel);sg.addColorStop(1,k==='R'?P.steel:P.exo);c.fillStyle=sg;c.beginPath();c.arc(x,y,s,0,TAU);c.fill();
+      c.strokeStyle=rgba(P.rim,.8);c.lineWidth=2;c.beginPath();c.arc(x,y,s,-1.9,-.2);c.stroke();
+      if(k==='C'){glow(c,x-s*.3,y+s*.2,s*.9,P.amber,.95);}
+      else{c.strokeStyle=rgba(P.star,.7);c.lineWidth=1.5;c.beginPath();c.ellipse(x,y,s*1.8,s*.45,-.3,0,TAU);c.stroke();}}
+    c.restore();
+    if(st==='cur'||st==='sel'||st==='next')glyph(c,'',x,y,s,st,t);
+  });
+  const[sx,sy]=pos(3,1);leader(c,sx+30,sy-30,sx+120,sy-150,sx+150);
+  caption(c,sx+160,sy-158);
+  spaced(c,'THE SINGULARITY',SX,SY+150,`500 20px ${FD}`,rgba(P.foldCore,.8),5,'center');
+  vignette(c,.6);grain(c);
+}
+
+/* 01a Five Layers: the Bible's parallax stack, with a slow camera sway so the layer speeds show. */
+function e01a(c,t){
+  const r=rng(111), sway=Math.sin(t*.35)*60;
+  const layer=(speed,fn)=>{c.save();c.translate(sway*speed,0);fn();c.restore();};
+  layer(.05,()=>{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b181a');g.addColorStop(1,P.void);c.fillStyle=g;c.fillRect(-100,0,W+200,H);wash(c,r,1000,300,520,P.neb,.2,9);stars(c,r,380,-100,0,W+200,H,.6);brush(c,r,-100,0,W+200,H*.7,P.neb,120,.045,-.3);});
+  layer(.2,()=>{c.fillStyle='#0d1618';c.beginPath();c.arc(1330,250,150,0,TAU);c.fill();c.strokeStyle=rgba(P.rim,.6);c.lineWidth=3;c.beginPath();c.arc(1330,250,150,Math.PI*1.05,Math.PI*1.6);c.stroke();glow(c,1330,250,230,P.rim,.05);hull(c,430,160,540,'#0d1517',.55);});
+  layer(.5,()=>{const rr=rng(112);let x=-120;c.fillStyle='#121b1e';while(x<W+120){const w=50+rr()*110,h=90+rr()*210;c.fillRect(x,H-h,w,h);c.fillStyle=rgba(P.rim,.22);c.fillRect(x,H-h,w,2);c.fillStyle='#121b1e';if(rr()<.3){c.fillRect(x+w*.4,H-h-60,6,60);}x+=w+rr()*30;}
+    c.beginPath();c.ellipse(1060,H-240,90,34,-.3,Math.PI,TAU);c.fill();c.strokeStyle=rgba(P.rim,.25);c.lineWidth=2;c.stroke();});
+  const pos=(d,l)=>[190+d*150,300+l*115+Math.sin(d*.7)*26];
+  layer(1,()=>{singularity(c,1430,420,54,t,.3);
+    eachLink((d,l,d2,l2,s)=>{const[a,b]=pos(d,l);const[e,f]=l2===null?[1370,420]:pos(d2,l2);c.save();linkStyle(c,s);c.beginPath();c.moveTo(a,b);c.quadraticCurveTo((a+e)/2,(b+f)/2-30,e,f);c.stroke();c.restore();});
+    eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);glyph(c,k,x,y,14,st,t);});
+    const[qx,qy]=pos(3,1);leader(c,qx+26,qy-26,qx+80,qy-110,qx+110);caption(c,qx+120,qy-118);});
+  layer(1.3,()=>{truss(c,-80,140,460,-60,80);c.strokeStyle='#030506';c.lineWidth=5;c.beginPath();c.moveTo(-40,70);c.quadraticCurveTo(200,190,420,10);c.stroke();truss(c,1230,960,1700,640,100);truss(c,1500,980,1500,520,70);});
+  const rows=[['0','SKY','0.05×'],['1','FAR','0.2×'],['2','MID','0.5×'],['3','PLAYFIELD','1.0×'],['4','FOREGROUND','1.3×']];
+  c.fillStyle='rgba(5,8,10,.7)';c.fillRect(48,660,290,190);
+  rows.forEach(([n,name,sp],i)=>{text(c,n,70,698+i*32,`700 17px ${FM}`,rgba(P.star,.5));text(c,name,100,698+i*32,`700 17px ${FM}`,rgba(P.star,.8));text(c,sp,318,698+i*32,`400 17px ${FM}`,rgba(P.foldCore,.75),'right');});
+  vignette(c,.55);grain(c);
+}
+
+/* 01b Pulp Cover: the Agent on a ledge in solid silhouette, under a magazine masthead. */
+function e01b(c,t){
+  const r=rng(121);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1719');g.addColorStop(.6,'#1a2e2b');g.addColorStop(1,'#0c1315');c.fillStyle=g;c.fillRect(0,0,W,H);
+  wash(c,r,1150,300,480,P.neb,.24,10);glow(c,380,560,420,P.steelHi,.12);glow(c,380,560,260,P.rim,.12);
+  stars(c,r,300,0,110,W,520,.6);brush(c,r,0,110,W,700,P.neb,220,.06,-.4);brush(c,r,0,400,900,400,P.steelHi,80,.035,-.15);
+  c.fillStyle='#0f1a1c';c.beginPath();c.arc(1260,820,300,0,TAU);c.fill();c.strokeStyle=rgba(P.rim,.6);c.lineWidth=3;c.beginPath();c.arc(1260,820,300,Math.PI*1.1,Math.PI*1.55);c.stroke();
+  const SX=1420,SY=230;singularity(c,SX,SY,52,t,.3);
+  const pos=(d,l)=>[600+d*98+(l-1)*16,600-d*44+(l-1)*70];
+  eachLink((d,l,d2,l2,s)=>{const[a,b]=pos(d,l);const[e,f]=l2===null?[SX-60,SY+20]:pos(d2,l2);c.save();linkStyle(c,s,.9);c.beginPath();c.moveTo(a,b);c.quadraticCurveTo((a+e)/2,(b+f)/2-24,e,f);c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);glyph(c,k,x,y,13-d*.3,st,t);});
+  c.fillStyle='#04070a';c.beginPath();c.moveTo(0,H);c.lineTo(0,690);c.lineTo(150,668);c.lineTo(300,700);c.lineTo(460,712);c.lineTo(620,770);c.lineTo(720,840);c.lineTo(760,H);c.closePath();c.fill();
+  c.strokeStyle=rgba(P.rim,.35);c.lineWidth=2;c.beginPath();c.moveTo(0,690);c.lineTo(150,668);c.lineTo(300,700);c.lineTo(460,712);c.stroke();
+  agent(c,300,702,330,{helmet:true,rimA:.85});
+  const[qx,qy]=pos(3,1);leader(c,qx+22,qy-22,qx+60,qy-100,qx+90);caption(c,qx+100,qy-108);
+  c.fillStyle=P.star;c.fillRect(0,0,W,112);
+  spaced(c,'THE FOLD',50,92,`800 92px ${FD}`,P.void,6);
+  c.fillStyle=P.void;c.fillRect(1360,18,200,76);text(c,'No. 03',1460,52,`700 24px ${FM}`,P.star,'center');text(c,'1962',1460,82,`400 20px ${FM}`,rgba(P.star,.75),'center');
+  spaced(c,'DEPTH 3 OF 8 · THE APPROACH',1330,70,`700 20px ${FM}`,P.void,3,'right');
+  text(c,'“From here, nobody can tell whether the hole will give or take.”',800,868,`italic 400 26px ${FD}`,rgba(P.star,.85),'center');
+  grain(c);
+}
+
+/* 01c The Crease: committing to a node folds the painting so the two points meet. */
+let C01=null;
+function e01c(c,t){
+  if(!C01)C01=off(x=>d01(x,2));
+  const [ax,ay]=pos01(2,1),[bx,by]=pos01(3,1);const mx=(ax+bx)/2,my=(ay+by)/2;
+  const L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,nx=-uy,ny=ux;
+  const k=Math.pow(.5+.5*Math.sin(t*1.1),1.6), shift=k*64;
+  c.fillStyle='#000';c.fillRect(0,0,W,H);
+  const half=(side)=>{c.save();c.beginPath();c.moveTo(mx+nx*3000,my+ny*3000);c.lineTo(mx+nx*3000+ux*side*4000,my+ny*3000+uy*side*4000);c.lineTo(mx-nx*3000+ux*side*4000,my-ny*3000+uy*side*4000);c.lineTo(mx-nx*3000,my-ny*3000);c.closePath();c.clip();c.drawImage(C01,-ux*side*shift,-uy*side*shift,W,H);
+    const g=c.createLinearGradient(mx,my,mx+ux*side*260,my+uy*side*260);if(side<0){g.addColorStop(0,`rgba(0,0,0,${.55*k+.1})`);g.addColorStop(1,'rgba(0,0,0,0)');}else{g.addColorStop(0,`rgba(216,228,230,${.2*k+.04})`);g.addColorStop(1,'rgba(216,228,230,0)');}c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();};
+  half(-1);half(1);
+  c.save();c.strokeStyle=rgba(P.fold,.25);c.lineWidth=14;c.beginPath();c.moveTo(mx+nx*1200,my+ny*1200);c.lineTo(mx-nx*1200,my-ny*1200);c.stroke();c.strokeStyle=rgba(P.foldCore,.95);c.lineWidth=2;c.stroke();c.restore();
+  const sh=(x,y,side)=>[x-ux*side*shift,y-uy*side*shift];
+  const[p0x,p0y]=sh(...pos01(0,1),-1),[p1x,p1y]=sh(...pos01(1,1),-1),[cx,cy]=sh(ax,ay,-1);
+  echo(c,p0x,p0y-12,46,0,.9);echo(c,p1x,p1y-14,46,0,1);agent(c,cx,cy-15,48,{helmet:true});
+  c.fillStyle='rgba(5,8,10,.72)';c.fillRect(50,760,700,100);
+  spaced(c,'THE CREASE',74,800,`700 24px ${FD}`,P.foldCore,6);
+  text(c,'Commit to a node and the chart folds so the two points meet, then snaps flat.',74,836,`400 20px ${FD}`,rgba(P.star,.85));
+  grain(c);
+}
+
+/* ================= 03 Star Atlas Plate ================= */
+const PX3=800,PY3=-250,R3=d=>1080-d*95,A3=l=>(l-1)*.21;
+const pos03=(d,l)=>[PX3+R3(d)*Math.sin(A3(l)),PY3+R3(d)*Math.cos(A3(l))];
+function d03(c,t){
+  const r=rng(33);
+  c.fillStyle='#0b1216';c.fillRect(0,0,W,H);
+  brush(c,r,0,0,W,H,'#1a2b33',260,.18,.1);
+  wash(c,r,650,420,520,P.rim,.05,10);
+  stars(c,r,900,40,40,W-80,H-80,.45);
+  const PX=PX3,PY=PY3,R=R3,pos=pos03;
+  c.save();c.beginPath();c.rect(40,40,W-80,H-80);c.clip();
+  c.strokeStyle=rgba(P.star,.14);c.lineWidth=1;
+  for(let a=-.6;a<=.61;a+=.1){c.beginPath();c.moveTo(PX+300*Math.sin(a),PY+300*Math.cos(a));c.lineTo(PX+1250*Math.sin(a),PY+1250*Math.cos(a));c.stroke();}
+  for(let d=-1;d<8;d++){c.beginPath();c.arc(PX,PY,R(d)+(d<0?-95:0)+47,Math.PI/2-.7,Math.PI/2+.7);c.stroke();}
+  c.restore();
+  for(let d=0;d<8;d++){text(c,`D ${d+1}`,PX-R(d)*Math.sin(.62)-10,PY+R(d)*Math.cos(.62)+6,`400 16px ${FM}`,rgba(P.star,.45),'right');}
+  const names=['Anvil','Lantern','Gate','Ladder','Sextant','Well','Keel','Veil'];
+  names.forEach((n,d)=>{const x=PX+R(d)*Math.sin(.42),y=PY+R(d)*Math.cos(.42);c.save();c.translate(x,y);c.rotate(-.42);spaced(c,n.toUpperCase(),0,-14,`italic 400 15px ${FD}`,rgba(P.steelHi,.55),4,'center');c.restore();});
+  eachLink((d,l,d2,l2,s)=>{const[a,b]=pos(d,l);const[e,f]=l2===null?[PX,PY+300]:pos(d2,l2);c.save();linkStyle(c,s);if(s==='future'){c.setLineDash([2,6])}c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke();c.restore();});
+  const greek='αβγδεζηθικλμνξοπρστυφχψω';
+  eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);c.save();c.globalAlpha=alphaFor(st);c.fillStyle='#0b1216';c.beginPath();c.arc(x,y,16,0,TAU);c.fill();
+    if(k==='C'){c.fillStyle=P.amber;c.beginPath();c.arc(x,y,9,0,TAU);c.fill();glow(c,x,y,20,P.amber,.35);}
+    else if(k==='H'){c.strokeStyle=P.foldCore;c.lineWidth=2.2;c.beginPath();c.arc(x,y,11,0,TAU);c.stroke();c.fillStyle=P.foldCore;c.beginPath();c.arc(x,y,3,0,TAU);c.fill();}
+    else{c.strokeStyle=P.star;c.lineWidth=2;c.beginPath();c.arc(x,y,10,0,TAU);c.stroke();c.beginPath();c.moveTo(x-14,y);c.lineTo(x+14,y);c.moveTo(x,y-14);c.lineTo(x,y+14);c.stroke();}
+    text(c,greek[d*3+l],x+16,y-10,`italic 400 17px ${FD}`,rgba(P.star,.75));c.restore();
+    if(st==='cur'||st==='sel'||st==='next')glyph(c,'',x,y,12,st,t);
+  });
+  const[sx,sy]=[PX,PY+300];c.save();c.strokeStyle=rgba(P.foldCore,.7);c.setLineDash([5,5]);c.lineWidth=1.5;c.beginPath();c.arc(sx,sy,34,0,TAU);c.stroke();c.restore();singularity(c,sx,sy,14,t,.4);
+  spaced(c,'UNCATALOGUED',sx+50,sy+6,`700 15px ${FM}`,rgba(P.foldCore,.85),3);
+  const[qx,qy]=pos(3,1);caption(c,qx+250,qy+10);
+  c.strokeStyle=rgba(P.star,.5);c.lineWidth=1;c.beginPath();c.moveTo(qx+28,qy);c.lineTo(qx+236,qy);c.stroke();
+  c.strokeStyle=rgba(P.star,.55);c.lineWidth=2;c.strokeRect(40,40,W-80,H-80);c.lineWidth=1;c.strokeRect(50,50,W-100,H-100);
+  c.fillStyle='#0b1216';c.fillRect(1130,770,400,70);c.strokeStyle=rgba(P.star,.5);c.strokeRect(1130,770,400,70);
+  spaced(c,'TABULA IV · THE APPROACH',1330,800,`700 16px ${FM}`,rgba(P.star,.8),3,'center');
+  text(c,'conic projection · depths in declination',1330,826,`italic 400 15px ${FD}`,rgba(P.steelHi,.7),'center');
+  text(c,'●  combat     ◎  hole (variable star)     ⊕  rest',80,840,`400 16px ${FM}`,rgba(P.star,.55));
+  grain(c);
+}
+let C03=null;const atlas=()=>C03||(C03=off(x=>d03(x,2)));
+
+/* 03a Painted Plate: the engraved atlas screened over a gouache sky. */
+function e03a(c,t){
+  const r=rng(131);
+  c.fillStyle='#0c1418';c.fillRect(0,0,W,H);
+  wash(c,r,500,500,560,P.neb,.3,12);wash(c,r,1200,300,420,P.rim,.12,8);wash(c,r,800,120,300,P.foldCore,.05,4);
+  c.save();c.translate(800,450);c.rotate(-.55);brush(c,r,-900,-140,1800,280,P.steelHi,420,.07,0);brush(c,r,-900,-60,1800,120,P.star,200,.06,0);c.restore();
+  brush(c,r,0,0,W,H,P.neb,380,.09,-.5);brush(c,r,0,0,W,H,'#05090b',220,.25,1.1);
+  c.save();c.globalCompositeOperation='screen';c.globalAlpha=.85;c.drawImage(atlas(),0,0,W,H);c.restore();
+  eachNode((d,l,k)=>{const[x,y]=pos03(d,l);const col=k==='C'?P.amber:k==='H'?P.fold:P.star;const rr=rng(d*7+l+1);c.save();c.lineCap='round';for(let i=0;i<6;i++){c.strokeStyle=rgba(col,.12+rr()*.12);c.lineWidth=4+rr()*5;const a=-.5+(rr()-.5);c.beginPath();c.moveTo(x-Math.cos(a)*10,y-Math.sin(a)*10);c.lineTo(x+Math.cos(a)*12,y+Math.sin(a)*12);c.stroke();}c.restore();});
+  glyph(c,'',...pos03(2,1),12,'cur',t);glyph(c,'',...pos03(3,1),12,'sel',t);
+  c.strokeStyle=rgba(P.rim,.5);c.lineWidth=3;c.beginPath();c.moveTo(30,H-30);c.lineTo(30,30);c.lineTo(W-30,30);c.stroke();
+  c.strokeStyle='rgba(0,0,0,.6)';c.beginPath();c.moveTo(W-30,30);c.lineTo(W-30,H-30);c.lineTo(30,H-30);c.stroke();
+  grain(c);grain(c);
+}
+
+/* 03b Planetarium: the atlas projected on a 1962 dome, projector and seats in silhouette. */
+function e03b(c,t){
+  const r=rng(132);
+  c.fillStyle='#030506';c.fillRect(0,0,W,H);
+  c.save();c.beginPath();c.ellipse(800,900,830,860,0,Math.PI,TAU);c.closePath();
+  const dg=c.createRadialGradient(800,300,40,800,600,900);dg.addColorStop(0,'#0f1c1f');dg.addColorStop(1,'#070c0e');c.fillStyle=dg;c.fill();c.clip();
+  wash(c,r,700,380,520,P.neb,.16,9);stars(c,r,700,0,0,W,H,.55);brush(c,r,0,0,W,H,P.neb,140,.05,-.3);
+  c.strokeStyle=rgba(P.steelHi,.07);c.lineWidth=1.5;
+  for(let i=-6;i<=6;i++){c.beginPath();c.moveTo(800,40);c.quadraticCurveTo(800+i*95,420,800+i*140,900);c.stroke();}
+  for(let k=1;k<6;k++){c.beginPath();c.ellipse(800,900,830*k/6,860*k/6,0,Math.PI,TAU);c.stroke();}
+  c.fillStyle='rgba(216,228,230,.035)';c.beginPath();c.moveTo(770,660);c.lineTo(520,90);c.lineTo(1080,90);c.lineTo(830,660);c.closePath();c.fill();
+  const pos=(d,l)=>{const y=720-d*72;const s=300*(1-d*.09);return[800+(l-1)*s,y+Math.abs(l-1)*s*.08]};
+  singularity(c,800,110,26,t,.35);
+  eachLink((d,l,d2,l2,s)=>{const[a,b]=pos(d,l);const[e,f]=l2===null?[800,140]:pos(d2,l2);c.save();linkStyle(c,s);c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);glyph(c,k,x,y,15-d*.6,st,t);});
+  const[qx,qy]=pos(3,1);leader(c,qx+24,qy-10,qx+90,qy-60,qx+120);caption(c,qx+130,qy-68);
+  spaced(c,'TONIGHT: THE APPROACH',800,790,`500 22px ${FD}`,rgba(P.star,.6),8,'center');
+  c.restore();
+  c.strokeStyle=rgba(P.rim,.4);c.lineWidth=3;c.beginPath();c.ellipse(800,900,830,860,0,Math.PI,TAU);c.stroke();
+  const f='#020304';
+  for(let row=0;row<3;row++){const y=828+row*34,w=58+row*8;for(let x=-20+row*25;x<W+40;x+=w+14){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,60,14);c.fill();c.fillStyle=rgba(P.rim,.12);c.fillRect(x+10,y,w-20,2);}}
+  c.fillStyle=f;c.fillRect(780,640,40,260);truss(c,800,900,800,680,60,f);
+  c.fillRect(690,635,220,34);
+  for(const x of[660,940]){c.fillStyle=f;c.beginPath();c.arc(x,650,62,0,TAU);c.fill();c.strokeStyle=rgba(P.rim,.55);c.lineWidth=2.5;c.beginPath();c.arc(x,650,62,Math.PI*1.05,Math.PI*1.6);c.stroke();for(let i=0;i<7;i++){const a=Math.PI*1.1+i*.22;c.fillStyle=rgba(P.foldCore,.5);c.beginPath();c.arc(x+Math.cos(a)*46,650+Math.sin(a)*46,2.5,0,TAU);c.fill();}}
+  vignette(c,.45);grain(c);
+}
+
+/* 03c Fold-Damaged Atlas: clean far out, bent and doubled toward the singularity. */
+function e03c(c,t){
+  const src=atlas();
+  c.drawImage(src,0,0,W,H);
+  for(let y=40;y<470;y+=5){const w=Math.pow((470-y)/430,2);const dx=Math.sin(y*.045+t*1.4)*w*28+Math.sin(y*.013-t*.6)*w*10;c.drawImage(src,0,y,W,5,dx,y,W,5);}
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.2;c.drawImage(src,0,40,W,300,10,32,W,300);c.globalAlpha=.1;c.drawImage(src,0,40,W,200,-8,46,W,200);c.restore();
+  const r=rng(Math.floor(t*4)+1);
+  const tear=(col,o,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let i=0;i<=24;i++){const x=600+i*17,y=150-i*1.2+(r()-.5)*14+o;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();};
+  glow(c,800,140,220,P.fold,.12);tear('rgba(255,110,110,.35)',3,2);tear(rgba(P.fold,.5),-3,5);tear(rgba(P.foldCore,.95),0,2);
+  c.fillStyle='#0b1216';c.fillRect(70,770,560,60);
+  text(c,'Far out the chart is clean. Near the singularity',80,792,`400 19px ${FD}`,rgba(P.star,.8));
+  text(c,'it is Fold-damaged: bent, doubled, torn.',80,818,`400 19px ${FD}`,rgba(P.star,.8));
+  grain(c);
+}
+
+/* ================= 04 Gravity Well ================= */
+function wellCore(c,t,o={}){
+  const r=rng(o.seed||44);
+  if(o.paint){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c191b');g.addColorStop(.6,P.teal);g.addColorStop(1,P.void);c.fillStyle=g;c.fillRect(0,0,W,H);
+    wash(c,r,1100,180,520,P.neb,.24,10);wash(c,r,300,200,320,P.rim,.07,5);stars(c,r,420,0,0,W,H,.6);brush(c,r,0,0,W,H*.7,P.neb,220,.06,-.3);
+    c.fillStyle='#0e1719';c.beginPath();c.arc(1380,120,110,0,TAU);c.fill();c.strokeStyle=rgba(P.rim,.55);c.lineWidth=3;c.beginPath();c.arc(1380,120,110,Math.PI*.95,Math.PI*1.55);c.stroke();}
+  else{c.fillStyle=P.void;c.fillRect(0,0,W,H);wash(c,r,800,200,600,P.neb,.16,8);wash(c,r,1300,700,300,P.rim,.05,4);stars(c,r,380,0,0,W,H,.55);brush(c,r,0,0,W,H*.6,P.neb,100,.04,-.2);}
+  const CX=800,CY=380,S=690,V=300,Z=300;
+  const zf=(u,v)=>{const rr=Math.hypot(u,v);return Math.max(-1.15,-.16/(rr+.12))+.012*Math.sin(rr*16-t*1.6)*(1-Math.min(rr,1));};
+  const proj=(u,v)=>[CX+u*S,CY+v*V-zf(u,v)*Z];
+  const passes=o.paint?[[5,.35],[1.2,1]]:[[1.2,1]];
+  for(const[lw,am]of passes){c.lineWidth=lw;
+  for(const axis of[0,1])for(let i=-10;i<=10;i++){const k=i/10;let prev=null;for(let j=-50;j<=50;j++){const m=j/50;const u=axis?k:m,v=axis?m:k;const rr=Math.hypot(u,v);if(rr>1.02){prev=null;continue}const p=proj(u,v);if(prev){const near=1-Math.min(rr,1);const fade=o.paint?Math.min(1,(1.02-rr)*5):1;c.strokeStyle=near>.72?rgba(P.fold,(.15+near*.45)*am*fade):rgba(P.rim,(.08+near*.32)*am*fade*(o.paint?.8:1));c.beginPath();c.moveTo(prev[0],prev[1]);c.lineTo(p[0],p[1]);c.stroke();}prev=p;}}}
+  if(o.paint){c.strokeStyle=rgba(P.rim,.6);c.lineWidth=3;c.beginPath();for(let a=0;a<=64;a++){const an=Math.PI+a/64*Math.PI;const p=proj(Math.cos(an),Math.sin(an));a?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
+    c.strokeStyle=rgba(P.rim,.12);c.lineWidth=14;c.stroke();}
+  const th0=2.3, rad=d=>.95-d*.095, ang=(d,l)=>th0+d*.42+(l-1)*(.2/rad(d));
+  const uv=(d,l)=>[rad(d)*Math.cos(ang(d,l)),rad(d)*Math.sin(ang(d,l))];
+  const pos=(d,l)=>proj(...uv(d,l));
+  const[tx,ty]=proj(0,0);singularity(c,tx,ty-8,30,t,.35);
+  eachLink((d,l,d2,l2,s)=>{const a=uv(d,l);const b=l2===null?[0.001,0.001]:uv(d2,l2);const r1=Math.hypot(...a),r2=Math.hypot(...b);let a1=Math.atan2(a[1],a[0]),a2=Math.atan2(b[1],b[0]);if(l2===null)a2=a1+.4;while(a2-a1>Math.PI)a2-=TAU;while(a1-a2>Math.PI)a2+=TAU;
+    c.save();linkStyle(c,s,.9);c.beginPath();for(let i=0;i<=16;i++){const f=i/16,rr=r1+(r2-r1)*f,aa=a1+(a2-a1)*f;const p=proj(rr*Math.cos(aa),rr*Math.sin(aa));i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>{if(o.skip&&o.skip(d,l))return;const[x,y]=pos(d,l);glyph(c,k,x,y,15-d*.55,st,t);});
+  return {pos,throat:[tx,ty]};
+}
+function d04(c,t){
+  const {pos}=wellCore(c,t);
+  const[qx,qy]=pos(3,1);leader(c,qx+20,qy-24,qx+90,qy-120,qx+120);caption(c,qx+130,qy-128);
+  spaced(c,'DEPTH 3 OF 8',70,90,`700 20px ${FD}`,rgba(P.star,.8),6);
+  text(c,'The well steepens. Abilities cost more down here.',70,122,`400 20px ${FD}`,rgba(P.steelHi,.75));
+  vignette(c,.55);grain(c);
+}
+/* 04a Painted Well: the recommended base. */
+function e04a(c,t){
+  const {pos}=wellCore(c,t,{paint:true,seed:141});
+  const[qx,qy]=pos(3,1);leader(c,qx+20,qy-24,qx+90,qy-120,qx+120);caption(c,qx+130,qy-128);
+  truss(c,-60,980,420,760,90);truss(c,1240,990,1680,700,100);
+  c.fillStyle='#030506';c.fillRect(0,860,W,40);
+  spaced(c,'DEPTH 3 OF 8',70,90,`700 20px ${FD}`,rgba(P.star,.8),6);
+  text(c,'The well steepens. Abilities cost more down here.',70,122,`400 20px ${FD}`,rgba(P.steelHi,.75));
+  vignette(c,.55);grain(c);
+}
+/* 04b Echo and Boots: the Agent stands on his node; echoes mark the nodes he passed. */
+function e04b(c,t){
+  const {pos,throat}=wellCore(c,t,{paint:true,seed:142,skip:(d,l)=>onPath(d,l)});
+  const tilt=(x,y)=>{const vx=throat[0]-x,vy=throat[1]-y;return (Math.atan2(vy,vx)-Math.PI/2)*.55;};
+  [[0,1],[1,1]].forEach(([d,l],i)=>{const[x,y]=pos(d,l);c.save();c.globalAlpha=.6;glyph(c,'',x,y,12,'past',t);c.restore();echo(c,x,y+4,70-d*4,tilt(x,y),.75+i*.25);});
+  const[cx,cy]=pos(2,1);const rot=tilt(cx,cy);
+  const snap=Math.pow(Math.max(0,Math.sin(t*1.3)),8);
+  c.save();c.strokeStyle=rgba(P.rim,.5);c.lineWidth=2;c.beginPath();c.ellipse(cx,cy+4,34,9,rot,0,TAU);c.stroke();c.restore();
+  glow(c,cx,cy+2,40+snap*30,P.foldCore,.25+snap*.5);
+  agent(c,cx,cy+4,78,{helmet:true,rot});
+  c.save();c.strokeStyle=rgba(P.foldCore,.4+snap*.6);c.lineWidth=2;c.beginPath();c.moveTo(cx-24,cy+6);c.lineTo(cx-44-snap*16,cy+10);c.moveTo(cx+24,cy+6);c.lineTo(cx+44+snap*16,cy+2);c.stroke();c.restore();
+  const[qx,qy]=pos(3,1);leader(c,qx+20,qy-24,qx+90,qy-120,qx+120);caption(c,qx+130,qy-128);
+  c.fillStyle='rgba(5,8,10,.7)';c.fillRect(50,742,640,110);
+  spaced(c,'THE ECHO',74,782,`700 22px ${FD}`,P.foldCore,6);
+  text(c,'Faint afterimages stay where you have been.',74,814,`400 20px ${FD}`,rgba(P.star,.85));
+  text(c,'Boots clamp with a cold blue-white snap on arrival.',74,840,`400 20px ${FD}`,rgba(P.star,.85));
+  vignette(c,.5);grain(c);
+}
+/* 04c Cross-Section: the well from the side; down points into the slope. */
+function e04c(c,t){
+  const r=rng(143);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c191b');g.addColorStop(1,P.teal);c.fillStyle=g;c.fillRect(0,0,W,H);
+  wash(c,r,500,180,500,P.neb,.22,9);stars(c,r,300,0,0,W,500,.6);brush(c,r,0,0,W,500,P.neb,140,.05,-.2);
+  const TX=1380,X0=60;
+  const dist=x=>Math.max(0,(TX-x)/(TX-X0));
+  const base=x=>(0.12/(dist(x)+.12)-.1071)/(1-.1071);
+  const prof=(x,l)=>230+l*72*Math.sqrt(dist(x))+base(x)*520+Math.sin(x*.02-t*1.5)*3*(1-dist(x));
+  c.fillStyle='#0a1113';c.beginPath();c.moveTo(0,prof(0,0));for(let x=0;x<=TX;x+=8)c.lineTo(x,prof(x,0));c.lineTo(TX,H);c.lineTo(0,H);c.closePath();c.fill();
+  c.save();c.clip();brush(c,r,0,200,TX,700,P.steel,260,.05,.3);
+  for(let s=1;s<14;s++){c.strokeStyle=rgba(P.rim,.05+.03*(s%3===0));c.lineWidth=1;c.beginPath();for(let x=0;x<=TX;x+=10){const y=prof(x,0)+s*36*Math.sqrt(dist(x))+s*4;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();}
+  c.restore();
+  for(let l=0;l<3;l++){c.strokeStyle=l===0?rgba(P.rim,.85):rgba(P.rim,.35);c.lineWidth=l===0?3:2;c.beginPath();for(let x=0;x<=TX;x+=6){const y=prof(x,l);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();}
+  singularity(c,1430,790,46,t,.35);
+  const xd=d=>150+d*150;const pos=(d,l)=>[xd(d),prof(xd(d),l)];
+  const slope=(x,l)=>(prof(x+2,l)-prof(x-2,l))/4;
+  for(let x=200;x<1200;x+=140){const s=slope(x,0),n=Math.hypot(s,1),nx=-s/n,ny=1/n;const y=prof(x,0);const sx=x-nx*70,sy=y-ny*70;c.strokeStyle=rgba(P.steelHi,.35);c.lineWidth=2;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+nx*34,sy+ny*34);c.stroke();c.fillStyle=rgba(P.steelHi,.35);c.beginPath();c.moveTo(sx+nx*42,sy+ny*42);c.lineTo(sx+nx*30-ny*6,sy+ny*30+nx*6);c.lineTo(sx+nx*30+ny*6,sy+ny*30-nx*6);c.fill();}
+  eachLink((d,l,d2,l2,s)=>{c.save();linkStyle(c,s,.9);c.beginPath();const x1=xd(d),x2=l2===null?1400:xd(d2);for(let i=0;i<=20;i++){const f=i/20,x=x1+(x2-x1)*f;const y=l2===null?prof(x,l)+(790-prof(1400,l))*f*f:prof(x,l)+(prof(x,l2)-prof(x,l))*f;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>{if(d===CUR.d&&l===CUR.l)return;const[x,y]=pos(d,l);glyph(c,k,x,y,14,st,t);});
+  const[cx,cy]=pos(2,1);const rot=Math.atan(slope(cx,1));glow(c,cx,cy,34,P.foldCore,.3);agent(c,cx,cy,74,{helmet:true,rot});
+  const[qx,qy]=pos(3,1);leader(c,qx+20,qy-20,qx+80,qy-150,qx+110);caption(c,qx+120,qy-158);
+  spaced(c,'DEPTH 3 OF 8 · SIDE VIEW',70,90,`700 20px ${FD}`,rgba(P.star,.8),6);
+  text(c,'Down always points into the well. It tilts as the slope steepens.',70,122,`400 20px ${FD}`,rgba(P.steelHi,.8));
+  vignette(c,.5);grain(c);
+}
+
+/* ================= 08 Observation Window ================= */
+const VP8=[1040,330],N8=[560,740],LS8=[270,0],sc8=d=>1/(1+d*.42);
+const pos08=(d,l)=>{const s=sc8(d);return[VP8[0]+(N8[0]+(l-1)*LS8[0]-VP8[0])*s,VP8[1]+(N8[1]-VP8[1])*s]};
+function windowScene(c,t){
+  const r=rng(88),VP=VP8;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1719');g.addColorStop(1,'#0a0f11');c.fillStyle=g;c.fillRect(0,0,W,H);
+  wash(c,r,1040,300,460,P.neb,.22,10);wash(c,r,600,180,300,P.rim,.06,4);
+  const sr=rng(89);for(let i=0;i<380;i++){let x=sr()*W,y=sr()*H;const dx=x-VP[0],dy=y-VP[1];const f=((t*.04+sr())%1);x=VP[0]+dx*(.6+f*.9);y=VP[1]+dy*(.6+f*.9);c.fillStyle=rgba(P.star,.1+f*.6);c.beginPath();c.arc(x,y,.5+f*1.6,0,TAU);c.fill();}
+  brush(c,r,500,120,1000,400,P.neb,140,.05,.15);
+  c.save();c.beginPath();c.arc(330,980,560,0,TAU);c.fillStyle='#10181a';c.fill();const pl=c.createRadialGradient(600,500,60,330,980,560);pl.addColorStop(0,'rgba(92,143,184,.22)');pl.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=pl;c.fill();c.strokeStyle=rgba(P.rim,.65);c.lineWidth=3;c.beginPath();c.arc(330,980,560,-1.55,-.6);c.stroke();c.restore();
+  brush(c,r,0,500,700,400,P.steel,70,.04,-.3);
+  singularity(c,VP[0],VP[1],34,t,.3);
+  eachLink((d,l,d2,l2,s)=>{const[a,b]=pos08(d,l);const[e,f]=l2===null?VP:pos08(d2,l2);c.save();linkStyle(c,s,1.4*sc8(d));c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke();c.restore();});
+  for(let d=7;d>=0;d--)for(let l=0;l<3;l++){const[x,y]=pos08(d,l);glyph(c,kind(d,l),x,y,30*sc8(d),nodeState(d,l),t);}
+}
+function d08(c,t){
+  windowScene(c,t);
+  const[qx,qy]=pos08(3,1);
+  c.save();c.fillStyle='#07090a';c.beginPath();c.rect(0,0,W,H);c.roundRect(130,70,1340,690,140);c.fill('evenodd');
+  c.strokeStyle=rgba(P.rim,.5);c.lineWidth=3;c.beginPath();c.roundRect(130,70,1340,690,140);c.stroke();
+  c.strokeStyle=P.exo;c.lineWidth=26;c.beginPath();c.roundRect(117,57,1366,716,152);c.stroke();
+  c.strokeStyle=rgba(P.steelHi,.18);c.lineWidth=2;c.beginPath();c.roundRect(104,44,1392,742,164);c.stroke();
+  for(let i=0;i<28;i++){const f=i/28;let x,y;const per=2*(1366+716);let p=f*per;if(p<1366){x=117+p;y=57}else if(p<1366+716){x=1483;y=57+(p-1366)}else if(p<2*1366+716){x=1483-(p-1366-716);y=773}else{x=117;y=773-(p-2*1366-716)}if((x<260||x>1340)&&(y<200||y>630))continue;c.fillStyle=P.steel;c.beginPath();c.arc(x,y,4,0,TAU);c.fill();}
+  c.restore();
+  c.fillStyle='#c9d0cd';c.fillRect(640,800,320,62);text(c,'OBSERVATION · DECK 2',800,826,`700 15px ${FM}`,'#1a1f22','center');text(c,'NEXT: DEPTH 4',800,851,`700 17px ${FM}`,'#1a1f22','center');
+  leader(c,qx+22,qy-20,qx+70,qy-110,qx+100);caption(c,qx+110,qy-118);
+  vignette(c,.35);grain(c);
+}
+/* 08a Googie Bridge: swept roofline, boomerang mullions, bakelite console, tulip chair, the Agent at the glass. */
+function e08a(c,t){
+  windowScene(c,t);
+  const[qx,qy]=pos08(3,1);leader(c,qx-14,qy+22,qx-60,qy+100,500);caption(c,500,qy+126);
+  const f='#05080a';
+  const win=()=>{c.moveTo(150,170);c.quadraticCurveTo(800,20,1450,170);c.lineTo(1390,700);c.lineTo(210,700);c.closePath();};
+  c.save();c.fillStyle=f;c.beginPath();c.rect(0,0,W,H);win();c.fill('evenodd');
+  c.strokeStyle=rgba(P.rim,.55);c.lineWidth=3;c.beginPath();win();c.stroke();c.restore();
+  const boomerang=(x)=>{c.strokeStyle=f;c.lineWidth=24;c.lineJoin='miter';c.beginPath();c.moveTo(x-40,700);c.lineTo(x+46,420);c.lineTo(x-10,100);c.stroke();c.strokeStyle=rgba(P.rim,.4);c.lineWidth=2;c.beginPath();c.moveTo(x-52,700);c.lineTo(x+34,420);c.lineTo(x-22,100);c.stroke();};
+  boomerang(440);boomerang(1270);
+  const cg=c.createLinearGradient(0,690,0,H);cg.addColorStop(0,'#10161a');cg.addColorStop(1,'#05080a');c.fillStyle=cg;c.beginPath();c.moveTo(120,H);c.lineTo(160,720);c.quadraticCurveTo(800,680,1440,720);c.lineTo(1480,H);c.closePath();c.fill();
+  c.strokeStyle=rgba(P.steelHi,.25);c.lineWidth=2;c.beginPath();c.moveTo(160,720);c.quadraticCurveTo(800,680,1440,720);c.stroke();
+  for(let i=0;i<7;i++){const x=560+i*80;c.fillStyle='#0b1012';c.beginPath();c.arc(x,770,22,0,TAU);c.fill();c.strokeStyle=rgba(P.rim,.3);c.lineWidth=1.5;c.beginPath();c.arc(x,770,22,Math.PI,Math.PI*1.6);c.stroke();c.strokeStyle=rgba(P.steelHi,.35);c.beginPath();c.moveTo(x,770);c.lineTo(x+Math.cos(-2+i*.5)*16,770+Math.sin(-2+i*.5)*16);c.stroke();}
+  c.fillStyle='rgba(201,208,205,.55)';c.fillRect(700,812,300,34);text(c,'BRIDGE · NEXT: DEPTH 4',850,835,`700 15px ${FM}`,'#1a1f22','center');
+  c.fillStyle=f;c.beginPath();c.ellipse(1250,890,70,12,0,0,TAU);c.fill();c.fillRect(1244,800,12,90);c.beginPath();c.moveTo(1180,700);c.quadraticCurveTo(1190,810,1250,812);c.quadraticCurveTo(1312,810,1320,700);c.quadraticCurveTo(1250,740,1180,700);c.fill();
+  c.strokeStyle=rgba(P.rim,.35);c.lineWidth=2;c.beginPath();c.moveTo(1180,700);c.quadraticCurveTo(1190,810,1250,812);c.stroke();
+  agent(c,250,900,560,{rimA:.9});
+  vignette(c,.35);grain(c);
+}
+/* 08b Helmet Visor: the route seen through the banded helmet's slit, only before a hole or the singularity. */
+let O8=null;
+function e08b(c,t){
+  if(!O8){O8=document.createElement('canvas');O8.width=W;O8.height=H;}
+  const oc=O8.getContext('2d');oc.setTransform(1,0,0,1,0,0);windowScene(oc,t);
+  const sc=.78;c.fillStyle='#000';c.fillRect(0,0,W,H);c.drawImage(O8,(W-W*sc)/2,40,W*sc,H*sc);
+  c.fillStyle=rgba(P.rim,.07);c.fillRect(0,0,W,H);
+  const slit=()=>{c.moveTo(110,360);c.quadraticCurveTo(800,250,1490,360);c.lineTo(1490,545);c.quadraticCurveTo(800,650,110,545);c.closePath();};
+  c.save();c.beginPath();c.rect(0,0,W,H);slit();const hg=c.createRadialGradient(800,450,200,800,450,900);hg.addColorStop(0,'#151b1e');hg.addColorStop(1,'#040607');c.fillStyle=hg;c.fill('evenodd');c.restore();
+  for(let i=1;i<=4;i++){for(const dir of[-1,1]){const y0=dir<0?360:545,yc=dir<0?250:650;const o=dir*i*70;c.strokeStyle=rgba(P.steel,.35-i*.05);c.lineWidth=4;c.beginPath();c.moveTo(40,y0+o);c.quadraticCurveTo(800,yc+o,1560,y0+o);c.stroke();c.strokeStyle=rgba(P.steelHi,.1);c.lineWidth=1.5;c.beginPath();c.moveTo(40,y0+o-5);c.quadraticCurveTo(800,yc+o-5,1560,y0+o-5);c.stroke();
+    for(let k=1;k<10;k++){const f=k/10,x=(1-f)*(1-f)*40+2*f*(1-f)*800+f*f*1560,y=(1-f)*(1-f)*(y0+o)+2*f*(1-f)*(yc+o)+f*f*(y0+o);c.fillStyle=rgba(P.steelHi,.18);c.beginPath();c.arc(x,y+dir*16,3,0,TAU);c.fill();}}}
+  c.strokeStyle=rgba(P.steelHi,.45);c.lineWidth=2.5;c.beginPath();slit();c.stroke();
+  c.save();c.beginPath();slit();c.clip();c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=40;c.beginPath();c.moveTo(300,650);c.lineTo(560,240);c.moveTo(420,650);c.lineTo(640,240);c.stroke();c.restore();
+  spaced(c,'HELMET SEALED',150,330,`700 15px ${FM}`,rgba(P.steelHi,.6),4);
+  spaced(c,'D4 · HOLE · WHITE OR BLACK. NO WAY TO TELL.',800,650,`700 17px ${FM}`,rgba(P.star,.8),3,'center');
+  grain(c);
+}
+/* 08c Journey Strip: each depth belongs to a place; the camera frames where you are. */
+function e08c(c,t){
+  const r=rng(183);const Y0=170,Y1=710,SW=320;
+  c.fillStyle=P.void;c.fillRect(0,0,W,H);
+  const sect=(i,fn)=>{c.save();c.beginPath();c.rect(i*SW,Y0,SW,Y1-Y0);c.clip();fn(i*SW);c.restore();};
+  sect(0,x0=>{c.fillStyle='#0b1012';c.fillRect(x0,Y0,SW,540);for(let k=0;k<3;k++)truss(c,x0-40+k*130,Y1,x0+80+k*130,Y0,40,'#172023');hull(c,x0+170,380,250,'#0f181a',.6);c.fillStyle='#070b0c';c.fillRect(x0,640,SW,70);c.fillStyle=rgba(P.rim,.4);c.fillRect(x0,640,SW,2);});
+  sect(1,x0=>{const g=c.createLinearGradient(0,Y0,0,Y1);g.addColorStop(0,'#10201f');g.addColorStop(1,'#1c3330');c.fillStyle=g;c.fillRect(x0,Y0,SW,540);stars(c,r,60,x0,Y0,SW,240,.5);c.fillStyle='#0f1a1c';c.beginPath();c.arc(x0+230,270,64,0,TAU);c.fill();c.strokeStyle=rgba(P.rim,.5);c.lineWidth=2;c.beginPath();c.arc(x0+230,270,64,Math.PI,Math.PI*1.6);c.stroke();
+    c.fillStyle='#0a1113';c.beginPath();c.moveTo(x0,Y1);c.lineTo(x0,610);c.lineTo(x0+70,585);c.lineTo(x0+150,612);c.lineTo(x0+240,590);c.lineTo(x0+SW,606);c.lineTo(x0+SW,Y1);c.fill();
+    c.beginPath();c.arc(x0+110,600,40,Math.PI,TAU);c.fill();c.fillRect(x0+190,520,12,90);c.beginPath();c.moveTo(x0+202,520);c.lineTo(x0+240,560);c.lineTo(x0+202,560);c.fill();c.strokeStyle=rgba(P.rim,.35);c.beginPath();c.arc(x0+110,600,40,Math.PI,Math.PI*1.5);c.stroke();});
+  sect(2,x0=>{c.fillStyle='#0a1214';c.fillRect(x0,Y0,SW,540);wash(c,r,x0+160,420,240,P.neb,.25,6);stars(c,r,160,x0,Y0,SW,540,.6);});
+  sect(3,x0=>{c.fillStyle='#080e10';c.fillRect(x0,Y0,SW,540);stars(c,r,120,x0,Y0,SW,540,.5);for(let k=0;k<6;k++){for(const[dx,col]of[[0,rgba(P.steelHi,.25)],[7,rgba(P.fold,.2)],[-6,'rgba(255,110,110,.1)']]){c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(let s=0;s<=20;s++){const y=Y0+s*27,x=x0+30+k*52+Math.sin(s*.4+k+t*.8)*22*(s/20)+dx;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();}}glow(c,x0+200,300,90,P.fold,.2);c.strokeStyle=rgba(P.foldCore,.8);c.lineWidth=2;c.beginPath();c.moveTo(x0+150,260);c.lineTo(x0+190,300);c.lineTo(x0+170,320);c.lineTo(x0+240,350);c.stroke();});
+  sect(4,x0=>{c.fillStyle='#060a0b';c.fillRect(x0,Y0,SW,540);stars(c,r,80,x0,Y0,SW,540,.4);singularity(c,x0+170,440,62,t,.32);});
+  for(let i=1;i<5;i++){const g=c.createLinearGradient(i*SW-30,0,i*SW+30,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(i*SW-30,Y0,60,Y1-Y0);}
+  const pos=(d,l)=>[90+d*160,330+l*110];
+  eachLink((d,l,d2,l2,s)=>{const[a,b]=pos(d,l);const[e,f]=l2===null?[1430,440]:pos(d2,l2);c.save();linkStyle(c,s);c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);glyph(c,k,x,y,14,st,t);});
+  c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,Y0,330,Y1-Y0);c.fillRect(650,Y0,W-650,Y1-Y0);
+  c.strokeStyle=P.star;c.lineWidth=3;const bx=330,bw=320,q=34;for(const[x,y,sx,sy]of[[bx,Y0-10,1,1],[bx+bw,Y0-10,-1,1],[bx,Y1+10,1,-1],[bx+bw,Y1+10,-1,-1]]){c.beginPath();c.moveTo(x,y+sy*q);c.lineTo(x,y);c.lineTo(x+sx*q,y);c.stroke();}
+  spaced(c,'THE JOURNEY IS THE MAP',80,92,`700 24px ${FD}`,P.star,6);
+  text(c,'The camera frames where you are and travels right as you advance.',80,128,`400 20px ${FD}`,rgba(P.steelHi,.8));
+  ['SHIP BAY','SURFACE','OPEN SPACE','FOLD-DAMAGED','SINGULARITY'].forEach((n,i)=>spaced(c,n,i*SW+SW/2,752,`700 16px ${FM}`,i===1?P.star:rgba(P.star,.45),3,'center'));
+  caption(c,330,812);
+  grain(c);
+}
+
+/* ================= 10 Title Card ================= */
+function cutShape(c,r,k,x,y,s,st){c.save();c.globalAlpha=alphaFor(st);
+  if(k==='C'){c.fillStyle=P.amber;torn(c,r,[[x,y-s*1.1],[x+s,y+s*.8],[x-s,y+s*.8]],4);c.fill();}
+  else if(k==='H'){c.fillStyle='#0A0F11';torn(c,r,circlePts(x,y,s,18),3);c.fill();c.strokeStyle=P.star;c.lineWidth=3;c.beginPath();c.arc(x,y,s+5,-.4,2.4);c.stroke();}
+  else{c.fillStyle=P.star;torn(c,r,[[x-s*.8,y-s*.8],[x+s*.8,y-s*.8],[x+s*.8,y+s*.8],[x-s*.8,y+s*.8]],4);c.fill();}
+  c.restore();}
+function d10(c,t){
+  const r=rng(1010);
+  c.fillStyle='#24453F';c.fillRect(0,0,W,H);
+  brush(c,r,0,0,W,H,'#2F5A50',160,.25,.6);
+  c.fillStyle='#0A0F11';torn(c,r,circlePts(1360,140,330,60),5);c.fill();
+  c.strokeStyle=P.star;c.lineWidth=5;c.beginPath();c.arc(1360,140,372,Math.PI*.55,Math.PI*1.02);c.stroke();
+  c.fillStyle='#0A0F11';torn(c,r,[[0,840],[W,700],[W,H],[0,H]],8);c.fill();
+  const pos=(d,l)=>[200+d*128-(l-1)*30,720-d*68+(l-1)*92];
+  eachLink((d,l,d2,l2,s)=>{const[a,b]=pos(d,l);const[e,f]=l2===null?[1180,300]:pos(d2,l2);c.save();
+    if(s==='path'){c.strokeStyle='#0A0F11';c.lineWidth=12;}else if(s==='next'){c.strokeStyle=P.star;c.lineWidth=6;}else if(s==='dead'){c.strokeStyle='rgba(10,15,17,.25)';c.lineWidth=4;}else{c.strokeStyle='rgba(216,228,230,.35)';c.lineWidth=3;}
+    c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>cutShape(c,r,k,...pos(d,l),st==='sel'||st==='cur'?30:22,st));
+  eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);if(st==='cur'){c.fillStyle=P.star;c.fillRect(x-4,y-64,8,34);}if(st==='sel'){c.strokeStyle=P.star;c.lineWidth=4;c.beginPath();c.moveTo(x-46,y-46);c.lineTo(x-46,y+46);c.moveTo(x+46,y-46);c.lineTo(x+46,y+46);c.stroke();}});
+  text(c,'03',70,370,`800 300px ${FD}`,P.star);
+  spaced(c,'DEPTH',82,110,`700 30px ${FD}`,P.star,12);
+  spaced(c,'OF 08',440,370,`700 34px ${FD}`,'#0A0F11',8);
+  const[qx,qy]=pos(3,1);spaced(c,'HOLE',qx+70,qy+12,`800 44px ${FD}`,P.star,8);
+  text(c,'white or black. no way to tell.',qx+72,qy+46,`500 22px ${FD}`,'#0A0F11');
+  spaced(c,'THE SINGULARITY',1360,560,`700 22px ${FD}`,P.star,8,'center');
+  grain(c);
+}
+/* 10a Card Sequence: three hard-cut cards per node. */
+function e10a(c,t){
+  const r=rng(1011);
+  c.fillStyle='#050809';c.fillRect(0,0,W,H);
+  const X=[70,565,1060],Y=130,CW=470,CH=610;
+  ['1 · WHERE YOU ARE','2 · THE CHOICE','3 · THE COMMIT'].forEach((s,i)=>spaced(c,s,X[i],108,`700 16px ${FM}`,rgba(P.star,.6),3));
+  [0,1].forEach(i=>{const x=X[i]+CW+4;spaced(c,'CUT',x,Y+CH/2+6,`700 13px ${FM}`,rgba(P.star,.45),1);});
+  c.save();c.beginPath();c.rect(X[0],Y,CW,CH);c.clip();c.fillStyle='#24453F';c.fillRect(X[0],Y,CW,CH);brush(c,r,X[0],Y,CW,CH,'#2F5A50',60,.25,.6);
+  c.fillStyle='#0A0F11';torn(c,r,[[X[0]-20,Y+470],[X[0]+CW+20,Y+380],[X[0]+CW+20,Y+440],[X[0]-20,Y+530]],6);c.fill();
+  spaced(c,'DEPTH',X[0]+36,Y+70,`700 26px ${FD}`,P.star,10);text(c,'03',X[0]+26,Y+330,`800 270px ${FD}`,P.star);
+  [0,1,2].forEach(i=>{c.fillStyle=i===2?P.star:'#0A0F11';c.beginPath();c.arc(X[0]+60+i*60,Y+570,i===2?14:9,0,TAU);c.fill();});c.restore();
+  c.save();c.beginPath();c.rect(X[1],Y,CW,CH);c.clip();c.fillStyle=P.star;c.fillRect(X[1],Y,CW,CH);
+  spaced(c,'CHOOSE',X[1]+CW/2,Y+120,`800 86px ${FD}`,'#0A0F11',6,'center');
+  c.fillStyle='#0A0F11';torn(c,r,circlePts(X[1]+140,Y+350,88,30),4);c.fill();c.strokeStyle='#0A0F11';c.lineWidth=5;c.beginPath();c.arc(X[1]+140,Y+350,104,-.5,2.3);c.stroke();
+  c.fillStyle=P.amber;torn(c,r,[[X[1]+340,Y+250],[X[1]+430,Y+420],[X[1]+250,Y+420]],6);c.fill();
+  spaced(c,'HOLE',X[1]+140,Y+520,`700 30px ${FD}`,'#0A0F11',6,'center');spaced(c,'COMBAT',X[1]+340,Y+520,`700 30px ${FD}`,'#0A0F11',6,'center');
+  text(c,'◀  ▶',X[1]+CW/2,Y+580,`700 24px ${FM}`,'#0A0F11','center');c.restore();
+  c.save();c.beginPath();c.rect(X[2],Y,CW,CH);c.clip();c.fillStyle='#24453F';c.fillRect(X[2],Y,CW,CH);
+  c.fillStyle='#0A0F11';torn(c,r,circlePts(X[2]+CW/2+40,Y+300,260,50),6);c.fill();c.strokeStyle=P.star;c.lineWidth=6;c.beginPath();c.arc(X[2]+CW/2+40,Y+300,290,Math.PI*.6,Math.PI*1.15);c.stroke();
+  spaced(c,'DEPTH 04',X[2]+36,Y+70,`700 26px ${FD}`,P.star,8);spaced(c,'HOLE',X[2]+CW/2+40,Y+330,`800 96px ${FD}`,P.star,10,'center');
+  text(c,'white or black.',X[2]+CW/2+40,Y+380,`500 26px ${FD}`,rgba(P.star,.85),'center');c.restore();
+  text(c,'Each card holds about a second, then cuts hard. The full chart is one key away.',800,810,`400 22px ${FD}`,rgba(P.steelHi,.85),'center');
+  grain(c);
+}
+/* 10b Cut-Paper Chart: the whole chart as layered paper with real shadows, built to be studied. */
+function e10b(c,t){
+  const r=rng(1012);
+  c.fillStyle='#24453F';c.fillRect(0,0,W,H);brush(c,r,0,0,W,H,'#2F5A50',180,.22,.5);
+  const xd=d=>180+d*150, pos=(d,l)=>[xd(d),290+l*165];
+  const shadow=(on)=>{c.shadowColor=on?'rgba(0,0,0,.45)':'transparent';c.shadowBlur=on?16:0;c.shadowOffsetX=on?5:0;c.shadowOffsetY=on?8:0;};
+  for(let d=0;d<8;d++){c.save();shadow(true);c.fillStyle=d%2?'#2b534c':'#1f3e39';torn(c,r,[[xd(d)-70,175],[xd(d)+70,180],[xd(d)+66,740],[xd(d)-72,736]],6);c.fill();c.restore();text(c,String(d+1),xd(d),215,`800 28px ${FD}`,d===2?P.star:'rgba(216,228,230,.4)','center');}
+  c.save();shadow(true);c.fillStyle='#0A0F11';torn(c,r,circlePts(1450,455,150,50),5);c.fill();c.restore();c.strokeStyle=P.star;c.lineWidth=5;c.beginPath();c.arc(1450,455,172,Math.PI*.7,Math.PI*1.3);c.stroke();
+  eachLink((d,l,d2,l2,s)=>{const[a,b]=pos(d,l);const[e,f]=l2===null?[1310,455]:pos(d2,l2);c.save();
+    if(s==='path'){shadow(true);c.strokeStyle='#0A0F11';c.lineWidth=14;}else if(s==='next'){shadow(true);c.strokeStyle=P.star;c.lineWidth=8;}else if(s==='dead'){c.strokeStyle='rgba(10,15,17,.25)';c.lineWidth=3;}else{c.strokeStyle='rgba(216,228,230,.5)';c.lineWidth=2;}
+    c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);c.save();if(st!=='dead')shadow(true);cutShape(c,r,k,x,y,st==='cur'||st==='sel'?28:22,st);c.restore();
+    if(st==='cur'){c.save();shadow(true);c.fillStyle=P.star;c.fillRect(x-34,y-74,68,30);c.restore();text(c,'YOU',x,y-52,`800 20px ${FD}`,'#0A0F11','center');}
+    if(st==='sel'){c.strokeStyle=P.star;c.lineWidth=4;c.beginPath();c.moveTo(x-44,y-44);c.lineTo(x-44,y+44);c.moveTo(x+44,y-44);c.lineTo(x+44,y+44);c.stroke();}});
+  spaced(c,'THE APPROACH',70,110,`800 40px ${FD}`,P.star,10);
+  text(c,'DEPTH 03 OF 08',70,146,`700 20px ${FM}`,rgba(P.star,.75));
+  spaced(c,'DEPTH 4 · HOLE',70,820,`800 30px ${FD}`,P.star,5);text(c,'white or black. no way to tell from here.',70,852,`500 22px ${FD}`,rgba(P.star,.8));
+  grain(c);
+}
+/* 10c Spiral: three paper tracks spiralling into the black disk. The spiral is a Fold shape. */
+function e10c(c,t){
+  const r=rng(1013);
+  c.fillStyle='#24453F';c.fillRect(0,0,W,H);brush(c,r,0,0,W,H,'#2F5A50',160,.24,.6);
+  const C=[990,470],th0=Math.PI*.95,rAt=th=>430-(th-th0)*62;
+  const thd=d=>th0+.35+d*.66;const lr=(th,l)=>rAt(th)+(1-l)*40;
+  const P2=(th,rr)=>[C[0]+Math.cos(th)*rr,C[1]+Math.sin(th)*rr];
+  for(let l=0;l<3;l++){c.strokeStyle=l===1?'rgba(10,15,17,.55)':'rgba(216,228,230,.28)';c.lineWidth=l===1?8:2.5;c.beginPath();let first=true;for(let th=th0;th<=th0+5.4;th+=.03){const[x,y]=P2(th,lr(th,l));first?c.moveTo(x,y):c.lineTo(x,y);first=false}c.stroke();}
+  c.fillStyle='#0A0F11';torn(c,r,circlePts(C[0],C[1],92,40),4);c.fill();c.strokeStyle=P.star;c.lineWidth=4;c.beginPath();c.arc(C[0],C[1],108,-.6,1.4);c.stroke();
+  const pos=(d,l)=>P2(thd(d),lr(thd(d),l));
+  eachLink((d,l,d2,l2,s)=>{if(l2===null)return;const a1=thd(d),a2=thd(d2);c.save();
+    if(s==='path'){c.strokeStyle='#0A0F11';c.lineWidth=12;}else if(s==='next'){c.strokeStyle=P.star;c.lineWidth=6;}else if(s==='dead'){c.strokeStyle='rgba(10,15,17,.2)';c.lineWidth=3;}else{c.strokeStyle='rgba(216,228,230,.45)';c.lineWidth=3;}
+    c.beginPath();for(let i=0;i<=16;i++){const f=i/16,th=a1+(a2-a1)*f;const rr=lr(th,l)+(lr(th,l2)-lr(th,l))*f;const[x,y]=P2(th,rr);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.restore();});
+  eachNode((d,l,k,st)=>{const[x,y]=pos(d,l);cutShape(c,r,k,x,y,(st==='cur'||st==='sel'?24:18)-d*.6,st);if(st==='sel'){c.strokeStyle=P.star;c.lineWidth=3.5;c.beginPath();c.arc(x,y,36,0,TAU);c.stroke();}if(st==='cur'){c.fillStyle=P.star;c.fillRect(x-4,y-58,8,28);}});
+  spaced(c,'DEPTH',82,130,`700 28px ${FD}`,P.star,12);text(c,'03',66,370,`800 250px ${FD}`,P.star);spaced(c,'OF 08',82,420,`700 30px ${FD}`,'#0A0F11',8);
+  spaced(c,'DEPTH 4 · HOLE',1200,780,`800 30px ${FD}`,P.star,5);text(c,'white or black. no way to tell.',1200,812,`500 22px ${FD}`,'#0A0F11');
+  grain(c);
+}
+
+/* ---------- content ---------- */
+const FAMILIES=[
+ {n:'01',name:'Bonestell Descent',intro:'A painted vista: your route arcs past a planet toward the black hole. The evolutions push it toward the Bible\'s parallax stack, the pulp cover and the crease.',
+  orig:{fn:d01,anim:true,cost:'2–3 sessions'},
+  evos:[
+   {id:'01a',name:'Five Layers',cost:'3–4 sessions',fn:e01a,anim:true,
+    pitch:'The vista built exactly on the Bible\'s five parallax layers: sky, far hulls and planets, mid machinery, the route on the playfield layer, and near-black trusses in front. The camera sways so each layer moves at its set speed.',
+    bible:'Environments: five layers at 0.05×, 0.2×, 0.5×, 1.0× and 1.3×. Foreground framing in near-black silhouette. Googie hull shapes for retrofuturist tech.',
+    watch:'Five painted layers are the most art of the three. They can double as level backgrounds.'},
+   {id:'01b',name:'Pulp Cover',cost:'3 sessions',fn:e01b,anim:true,
+    pitch:'The map as a 1962 pulp magazine cover. The Agent stands on a ledge in solid silhouette, helmet up, looking across the route he\'s about to fly. The selected node\'s uncertainty becomes the cover line.',
+    bible:'Vision: a pulp cover painting that moves. Silhouette first; rim light instead of outlines. The deployed helmet silhouette is the game\'s icon.',
+    watch:'The helmet only deploys for a reason, which fits if the map is the moment before a run or a hole. The masthead needs an openly licensed face.'},
+   {id:'01c',name:'The Crease',cost:'3–4, shared',fn:e01c,anim:true,
+    pitch:'Choosing a node folds the painting along a crease so your position and the next node meet, then the painting snaps flat. Echoes of the Agent stay at the nodes you passed.',
+    bible:'Signature moment: the crease, a hard fold line with shadow on one side and highlight on the other. The crease belongs to the Fold. The echo marks space-time residue.',
+    watch:'The crease must stay rare; once per node is about right. It needs the same crease shader as the Fold cast, so the cost is shared.'}]},
+ {n:'03',name:'Star Atlas Plate',intro:'A page from a mid-century star atlas in a conic projection. The evolutions fix its gouache problem, move it into a Googie planetarium, and let the Fold damage it.',
+  orig:{fn:d03,anim:false,cost:'2 sessions'},
+  evos:[
+   {id:'03a',name:'Painted Plate',cost:'2–3 sessions',fn:e03a,anim:true,
+    pitch:'The atlas printed over a gouache sky: brushed nebula, a painted Milky Way and stars as paint dabs, with the engraved grid kept light on top.',
+    bible:'Painted, not pixelated: visible directional brushwork. Backgrounds at 5–20% brightness. Saturation under 35% except amber and Fold cyan.',
+    watch:'Two styles layered can look like a filter if the grid is too bright.'},
+   {id:'03b',name:'Planetarium',cost:'4 sessions',fn:e03b,anim:true,
+    pitch:'The atlas projected on the dome of a 1962 planetarium. A star projector and rows of seats sit in near-black silhouette in the foreground.',
+    bible:'Googie and Atomic Age architecture, Saarinen. Foreground framing in near-black silhouette. Stillness: slow haze and a faint hum between actions.',
+    watch:'It\'s a room again, but the dome is all sky. The projector must not hide the early depths.'},
+   {id:'03c',name:'Fold-Damaged Atlas',cost:'3 sessions',fn:e03c,anim:true,
+    pitch:'The chart is clean at the start of the run and breaks down toward the singularity: lines bend, edges double, and a cyan tear opens near the pole.',
+    bible:'Fold residue: duplicated edges, offset silhouettes, geometry bent off the grid. Only Fold phenomena bend straight lines. Fold cyan, never amber.',
+    watch:'Damage must never hide which nodes connect. Keep it to the last two or three depths. It can reuse the GPU distortion pass.'}]},
+ {n:'04',name:'Gravity Well',intro:'The route drawn on the curved sheet of spacetime, sinking toward the singularity. The evolutions paint it, put the Agent and his signatures on it, and turn it sideways.',
+  orig:{fn:d04,anim:true,cost:'2–3 sessions'},
+  evos:[
+   {id:'04a',name:'Painted Well',cost:'3 sessions',fn:e04a,anim:true,mine:true,
+    pitch:'The well over a gouache sky, the grid painted as soft brushed lines that fade at the edge, and a rim-lit lip where the sheet begins. Near-black trusses frame the bottom corners.',
+    bible:'Pillar 5: space bends and the art bends with it. Rim light on top edges. Foreground framing. Backgrounds darker than the playfield.',
+    watch:'The grid needs tuning in the game so it reads as painted, not wireframe.'},
+   {id:'04b',name:'Echo and Boots',cost:'+1–2 on 04a',fn:e04b,anim:true,
+    pitch:'The Agent stands on his node, tilted toward the throat, his boots clamping with a cold blue-white snap. Faint colour-split echoes of him stay at every node you have passed.',
+    bible:'Signature moments: magnetic boots (cyan-white clamp snap) and the echo (a translucent afterimage slightly offset in colour). Cold by default.',
+    watch:'It needs the Agent rig in a small map pose. In play the echo lasts a second; as a permanent map trail it stretches that signature.'},
+   {id:'04c',name:'Cross-Section',cost:'3 sessions',fn:e04c,anim:true,
+    pitch:'The well seen from the side, like a level: three lanes run down a curving slope into the throat. Down always points into the slope, so it tilts as the well steepens, the way gravity rotation tilts a room.',
+    bible:'Gravity flip: the frame bends toward the new down. Walkable surfaces get a lighter top edge. Only the Fold bends the grid.',
+    watch:'Lanes converge and crowd at depths 7–8. It looks so much like a level that players may think it\'s playable.'}]},
+ {n:'08',name:'Observation Window',intro:'Looking down the flight path through the ship\'s window. The evolutions make it a Googie bridge, a helmet visor, and the full journey you described.',
+  orig:{fn:d08,anim:true,cost:'5–8 sessions'},
+  evos:[
+   {id:'08a',name:'Googie Bridge',cost:'6–8 sessions',fn:e08a,anim:true,
+    pitch:'The window becomes a 1962 bridge: a swept roofline, boomerang mullions, a bakelite console and a tulip chair, with the Agent in silhouette at the glass.',
+    bible:'Googie and Atomic Age forms: fins, boomerangs, ovals; Saarinen\'s TWA terminal. UI as 1962 instrument panels. Foreground near-black.',
+    watch:'The silhouettes take a third of the frame, so the route has less room. A big painting job.'},
+   {id:'08b',name:'Helmet Visor',cost:'5–7 sessions',fn:e08b,anim:true,
+    pitch:'You see the route through the Agent\'s visor slit, framed by the banded steel of the helmet. It\'s used only when the next step is a hole or the singularity, so it marks the dangerous choices.',
+    bible:'Signature: the helmet, with overlapping bands and a horizontal visor slit. The helmet is never decorative and deploys only for a reason.',
+    watch:'Visor colour is still an open decision. The slit crops the view, so this works as a moment on top of another map, not as the main map.'},
+   {id:'08c',name:'Journey Strip',cost:'8–10, shared',fn:e08c,anim:true,
+    pitch:'Your long-term vision as one strip: ship bay, planet surface, open space, Fold-damaged space, then the singularity. Each depth belongs to a place, and the camera frames where you are and travels right as you advance.',
+    bible:'Biome list: ship bay, research station, Earth-side facility, Fold-damaged zones, each with one accent tint. Five parallax layers. Fold residue in the damaged zone.',
+    watch:'The biggest build, but the biome paintings double as level backgrounds. It ties depth to biome, so every run visits the same places in the same order.'}]},
+ {n:'10',name:'Title Card',intro:'Saul Bass cut paper in two or three colours. The evolutions make it a card sequence, a chart you can study, and a spiral.',
+  orig:{fn:d10,anim:false,cost:'1 session'},
+  evos:[
+   {id:'10a',name:'Card Sequence',cost:'1–2 sessions',fn:e10a,anim:false,
+    pitch:'Three hard-cut cards per node: where you are, the choice, the commit. Each holds for about a second, and the full chart is one key away.',
+    bible:'Run start: a Saul Bass–style title card. Menus: flat shapes, bold type, two or three colours, hard cuts.',
+    watch:'You can\'t plan a route from cards alone, so the full chart has to stay available.'},
+   {id:'10b',name:'Cut-Paper Chart',cost:'2 sessions',fn:e10b,anim:false,
+    pitch:'The whole chart in layered cut paper: each depth a torn strip casting a soft shadow, routes taken as black paper and future routes as white thread.',
+    bible:'Saul Bass flat shapes in two or three colours. Amber only for threats.',
+    watch:'It fixes the original\'s readability at the cost of some drama.'},
+   {id:'10c',name:'Spiral',cost:'1–2 sessions',fn:e10c,anim:false,
+    pitch:'The route as three paper tracks spiralling into a black disk. The Bible counts spirals as a Fold shape, so the whole map reads as falling in.',
+    bible:'Fold phenomena: curves that break the grid, spirals and tears. Saul Bass title cards.',
+    watch:'Inner depths crowd as the spiral tightens, so the lanes need to stay wide.'}]},
+];
+
+const root=document.getElementById('families'),nav=document.getElementById('jump');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const plates=[];
+function makePlate(host,spec,head,body){
+  const fig=document.createElement('figure');fig.className='plate'+(spec.orig?' orig':'');if(spec.id)fig.id='p'+spec.id;
+  fig.innerHTML=`<canvas role="img" aria-label="Mockup: ${spec.label}"></canvas>${head}${body}`;
+  host.appendChild(fig);
+  const cv=fig.querySelector('canvas');const p={spec,cv,ctx:cv.getContext('2d'),visible:true,dirty:true};
+  cv.addEventListener('click',()=>{fig.classList.toggle('big');plates.forEach(q=>q.dirty=true);if(fig.classList.contains('big'))fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})});
+  plates.push(p);
+}
+FAMILIES.forEach(F=>{
+  const sec=document.createElement('section');sec.className='family';sec.id='f'+F.n;
+  sec.innerHTML=`<div class="famhead"><span class="num">${F.n}</span><h2>${F.name}</h2><p>${F.intro}</p></div><div class="plates"></div>`;
+  root.appendChild(sec);
+  const a=document.createElement('a');a.href='#f'+F.n;a.textContent=`${F.n} ${F.name}`;nav.appendChild(a);
+  const grid=sec.querySelector('.plates');
+  makePlate(grid,{orig:true,fn:F.orig.fn,anim:F.orig.anim,label:F.name+' (original)'},
+    `<div class="head"><span class="tag">${F.n}</span><h3>Original</h3><span class="cost">${F.orig.cost}</span></div>`,
+    `<p class="pitch" style="color:var(--dim)">Round 1, unchanged, for comparison.</p>`);
+  F.evos.forEach(E=>makePlate(grid,{id:E.id,fn:E.fn,anim:E.anim,label:E.name},
+    `<div class="head"><span class="tag">${E.id}</span><h3>${E.name}</h3><span class="cost">${E.cost}</span></div>${E.mine?'<div class="mine">My pick</div>':''}`,
+    `<p class="pitch">${E.pitch}</p><dl><dt>From the Bible</dt><dd>${E.bible}</dd><dt>Watch out</dt><dd>${E.watch}</dd></dl>`));
+});
+function size(p){const dpr=Math.min(devicePixelRatio||1,2);const w=Math.max(1,Math.round(p.cv.clientWidth*dpr));const h=Math.round(w*9/16);if(p.cv.width!==w){p.cv.width=w;p.cv.height=h;}}
+function draw(p,t){size(p);const c=p.ctx;c.setTransform(p.cv.width/W,0,0,p.cv.height/H,0,0);c.setLineDash([]);c.globalAlpha=1;c.lineCap='butt';c.lineJoin='miter';c.shadowColor='transparent';c.globalCompositeOperation='source-over';try{p.spec.fn(c,t)}catch(e){console.error(p.spec.label,e)}}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const p=plates.find(q=>q.cv===e.target);p.visible=e.isIntersecting;if(e.isIntersecting)p.dirty=true}),{rootMargin:'120px'});
+plates.forEach(p=>io.observe(p.cv));
+addEventListener('resize',()=>plates.forEach(p=>p.dirty=true));
+let last=0;
+function loop(ms){const t=ms/1000;
+  if(ms-last>33){last=ms;plates.forEach(p=>{if(p.dirty||(p.visible&&p.spec.anim&&!reduce)){draw(p,reduce?2:t);p.dirty=false}})}
+  requestAnimationFrame(loop)}
+const go=()=>requestAnimationFrame(loop);
+(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load(`700 20px "Jost"`),document.fonts.load(`800 20px "Jost"`),document.fonts.load(`italic 400 20px "Jost"`),document.fonts.load(`700 20px "Courier Prime"`),document.fonts.load(`400 20px "Courier Prime"`)]).catch(()=>{}).finally(go):go();
+})();
+</script>

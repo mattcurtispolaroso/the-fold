@@ -330,3 +330,12 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Node map header: integrity is what you ended the last room with; chrono shows 100 (it refills)
 - [ ] With all 9 items (F from source), every item is readable; long descriptions end in "…" cleanly
 - [ ] Review the screenshots in docs/playtest/screens/
+
+### Node map look: Bonestell Descent (2026-12-31)
+- [ ] The chart sits on a painted sky: nebula, stars, planet limb bottom-left, black hole with a cyan disk at the top
+- [ ] Combat = dark moon with an amber light; hole = black disk with a cyan ring; rest = pale station with a ring; the legend matches
+- [ ] No hint of which holes are white or black
+- [ ] Travelled route is solid white; arcs from the selected node are dashed cyan and change as you press A/D
+- [ ] The build column text reads clearly on its dark plate
+- [ ] Same look in the GPU and software (`FOLD_RENDERER=software`) renderers
+- [ ] No hitch the first time the map opens

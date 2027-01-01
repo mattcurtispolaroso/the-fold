@@ -42,7 +42,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 | Room-turn presentation (the room turns, gravity always points down on screen) | Prototype, on by default, decision 13 open |
 | Jump feel presets (Today / Gentle / Middle / Snappy, J to switch) | Built, waiting for Matt's pick |
 | Audio (Module 12), Steam (Module 19) | Not started |
-| Tests | 934 passing (2026-12-31) |
+| Tests | 974 passing (2026-12-31) |
 
 ## Current milestone
 
@@ -51,6 +51,8 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 **Approved exceptions (2026-12-30):** the movement session and the anomaly no-repeat fix run first. Poor jump feel or a repeated puzzle room would muddy the answer.
 
 **Approved exception (2026-12-31):** G1 star chart routes, so testers can judge the hole gamble as a real choice. Built the same day.
+
+**Approved exception (2026-12-31, Matt):** a placeholder node map look. Matt picked direction 01, Bonestell Descent, from the design exploration, and asked for it to be built next. Built the same day (`src/rendering/bonestell.py`). The other directions are filed in `docs/art/node-map-directions/` to resume later.
 
 ## This sprint (max 3 tasks)
 
@@ -64,6 +66,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
   - If the room turns: remove the switch, and update Core Mechanic 2 in `CLAUDE.md` to say the background stays put.
   - If the player turns: delete `src/rendering/room_view.py` and its tests.
 - [ ] **G1 star chart: play and sign off.** Built 2026-12-31 (`SUMMARY.md`). Done = Matt plays a run, judges whether route choice and optional holes are interesting, and approves or changes the defaults in `constants.py` ("Star chart routes", "Rest points").
+- [ ] **Node map look: play and sign off.** Bonestell Descent placeholder built 2026-12-31: a painted sky, moons for combat, lensing rings for holes, stations for rests, curved route arcs, the black hole at the top. Done = Matt approves it in play or asks for changes.
 - [ ] **Jump arm pose.** Puppet jump arms read as "zombie arms". Style B (running split) is in; Matt hasn't signed it off. The values live in `assets/data/animations/player_puppet.json`. Done = Matt approves the pose in play.
 
 ## Up next (in order)
@@ -172,7 +175,7 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 - **Visuals**
   - Amber glow overlay.
   - Puppet Session B: gravity-rotation brace, ability, hit and death clips.
-  - Node map visual upgrade: an animated journey from ship or planet surface out into space. The two-column text map is a placeholder.
+  - Node map visual upgrade: an animated journey from ship or planet surface out into space. Bonestell Descent (01) is the current placeholder. Resume from `docs/art/node-map-directions/` (README lists every direction and evolution with costs; Claude's pick was 04a Painted Well with 04b's echo trail and 01c's crease, and 08c Journey Strip as the long-term journey).
 - **Tooling:** level pathfinding validator. A BFS that simulates movement (4 gravities, jump arcs, moving platforms) from spawn to goal. Needed when combat-room generation ships. Scripted solve tests cover authored rooms today.
 - **TA-8:** normal maps and emissive mask (post-launch candidate).
 

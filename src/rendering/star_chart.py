@@ -1,9 +1,11 @@
 """The node map screen: the run's star chart, drawn as a pure read of run state (G1).
 
 Depth runs bottom (start) to top (the singularity); lanes run left to right.
-Node kinds are shapes, not text: a diamond for combat, a ring (a hole) for an
-anomaly, a cross for a rest point. The chart is drawn into a rectangle so it sits
-in the left column; the build panel (build_panel.py) fills the right.
+The look is Bonestell Descent (bonestell.py, picked 2026-12-31 as a placeholder):
+a painted sky, combat as moonlets with an amber hostile light, holes as lensing
+rings, rest points as stations, curved route arcs and the black hole at the top.
+The chart is drawn into a rectangle so it sits in the left column; the build
+panel (build_panel.py) fills the right, on a dark plate painted into the sky.
 
 Pure draw: run_state is read duck-typed (no imports from systems or data).
 """
@@ -12,29 +14,30 @@ from __future__ import annotations
 import pygame
 
 import constants as C
+from src.rendering import bonestell
 from src.rendering.build_panel import NodeMapInfo, draw_build_panel
 
 CHART_RECT = pygame.Rect(40, 92, 280, 330)     # left column of the 800×600 menu screen
 BUILD_RECT = pygame.Rect(370, 92, 410, 470)    # right column: the build panel
 _LEFT_CX = 180                                  # centre of the left column
-_NODE_R = 12
-_SINGULARITY_R = 18
+_NODE_R = bonestell.NODE_R
+_SINGULARITY_R = 12
 _LINE_W = 2
-_PATH_LINE_W = 4
+_FAINT_LINE_W = 1
+_PATH_LINE_W = 3
 _SELECT_RING_GAP = 6
+_CHOICE_RING_GAP = 3
 
 _TITLE = (200, 220, 255)
 _HEADER = (160, 170, 190)
-_LINK = (40, 50, 62)
-_PATH = (154, 168, 178)        # Art Bible steel highlight
-_VISITED = (120, 132, 142)
-_FUTURE = (60, 70, 82)
-_REACHABLE = (110, 125, 140)
-_CHOICE = (216, 228, 230)      # Art Bible star white
-_SELECTED = (79, 209, 224)     # Art Bible Fold edge cyan
+_LINK = (70, 84, 94)            # faint route arcs
+_PATH = bonestell.STAR          # the route travelled
+_NEXT = bonestell.FOLD_EDGE     # arcs leaving the selected node
+_AHEAD = (118, 132, 142)        # further routes still open from the selected node
+_CHOICE = bonestell.STAR
+_SELECTED = (79, 209, 224)      # Art Bible Fold edge cyan
 _DESC = (150, 165, 185)
-_PROMPT = (80, 100, 140)
-_HOLE_CORE = (0, 0, 0)
+_PROMPT = (120, 140, 170)
 
 _LEGEND = (("combat", "COMBAT"), ("hole", "ANOMALY"), ("rest", "REST"))
 _LEGEND_Y = 440
@@ -55,6 +58,14 @@ def node_xy(rect: pygame.Rect, depth: int, lane: int) -> tuple[int, int]:
     return int(rect.x + (lane + 0.5) * rect.width / C.RUN_MAP_LANES), y
 
 
+def warm_node_map(screen_width: int, screen_height: int) -> None:
+    """Paint and cache the backdrop and node sprites up front, so the first visit doesn't hitch."""
+    bonestell.backdrop(screen_width, screen_height, tuple(BUILD_RECT))
+    for kind, _ in _LEGEND:
+        for state in bonestell.STATE_ALPHA:
+            bonestell.node_sprite(kind, state)
+
+
 def reachable_from(run_map: object, depth: int, lane: int) -> set[tuple[int, int]]:
     """Every (depth, lane) reachable from one node, including itself."""
     seen, frontier = {(depth, lane)}, [(depth, lane)]
@@ -71,7 +82,7 @@ def draw_node_map(screen: pygame.Surface, font: pygame.font.Font, small: pygame.
                   run_state: object, screen_width: int, screen_height: int, registry: object,
                   selected_lane: int | None, info: NodeMapInfo) -> None:
     """Whole node map: header; chart, legend, selected node and prompt left; the build right."""
-    screen.fill((0, 0, 0))
+    screen.blit(bonestell.backdrop(screen_width, screen_height, tuple(BUILD_RECT)), (0, 0))
     cx = screen_width // 2
     _text(screen, font, "STAR CHART", _TITLE, cx, _TITLE_Y)
     _text(screen, font, _header(run_state, info), _HEADER, cx, _HEADER_Y)
@@ -86,24 +97,26 @@ def draw_node_map(screen: pygame.Surface, font: pygame.font.Font, small: pygame.
 
 def draw_chart(screen: pygame.Surface, run_state: object, selected_lane: int | None,
                rect: pygame.Rect) -> None:
-    """Links, then nodes, then the singularity, inside `rect`."""
+    """Route arcs, then the black hole, then nodes and the selection, inside `rect`."""
     run_map, depth = run_state.run_map, run_state.current_node_idx
     ahead = set()
     if selected_lane is not None and not run_state.at_singularity:
         ahead = reachable_from(run_map, depth, selected_lane)
-    _draw_links(screen, run_state, rect)
+    _draw_links(screen, run_state, rect, ahead)
+    sx, sy = node_xy(rect, C.RUN_MAP_DEPTH, 0)
+    bonestell.draw_singularity(screen, sx, sy, _SINGULARITY_R)
+    if run_state.at_singularity:
+        pygame.draw.circle(screen, _SELECTED, (sx, sy), _SINGULARITY_R + _SELECT_RING_GAP, _LINE_W)
     choices = set() if run_state.at_singularity else set(run_state.choices())
     for d, layer in enumerate(run_map.layers):
         for node in layer:
-            color = _node_color(run_state, d, node.lane, choices, ahead)
+            state = _node_state(run_state, d, node.lane, choices, ahead)
             x, y = node_xy(rect, d, node.lane)
-            _draw_shape(screen, node.kind, color, x, y)
+            bonestell.blit_node(screen, getattr(node.kind, "value", node.kind), state, x, y)
+            if state == "choice":
+                pygame.draw.circle(screen, _CHOICE, (x, y), _NODE_R + _CHOICE_RING_GAP, 1)
             if d == depth and node.lane == selected_lane:
                 pygame.draw.circle(screen, _SELECTED, (x, y), _NODE_R + _SELECT_RING_GAP, _LINE_W)
-    sx, sy = node_xy(rect, C.RUN_MAP_DEPTH, 0)
-    top = _SELECTED if run_state.at_singularity else _CHOICE
-    pygame.draw.circle(screen, top, (sx, sy), _SINGULARITY_R, _LINE_W)
-    pygame.draw.circle(screen, top, (sx, sy), _SINGULARITY_R // 2)
 
 
 def describe_node(run_state: object, lane: int | None, rest_heal: int) -> list[str]:
@@ -127,51 +140,45 @@ def _header(run_state: object, info: NodeMapInfo) -> str:
             f"FOLD STABILITY {run_state.fold_stability:.0f}")
 
 
-def _node_color(run_state: object, depth: int, lane: int, choices: set[int],
-                ahead: set[tuple[int, int]]) -> tuple[int, int, int]:
-    """Visited, choosable, reachable from the selection, or out of reach."""
+def _node_state(run_state: object, depth: int, lane: int, choices: set[int],
+                ahead: set[tuple[int, int]]) -> str:
+    """Visited, closed off, choosable, reachable from the selection, or further out."""
     path, current = run_state.path, run_state.current_node_idx
     if depth < current:
-        return _VISITED if depth < len(path) and path[depth] == lane else _FUTURE
+        return "visited" if depth < len(path) and path[depth] == lane else "closed"
     if depth == current and lane in choices:
-        return _CHOICE
-    return _REACHABLE if (depth, lane) in ahead else _FUTURE
+        return "choice"
+    return "ahead" if (depth, lane) in ahead else "future"
 
 
-def _draw_links(screen: pygame.Surface, run_state: object, rect: pygame.Rect) -> None:
-    """Every link, with the travelled route drawn thicker and brighter."""
+def _draw_links(screen: pygame.Surface, run_state: object, rect: pygame.Rect,
+                ahead: set[tuple[int, int]]) -> None:
+    """Route arcs: travelled solid; leaving the selection dashed cyan; still open, dashed steel; the rest faint."""
     run_map, path = run_state.run_map, run_state.path
     for d, layer in enumerate(run_map.layers):
         for node in layer:
             start = node_xy(rect, d, node.lane)
-            targets = node.links if d + 1 < run_map.depth_count else [0]
-            for lane in targets:
+            to_top = d + 1 >= run_map.depth_count
+            for lane in ([0] if to_top else node.links):
                 end = node_xy(rect, d + 1, lane)
-                travelled = d + 1 < len(path) and path[d] == node.lane and path[d + 1] == lane
-                travelled |= d + 1 >= run_map.depth_count and run_state.at_singularity and path[d] == node.lane
-                pygame.draw.line(screen, _PATH if travelled else _LINK, start, end,
-                                 _PATH_LINE_W if travelled else _LINE_W)
-
-
-def _draw_shape(screen: pygame.Surface, kind: str, color: tuple[int, int, int], x: int, y: int) -> None:
-    """Diamond for combat, ring for an anomaly, cross for a rest point."""
-    r = _NODE_R
-    if kind == "combat":
-        pygame.draw.polygon(screen, color, [(x, y - r), (x + r, y), (x, y + r), (x - r, y)])
-    elif kind == "hole":
-        pygame.draw.circle(screen, color, (x, y), r)
-        pygame.draw.circle(screen, _HOLE_CORE, (x, y), r // 2)
-    else:
-        arm = r // 3
-        pygame.draw.rect(screen, color, (x - arm, y - r, 2 * arm, 2 * r))
-        pygame.draw.rect(screen, color, (x - r, y - arm, 2 * r, 2 * arm))
+                travelled = not to_top and d + 1 < len(path) and path[d] == node.lane and path[d + 1] == lane
+                travelled |= to_top and run_state.at_singularity and path[d] == node.lane
+                open_ahead = (d, node.lane) in ahead and (to_top or (d + 1, lane) in ahead)
+                if travelled:
+                    bonestell.draw_arc(screen, start, end, _PATH, _PATH_LINE_W, dashed=False)
+                elif open_ahead and d == run_state.current_node_idx:
+                    bonestell.draw_arc(screen, start, end, _NEXT, _LINE_W, dashed=True)
+                elif open_ahead:
+                    bonestell.draw_arc(screen, start, end, _AHEAD, _FAINT_LINE_W, dashed=True)
+                else:
+                    bonestell.draw_arc(screen, start, end, _LINK, _FAINT_LINE_W, dashed=True)
 
 
 def _draw_legend(screen: pygame.Surface, small: pygame.font.Font) -> None:
-    """Shape key in one row under the chart, each label followed by a gap."""
+    """Node key in one row under the chart, each label followed by a gap."""
     x = CHART_RECT.x
     for kind, label in _LEGEND:
-        _draw_shape(screen, kind, _REACHABLE, x + _NODE_R, _LEGEND_Y)
+        bonestell.blit_node(screen, kind, "ahead", x + _NODE_R, _LEGEND_Y)
         surf = small.render(label, True, _DESC)
         screen.blit(surf, (x + 2 * _NODE_R + _LEGEND_LABEL_PAD, _LEGEND_Y - surf.get_height() // 2))
         x += 2 * _NODE_R + _LEGEND_LABEL_PAD + surf.get_width() + _LEGEND_GAP

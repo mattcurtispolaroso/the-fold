@@ -6,7 +6,7 @@ Snapshot: 2026-12-31 (after G1).
 - `src/`: ~8,100 lines.
 - `main.py`: 728 lines.
 - `constants.py`: 459 lines.
-- Tests: 962.
+- Tests: 974.
 
 ## 1. Big picture
 
@@ -60,7 +60,7 @@ src/
                       items/ (registry, manager, effects, offers)
   data/               run_state, run_map (star chart + its seeded generator), save_manager, items
   rendering/          camera, interpolation, animation, puppet, puppet_anim, helmet,
-                      hud, screens, star_chart, build_panel, vfx, room_view, sprite_sheet, loader
+                      hud, screens, star_chart, build_panel, bonestell, vfx, room_view, sprite_sheet, loader
   rendering/gpu/      context, atlas, sprite_batch, world_draw, layer, layer_images,
                       light_buffer, post_stack, lut, feel, feel_effects, particles,
                       shader_source, debug_overlay
@@ -172,7 +172,7 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
 - **Clips:** `puppet_anim.py` plays clips from `player_puppet.json`. Keyframed joint angles are eased, cross-faded over 0.12 s, and grounded so the lowest foot stays on the floor.
 - **Angle convention:** positive means counter-clockwise on screen, which swings a hanging limb forward. Knees are negative; a forward torso lean is negative.
 
-**Menus and HUD:** `hud.py`, `screens.py`, `star_chart.py` and `build_panel.py` (the two-column node map) are pure draws. The node map's values (carried integrity, next room's chrono, ability costs) arrive as a `NodeMapInfo` built in `main._node_map_info`; Time Dilation's cost comes from `spacetime.dilation_cost(pressure)`, the same formula the room charges. Pass values in; never import systems or data. `star_chart.py` reads run state duck-typed and draws the chart into a rectangle, so a later two-column layout can reuse it.
+**Menus and HUD:** `hud.py`, `screens.py`, `star_chart.py` and `build_panel.py` (the two-column node map) are pure draws. The node map's values (carried integrity, next room's chrono, ability costs) arrive as a `NodeMapInfo` built in `main._node_map_info`; Time Dilation's cost comes from `spacetime.dilation_cost(pressure)`, the same formula the room charges. Pass values in; never import systems or data. `star_chart.py` reads run state duck-typed and draws the chart into a rectangle, so a later two-column layout can reuse it. Its look comes from `bonestell.py` (placeholder, 2026-12-31): a procedural painted backdrop cached per size, node sprites cached per kind and state, curved route arcs and the black hole. To change the look, replace `bonestell.py`; `star_chart.py` only decides positions and states.
 
 ## 6. Data and content
 
@@ -232,7 +232,7 @@ Target, from `CLAUDE.md`:
 | A modifier, artifact or resonance | Add a JSON entry in `assets/data/items/`; add an effect handler in `items/effects.py` only for a new effect type |
 | An enemy type | Add a class in `src/entities/` (patrol/detect/chase state machine, `on_gravity_rotate`, Time Dilation response), plus a type name for level JSON in `world.spawn_enemies` |
 | An animation clip | Add a clip in `player_puppet.json`, mapped in `puppet_anim.STATE_CLIPS` |
-| A node type on the star chart | Add a `NodeType`, a roll in `run_map._layer_kinds`, a shape in `star_chart._draw_shape`, and a branch in `main._on_enter_key` |
+| A node type on the star chart | Add a `NodeType`, a roll in `run_map._layer_kinds`, a sprite in `bonestell._node_sprite` (and a legend entry in `star_chart._LEGEND`), and a branch in `main._on_enter_key` |
 | A tunable | Add it to `constants.py`; never a literal in logic |
 | A post effect | Add a shader in `shaders/` and a pass in `post_stack.py`, with a reduced-effects intensity |
 | Parallax art | Drop PNGs into `assets/backgrounds/layers/`; no code change |

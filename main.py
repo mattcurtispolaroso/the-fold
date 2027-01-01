@@ -61,7 +61,7 @@ from src.rendering.screens import (
     draw_win_screen,
 )
 from src.rendering.build_panel import NodeMapInfo
-from src.rendering.star_chart import draw_node_map
+from src.rendering.star_chart import draw_node_map, warm_node_map
 from src.rendering.vfx import ParticlePool
 from src.systems.dev_keys import dev_keys_enabled, esc_should_quit
 from src.systems.events import EventBus, GameEvent
@@ -734,6 +734,7 @@ def _build_gfx(screen: pygame.Surface, use_gpu: bool, animator: PlayerAnimator) 
     surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT))
     gfx = Gfx(screen=screen, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
               small_font=load_font(BASE_DIR, SMALL_FONT_SIZE))
+    warm_node_map(WIDTH, HEIGHT)
     if not use_gpu:
         return gfx
     gfx.gpu_ctx = GPUContext()

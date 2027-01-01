@@ -14,6 +14,21 @@ Detail lives elsewhere:
 
 ---
 
+## 2026-12-31: Node map look, Bonestell Descent placeholder
+
+**Built**
+- **Painted node map** (`src/rendering/bonestell.py`): a procedural sky in the Art Bible palette (nebula wash, dry-brush texture, stars, a rim-lit planet at the bottom-left), generated from a fixed seed and cached. Combat nodes are dark moonlets with an amber light, holes are lensing rings (white and black identical), rests are stations with a ring; route arcs curve; the black hole with a cyan accretion disk sits at the top. The build column sits on a dark plate.
+- Routes: travelled solid white, arcs leaving the selected node dashed cyan, further open routes dashed steel, the rest faint.
+- The backdrop and sprites are warmed at startup (`star_chart.warm_node_map`, 11 ms).
+- `tests/test_bonestell.py` (12): fixed painting, background value band, no warm colour in the sky, amber only on combat, white and black holes draw identically.
+- Design exploration filed: `docs/art/node-map-directions/` (10 directions, 15 evolutions).
+
+**Decided**
+- Matt: direction 01 Bonestell Descent as the placeholder node map look; keep the rest for later.
+- The chart stays vertical (depth runs up to the black hole) because the build column keeps the right side at 800×600. Layout, keys and texts unchanged.
+
+Tests: 974.
+
 ## 2026-12-31: Playtest build (Matt away; ran ahead of the sprint order)
 
 **Built**

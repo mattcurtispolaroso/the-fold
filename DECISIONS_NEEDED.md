@@ -1,5 +1,22 @@
 # Decisions Needed — Code Quality Audit
 
+## Node map: Bonestell Descent placeholder (plan, 2026-12-31; Matt picked direction 01)
+
+Matt picked direction 01 (Bonestell Descent, the original) as a placeholder look for the node map, and asked for it to be built next. The other directions are filed in `docs/art/node-map-directions/` so the exploration can resume.
+
+| Task | Files | Done when |
+|---|---|---|
+| 1. File the directions | `docs/art/node-map-directions/` (new: the page and a README) | The round 1 and 2 page is in the repo with a short index |
+| 2. Painted backdrop and nodes | `src/rendering/bonestell.py` (new), `src/rendering/star_chart.py`, tests | The node map draws on a painted sky with moons, a lensing ring for holes, stations for rests, curved arcs and the black hole at the top |
+| 3. Warm the backdrop at startup | `main.py` (one call) | Entering the map for the first time doesn't generate the painting mid-play |
+| 4. Docs | `ROADMAP.md`, `CHANGELOG.md`, `ARCHITECTURE.md`, `SESSION_LOG.md`, `qa_checklist.md` | The roadmap records the pick and where the other directions wait |
+
+**Conservative choices made:**
+- **Vertical, not horizontal.** The mockup runs left to right across a 16:9 frame. At 800×600 the build column must stay on the right, so depth runs bottom to top, with the planet at the bottom and the black hole at the top. The look carries over; the composition is rotated.
+- **Procedural paint.** The painting is generated in code (seeded, same every run) and cached. A real painted backdrop from the image pipeline can replace it later.
+- **Layout kept.** The chart rectangle, build column, legend, descriptions and keys don't move, so existing tests and the playtest brief still hold.
+- **Still 800×600.** The screen size fix is a separate decision.
+
 ## Playtest build (plan, 2026-12-31; approved brief `PLAYTEST_BUILD_BRIEF.md`)
 
 Matt is away; run ahead of the sprint because every sprint item waits on him (see `SESSION_PLAN.md`).
