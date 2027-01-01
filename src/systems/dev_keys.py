@@ -1,6 +1,6 @@
 """Developer keys and the Esc quit confirmation (playtest build, Task 1).
 
-Developer keys (Tab, F, F3, J, V, the number toggles) are on when running from
+Developer keys (Tab, F, F3, the number toggles) are on when running from
 source and off in the built app, so a tester can't skip levels or grant items
 by accident. FOLD_DEV_KEYS=1 or 0 overrides either way, so Matt can check the
 tester version from a terminal. With developer keys off, Esc must be pressed

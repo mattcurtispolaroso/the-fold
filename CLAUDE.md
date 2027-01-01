@@ -42,7 +42,7 @@ Read this to understand what we are building before making any suggestions or ch
 
 **CORE MECHANIC 1 — SPACETIME MANIPULATION:** Player can locally warp gravity and time around a point on screen, independently of themselves or applied to themselves. Maximum 3 active abilities + 1 ultimate per character. Abilities use a Fold Energy resource with cooldowns.
 
-**CORE MECHANIC 2 — GRAVITY ROTATION:** The entire map rotates 90 degrees at a time, changing which direction gravity pulls. Player controls this. Cycles through all 4 orientations. Eventually will have a zoom in / rotate / zoom out animation. Player navigates in 2 directions at a time.
+**CORE MECHANIC 2 — GRAVITY ROTATION:** The entire map rotates 90 degrees at a time, changing which direction gravity pulls. Player controls this. Cycles through all 4 orientations. The room visibly turns around the player so gravity always points down on screen, while the background stays still (decided by Matt, 2026-12-31). Eventually will have a zoom in / rotate / zoom out animation. Player navigates in 2 directions at a time.
 
 **CORE MECHANIC 3 — BLACK/WHITE HOLE UNCERTAINTY:** Holes look identical from outside the event horizon. Entering is a committed risk. Black hole = power suppression and danger. White hole = explosive reward and power surge. Players can learn to read subtle environmental hints but never know for certain.
 
@@ -100,7 +100,7 @@ Combat rooms may vary enemies by seed. The level author marks spawn slots with a
 
 Movement should feel responsive and forgiving.
 
-- Keep coyote time, jump buffering and variable jump height.
+- Keep coyote time, jump buffering and variable jump height. The tuning is Glide (locked 2026-12-31): a ~231 px full jump with ~1.48 s air time.
 - Target lighter gravity at the jump peak while jump is held, and corner correction in all 4 orientations.
 - No dash. Gravity rotation is the signature move.
 - Any change to the jump arc or run speed requires rechecking that every room is still solvable.

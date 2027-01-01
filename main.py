@@ -34,7 +34,7 @@ from src.data.items import OwnedItem
 from src.data.run_map import NodeType
 from src.data.save_manager import SaveManager
 from src.entities.player import Player
-from src.physics import feel_presets, gravity_is_vertical
+from src.physics import gravity_is_vertical
 from src.rendering.animation import PlayerAnimator, determine_player_state
 from src.rendering.camera import Camera
 from src.rendering.display import Display, desktop_size, starting_window_size
@@ -478,18 +478,12 @@ def _on_playing_key(key: int, world: World, pres: Presentation, flow: Flow,
 
 def _on_dev_key(key: int, world: World, pres: Presentation, flow: Flow,
                 inputs: InputBuffer, gpu_post: PostStack | None, registry: object) -> None:
-    """Developer keys: level skip, overlay, presets, room turn, post toggles, free items."""
+    """Developer keys: level skip, overlay, post toggles, free items."""
     if key == pygame.K_TAB:
         flow.current_level_idx = (flow.current_level_idx + 1) % len(LEVELS)
         _enter_level(world, pres, flow, inputs, LEVELS[flow.current_level_idx])
     elif key == pygame.K_F3:
         flow.debug_draw = not flow.debug_draw
-    elif key == pygame.K_j:
-        _toast(flow, pres, f"JUMP: {feel_presets.cycle().name}   (J to switch)")
-    elif key == pygame.K_v:
-        pres.camera.set_room_turns(not pres.camera.view.enabled)
-        turns = "ROOM" if pres.camera.view.enabled else "PLAYER"
-        _toast(flow, pres, f"R TURNS THE {turns}   (V to switch)")
     elif flow.debug_draw and gpu_post is not None and post_pass_for_key(key):
         gpu_post.toggle(post_pass_for_key(key))
     elif flow.debug_draw and key == REDUCED_EFFECTS_KEY:

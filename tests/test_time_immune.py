@@ -10,7 +10,6 @@ import pygame
 import constants as C
 from src.levels.level_data import LevelData, MovingPlatformDef, PlatformDef
 from src.levels.level_renderer import LevelRenderer, MovingPlatform, immune_stripes
-from src.physics import feel_presets
 from tests.test_room_solutions import TWO_CLOCKS_FLOOR, Pilot, RoomDone, RoomFailed, _anomaly_07
 
 _PLAYER_W, _PLAYER_H = C.PLAYER_PHYSICS_WIDTH_NORMAL, C.PLAYER_PHYSICS_HEIGHT_NORMAL
@@ -144,16 +143,13 @@ class TestTwoClocks(unittest.TestCase):
         with self.assertRaises(RoomFailed):
             _anomaly_07(pilot)
 
-    def test_early_and_late_freezes_both_work_on_any_preset(self) -> None:
+    def test_early_and_late_freezes_both_work(self) -> None:
         """Human timing, not frame-perfect: first or last walkable moment, with a reaction delay."""
-        self.addCleanup(feel_presets.set_active, feel_presets.active().name)
-        for preset in feel_presets.PRESETS:
-            feel_presets.set_active(preset)
-            for late in (False, True):
-                pilot = Pilot("anomaly_07")
-                with self.subTest(preset=preset, late=late), self.assertRaises(RoomDone):
-                    _anomaly_07(pilot, late)
-                self.assertEqual(pilot.lost, 0, (preset, late))
+        for late in (False, True):
+            pilot = Pilot("anomaly_07")
+            with self.subTest(late=late), self.assertRaises(RoomDone):
+                _anomaly_07(pilot, late)
+            self.assertEqual(pilot.lost, 0, late)
 
     def test_generous_window_after_the_earliest_freeze(self) -> None:
         """Matt couldn't beat the first version: it left well under a second to walk through."""

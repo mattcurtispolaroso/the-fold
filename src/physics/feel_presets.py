@@ -1,19 +1,17 @@
-"""The active jump/run tuning, switchable while playing (movement session, 2026-12-30).
+"""The player's movement tuning, read by everything that moves the player.
 
-A development tool: Matt compares presets in game (J while playing)
-and picks one. A preset only changes when someone presses the key, never by
-itself, so the Physics Rule in CLAUDE.md holds. Once one is chosen, its values
-move into the plain constants and this module goes away.
-
-Everything that moves the player reads active() instead of the raw constants.
+Matt compared several presets in game and locked Glide on 2026-12-31; its
+numbers are now the plain constants in constants.py, and the J switch is gone.
+This module stays as the one seam that reads them (and that tests patch to
+try other values), so movement code never imports the raw constants directly.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from constants import (
-    ACCEL, AIR_ACCEL, AIR_DECEL, DECEL, DEFAULT_JUMP_PRESET, GRAVITY_STRENGTH, HARD_LAND_VELOCITY,
-    JUMP_PRESETS, JUMP_SPEED, MAX_MOVE_SPEED, PEAK_GRAVITY_MULT, PEAK_GRAVITY_MULT_RELEASED,
+    ACCEL, AIR_ACCEL, AIR_DECEL, DECEL, GRAVITY_STRENGTH, HARD_LAND_VELOCITY, JUMP_SPEED,
+    MAX_MOVE_SPEED, PEAK_GRAVITY_MULT, PEAK_GRAVITY_MULT_RELEASED,
 )
 
 
@@ -34,24 +32,9 @@ class JumpPreset:
     hard_land_velocity: float = HARD_LAND_VELOCITY
 
 
-PRESETS: dict[str, JumpPreset] = {name: JumpPreset(name=name, **values)
-                                  for name, values in JUMP_PRESETS.items()}
-_active: JumpPreset = PRESETS[DEFAULT_JUMP_PRESET]
+_active: JumpPreset = JumpPreset(name="Glide")
 
 
 def active() -> JumpPreset:
-    """The preset in use right now."""
+    """The movement tuning in use."""
     return _active
-
-
-def set_active(name: str) -> JumpPreset:
-    """Switch to a preset by name."""
-    global _active
-    _active = PRESETS[name]
-    return _active
-
-
-def cycle() -> JumpPreset:
-    """Switch to the next preset, wrapping round."""
-    names = list(PRESETS)
-    return set_active(names[(names.index(_active.name) + 1) % len(names)])

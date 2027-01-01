@@ -41,8 +41,8 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 | Player animation: cut-out puppet (idle, walk, jump, land) | Works; arm poses still being tuned |
 | Node map: two-column layout, build panel, Bonestell Descent look (placeholder) | Built 2026-12-31; waiting for Matt's play |
 | Playtest build: developer keys off in the built app, Esc needs two presses | Built 2026-12-31 |
-| Room-turn presentation (the room turns, gravity always points down on screen) | Prototype, on by default, decision 13 open |
-| Jump feel presets (Today / Gentle / Middle / Snappy, J to switch) | Built, waiting for Matt's pick |
+| Room-turn presentation (the room turns, gravity always points down on screen) | Locked 2026-12-31 (Matt); V switch removed |
+| Jump feel | Glide locked 2026-12-31; presets and J switch removed |
 | Audio (Module 12), Steam (Module 19) | Not started |
 | Display: resizable window, fullscreen (F11 / Alt+Enter), 800×600 frame letterboxed to 4:3 | Built 2026-12-31 |
 | Tests | 1003 passing (2026-12-31) |
@@ -64,7 +64,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 ## This sprint (max 3 tasks)
 
 - [ ] **1. Matt's play session (one sitting, about an hour, from source: `python main.py`).** Everything built in December waits on this. Play two or three full runs and decide:
-  - **Jump preset:** Today, Glide, Gentle, Middle or Snappy (J switches while playing). Glide added 2026-12-31 at Matt's request: between Today and Gentle, ~1.48 s air time, same height.
+  - ~~**Jump preset:**~~ **Answered 2026-12-31: Glide** (locked; J switch removed).
   - ~~**Decision 13:**~~ **Answered 2026-12-31: the room turns.**
   - **G1 star chart:** is choosing a route interesting? Do you take holes on purpose? Keep or change the defaults in `constants.py` ("Star chart routes", "Rest points").
   - **Node map look:** answered 2026-12-31: not approved. It looks much worse than the mockup. Cause and fix in Up next ("Sharp rendering").
@@ -73,7 +73,7 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
   - ~~**Jump arms:**~~ **Answered 2026-12-31: current pose style approved.**
 
   Done = each item has an answer (write them in chat; Claude logs them).
-- [ ] **2. Lock-in session (Claude, after task 1).** Apply every answer in one go:
+- [x] **2. Lock-in session (Claude).** Done 2026-12-31 for the preset and room turn (route/rest tuning waits for Matt's star chart answer). Apply every answer in one go:
   - make the chosen preset the default and remove the J switch; apply any level edits Matt approves (if Snappy: The Overhang needs an edit or a shorter rotation cooldown);
   - room turns: remove the V switch and update Core Mechanic 2 in `CLAUDE.md`; player turns: delete `src/rendering/room_view.py` and its tests;
   - any route or rest tuning in `constants.py` (hole tuning is postponed, see Later);
@@ -138,7 +138,6 @@ Audio v1 and rewind also sit behind the gate.
 
 ## Decisions needed from Matt
 
-- **Jump preset:** Today, Glide, Gentle, Middle or Snappy (sprint task 1).
 - **Hole odds (found 2026-12-31; postponed by Matt the same day).** Holes are a good bet, not a risk. The average hole gains +2.5 stability (50% × +15, 50% × −10); a white hole fully heals and a black one costs 1 integrity and never drops you below 1. So the smart play is to enter every hole. Simplest lever: `BLACK_HOLE_STABILITY_COST` 10 → 15 makes holes break-even. Other levers: `WHITE_HOLE_STABILITY_RESTORE`, `RUN_MAP_WHITE_HOLE_CHANCE`, `INTEGRITY_FLOOR_BETWEEN_ROOMS`.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
@@ -186,7 +185,6 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 
 ## Known bugs and open items
 
-- **Up/W doubles as move and jump** in horizontal gravity (player-turn mode only). Deliberately left as is; goes away if the room turns.
 - **Helmet sprite files** referenced in `constants.py` don't exist. Cosmetic; placeholders render.
 - **Amber exoskeleton glow** isn't implemented. Needs the `EXOSKELETON_GLOW_PATH` reference art (exoskeleton lit on black). With the puppet rig, the path must follow the parts.
 - **level_06's RIGHT-gravity zone has no enemies.** Enemy patrol is x-axis only. Fix when enemy AI supports directional patrol.

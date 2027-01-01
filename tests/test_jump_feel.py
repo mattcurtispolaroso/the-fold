@@ -118,34 +118,20 @@ class TestBufferedJump(unittest.TestCase):
         self.assertFalse(buf.take().jump_held)
 
 
-class TestPresets(unittest.TestCase):
-    """The switchable presets (J)."""
+class TestGlide(unittest.TestCase):
+    """The locked movement tuning (Glide, Matt 2026-12-31)."""
 
-    def tearDown(self) -> None:
-        """Never leak a preset into other tests."""
-        feel_presets.set_active(C.DEFAULT_JUMP_PRESET)
-
-    def test_today_is_the_default_and_matches_the_constants(self) -> None:
-        """The comparison preset is exactly the feel before this session."""
-        today = feel_presets.active()
-        self.assertEqual(today.name, "Today")
-        self.assertEqual((today.gravity, today.jump_speed, today.move_speed, today.hard_land_velocity),
+    def test_tuning_reads_the_constants(self) -> None:
+        feel = feel_presets.active()
+        self.assertEqual(feel.name, "Glide")
+        self.assertEqual((feel.gravity, feel.jump_speed, feel.move_speed, feel.hard_land_velocity),
                          (C.GRAVITY_STRENGTH, C.JUMP_SPEED, C.MAX_MOVE_SPEED, C.HARD_LAND_VELOCITY))
 
-    def test_cycle_visits_all_and_wraps(self) -> None:
-        """Five presses come back to the start."""
-        names = [feel_presets.cycle().name for _ in range(5)]
-        self.assertEqual(names, ["Glide", "Gentle", "Middle", "Snappy", "Today"])
-
-    def test_same_jump_height_less_air_time(self) -> None:
-        """Heights stay within 5% of today's; air time steps down as specified."""
-        height, _ = _jump(_world("level_02"), 999)
-        for name, seconds in (("Today", 1.65), ("Glide", 1.48), ("Gentle", 1.3), ("Middle", 1.1), ("Snappy", 0.9)):
-            with self.subTest(preset=name):
-                feel_presets.set_active(name)
-                h, steps = _jump(_world("level_02"), 999)
-                self.assertAlmostEqual(h, height, delta=height * 0.05)
-                self.assertAlmostEqual(steps / 60, seconds, delta=0.05)
+    def test_full_jump_height_and_air_time(self) -> None:
+        """~231 px high (as before the presets) with ~1.48 s in the air."""
+        h, steps = _jump(_world("level_02"), 999)
+        self.assertAlmostEqual(h, 231.4, delta=231.4 * 0.05)
+        self.assertAlmostEqual(steps / 60, 1.48, delta=0.05)
 
     def _drop(self, height: float) -> bool:
         """True if a drop from `height` px is a hard landing."""
@@ -157,41 +143,15 @@ class TestPresets(unittest.TestCase):
             if ev.landed or ev.hard_landed:
                 return ev.hard_landed
 
-    def test_hard_landing_threshold_tracks_the_preset(self) -> None:
-        """A normal jump never hurts; damage starts at about a 620 px drop everywhere."""
-        for name in feel_presets.PRESETS:
-            with self.subTest(preset=name):
-                feel_presets.set_active(name)
-                self.assertFalse(self._drop(300))
-                self.assertFalse(self._drop(570))
-                self.assertTrue(self._drop(670))
+    def test_hard_landing_starts_around_a_620_px_drop(self) -> None:
+        """A normal jump never hurts."""
+        self.assertFalse(self._drop(300))
+        self.assertFalse(self._drop(570))
+        self.assertTrue(self._drop(670))
 
     def test_release_early_gives_a_lower_jump(self) -> None:
-        """Variable jump height survives in every preset."""
-        for name in feel_presets.PRESETS:
-            with self.subTest(preset=name):
-                feel_presets.set_active(name)
-                self.assertLess(_jump(_world("level_02"), 5)[0], _jump(_world("level_02"), 999)[0] * 0.6)
-
-    def test_a_run_never_changes_the_preset(self) -> None:
-        """Rooms, deaths and new runs keep whatever was chosen."""
-        feel_presets.set_active("Middle")
-        w = _world()
-        w.respawn()
-        w.new_run(2)
-        w.load_level(os.path.join(ROOT, "levels", "anomaly_03.json"), anomaly=True)
-        self.assertEqual(feel_presets.active().name, "Middle")
-
-    def test_j_switches_and_says_so(self) -> None:
-        """J works without the debug overlay and shows a message."""
-        import pygame
-
-        import main
-        pres, flow = mock.Mock(), main.Flow(state=main.GameState.PLAYING)
-        args = (mock.Mock(), pres, flow, InputBuffer(), None, None)
-        main._on_playing_key(pygame.K_j, *args)
-        self.assertEqual(feel_presets.active().name, "Glide")
-        self.assertIn("Glide", flow.toast)
+        """Variable jump height."""
+        self.assertLess(_jump(_world("level_02"), 5)[0], _jump(_world("level_02"), 999)[0] * 0.6)
 
 
 if __name__ == "__main__":

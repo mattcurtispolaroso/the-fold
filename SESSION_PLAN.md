@@ -1,15 +1,16 @@
-# Session Plan: Playtest build (2026-12-31, Matt away ~3 h)
+# Session Plan: Lock-in + HD frame (2026-12-31)
 
-Source: `PLAYTEST_BUILD_BRIEF.md` (approved plan). One commit per task.
-
-**Order deviation (logged):** the roadmap says the playtest build starts after the sprint. Every sprint item is waiting on Matt (jump preset, room turn, arm pose, G1 sign-off). Tasks 1, 2 and 4 don't depend on those choices. The later lock-in session only removes the J/V switches, which Task 1 already gates.
+Source: Matt, "Lock Glide. Implement the next steps." Plan approved in `DECISIONS_NEEDED.md` ("HD frame: approach 2"). One commit per task; full suite after every change; each task ends playable. Refactor tasks carry no features.
 
 | Task | Done when |
 |---|---|
-| 1. Developer keys | One DEV_KEYS switch: on from source, off when frozen, FOLD_DEV_KEYS=1/0 overrides. Off: Tab, F, F3, J, V, number toggles do nothing. Reward keys still work. Esc needs two presses within 2 s when off, on every screen. DEBUG_ITEMS replaced. Tests for each key on/off. |
-| 2. Two-column node map | Header: integrity, chrono (next room's start), fold stability. Left: star chart. Right: abilities with current chrono costs (shared cost function), modifiers n/6 with rank + wrapped description, artifacts. Small font for descriptions. 9 items fit 800×600. Screenshots in docs/playtest/screens/. |
-| 4. Build and check | ./build/build_mac.sh succeeds; the app launches with GPU, puppet, dev keys off. Failures: fix small spec issues, else log. |
-| 5. G1 balance measurement | Numbers only, no tuning: rewards/holes/rests per route, stability outcomes under simple play assumptions. In SUMMARY.md with the easiest knobs. |
-| 6. Close | qa_checklist, run-guide ticks, CHANGELOG, SUMMARY, proposed ROADMAP diff (not applied). |
+| 0. Lock-in | Glide's numbers are the plain movement constants; the J switch, the other presets and the HUD preset label are gone; the V switch is gone and the room always turns; `CLAUDE.md` Core Mechanic 2 says so; every room's solve test passes; suite green |
+| a. World ×2 (refactor) | Golden trajectories recorded first. Every world-space size, speed, acceleration and tolerance ×2; 15 level files converted by `tools/scale_levels.py`; the camera shows the same world (1600×1200 units) drawn into the same 800×600 frame. Golden test: every room's solve run matches the recording with every position ×2. Suite green |
+| b. 16:9 frame | UI frame 1920×1080: menus, HUD, node map, fonts laid out at that size. Camera shows 2133×1200 world units. Display letterboxes 16:9. Node map rebuilt toward the mockup (wider chart, glows, smooth curves). Screens checked in both renderers |
+| c. Native resolution | GPU buffers sized to the window's letterbox; software path draws the 1920×1080 frame. Fullscreen sharp; both renderers checked in the real game |
+| d. Rooms for the wider view | Puzzle rooms widened or framed so nothing past their walls shows; combat rooms checked; solve tests green (human timing); app rebuilt |
+| Close | CHANGELOG, ROADMAP (proposed diff for anything beyond status), ARCHITECTURE, qa_checklist, SUMMARY |
 
-Not in scope: picking the preset, room-turn decision, difficulty changes, content, art, audio, signing, Windows build.
+Decision points needing Matt go to `DECISIONS_NEEDED.md`; the most conservative option is taken meanwhile.
+
+Not in scope: star chart route tuning, Two Clocks feedback (unanswered), art, audio, content.

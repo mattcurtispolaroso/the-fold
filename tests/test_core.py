@@ -33,9 +33,9 @@ _level.load(main.LEVELS[0])
 class TestConstants(unittest.TestCase):
     """Sanity-check that physics constants are derived correctly."""
 
-    def test_gravity_derived_from_earth(self):
-        expected = C.EARTH_GRAVITY * C.PPM / C.FPS**2
-        self.assertAlmostEqual(C.GRAVITY_STRENGTH, expected, places=6)
+    def test_gravity_is_the_locked_glide_value(self):
+        """Gravity is tuned for feel (Glide, 2026-12-31), no longer derived from Earth."""
+        self.assertAlmostEqual(C.GRAVITY_STRENGTH, 0.205, places=6)
 
     def test_terminal_velocity_derived(self):
         expected = 53.0 * C.PPM / C.FPS
@@ -116,13 +116,12 @@ class TestGravityAccumulation(unittest.TestCase):
         vy = 0.0
         for _ in range(60):
             vy += C.GRAVITY_STRENGTH
-        expected = C.EARTH_GRAVITY * C.PPM / C.FPS
-        self.assertAlmostEqual(vy, expected, places=1)
+        self.assertAlmostEqual(vy, C.GRAVITY_STRENGTH * 60, places=6)
 
     def test_peak_gravity_multiplier_increases_pull(self):
         vy = 0.0
         vy += C.GRAVITY_STRENGTH * C.PEAK_GRAVITY_MULT
-        self.assertAlmostEqual(vy, C.GRAVITY_STRENGTH * 2.5, places=6)
+        self.assertGreater(vy, C.GRAVITY_STRENGTH)
 
     def test_gravity_applied_via_direction_vector(self):
         for gdir in [GRAVITY_DOWN, GRAVITY_LEFT, GRAVITY_UP, GRAVITY_RIGHT]:

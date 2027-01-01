@@ -108,19 +108,14 @@ class TestDevKeys(unittest.TestCase):
             _press(game, pygame.K_F3)
             self.assertEqual(game[2].debug_draw, on)
 
-    def test_j_preset_only_when_on(self) -> None:
-        for on in (True, False):
-            feel_presets.set_active(C.DEFAULT_JUMP_PRESET)
-            _press(_game(on), pygame.K_j)
-            self.assertEqual(feel_presets.active().name != C.DEFAULT_JUMP_PRESET, on)
-        feel_presets.set_active(C.DEFAULT_JUMP_PRESET)
-
-    def test_v_room_turn_only_when_on(self) -> None:
-        for on in (True, False):
-            game = _game(on)
-            before = game[1].camera.view.enabled
-            _press(game, pygame.K_v)
-            self.assertEqual(game[1].camera.view.enabled != before, on)
+    def test_j_and_v_switches_are_gone(self) -> None:
+        """Glide and the room turn are locked (Matt, 2026-12-31): J and V do nothing, even for developers."""
+        game = _game(True)
+        before = (feel_presets.active(), game[1].camera.view.enabled)
+        _press(game, pygame.K_j)
+        _press(game, pygame.K_v)
+        self.assertEqual((feel_presets.active(), game[1].camera.view.enabled), before)
+        self.assertTrue(game[1].camera.view.enabled)
 
     def test_f_items_only_when_on(self) -> None:
         for on in (True, False):

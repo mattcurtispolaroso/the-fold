@@ -5,7 +5,7 @@ gravity points right), never by frame counts, so they survive a retune of the
 jump. Enemies are removed, because these prove the layout works, not the fight.
 Hard landings still cost integrity; a script may lose some but must never die.
 
-The same scripts are rerun under every jump preset (see SUMMARY.md, 2026-12-30).
+Played on the locked Glide tuning (2026-12-31).
 """
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ import pygame
 
 from constants import AIR_DECEL, DECEL
 from src.physics import GRAVITY_DOWN, GRAVITY_RIGHT, GRAVITY_UP, GravityDir, gravity_is_vertical
-from src.physics import feel_presets
 from src.systems.events import EventBus
 from src.systems.input_frame import InputFrame
 from src.systems.world import World
@@ -340,16 +339,6 @@ class TestRoomSolutions(unittest.TestCase):
             with self.subTest(room=room):
                 result = run_room(room)
                 self.assertTrue(result.solved, result.reason)
-
-    def test_scripted_solutions_work_under_every_preset(self) -> None:
-        """A retuned jump must not break a room."""
-        self.addCleanup(feel_presets.set_active, feel_presets.active().name)
-        for preset in feel_presets.PRESETS:
-            feel_presets.set_active(preset)
-            for room in SCRIPTS:
-                with self.subTest(preset=preset, room=room):
-                    result = run_room(room)
-                    self.assertTrue(result.solved, result.reason)
 
     def test_goals_are_not_walled_off(self) -> None:
         """Spawn and goal share the same open space (level_08 was sealed until 2026-12-30)."""

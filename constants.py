@@ -66,51 +66,32 @@ TELEPORT_SNAP_PX: float = 300.0   # a per-step move larger than this is a telepo
 # enemy speeds) would need retuning. Particles (vfx.py) use px/s.
 PPM: int = 50                                             # pixels per meter
 EARTH_GRAVITY: float = 9.8                                # m/s²
-GRAVITY_STRENGTH: float = EARTH_GRAVITY * PPM / FPS**2    # ~0.136 px/frame²
+# Tuned for feel, not derived from Earth (Glide, locked by Matt 2026-12-31; was 9.8 m/s² → 0.136).
+GRAVITY_STRENGTH: float = 0.205                           # px/frame²
 TERMINAL_VELOCITY: float = 53.0 * PPM / FPS               # ~44.2 px/frame
 
 # --- Player Movement ---
-JUMP_SPEED: float = 8.0
-ACCEL: float = 1.5           # ground lateral acceleration per frame
-DECEL: float = 1.0           # ground lateral deceleration per frame
-AIR_ACCEL: float = 0.4       # air lateral acceleration
-AIR_DECEL: float = 0.25      # air lateral deceleration
-MAX_MOVE_SPEED: float = 5.0  # max lateral speed
+# Glide (locked 2026-12-31): a ~231 px full jump with ~1.48 s air time.
+JUMP_SPEED: float = 9.7
+ACCEL: float = 1.68          # ground lateral acceleration per frame
+DECEL: float = 1.12          # ground lateral deceleration per frame
+AIR_ACCEL: float = 0.501     # air lateral acceleration
+AIR_DECEL: float = 0.313     # air lateral deceleration
+MAX_MOVE_SPEED: float = 5.59 # max lateral speed
 
 # --- Jump Tuning ---
 COYOTE_TIME: float = 0.1             # seconds grace period after leaving ground
 JUMP_CUT_MULTIPLIER: float = 0.4     # velocity multiplier on early jump release
 JUMP_BUFFER_FRAMES: int = 10         # frames a buffered jump input stays alive
 JUMP_BUFFER_TIME: float = JUMP_BUFFER_FRAMES / FPS  # ~0.167s at 60fps
-PEAK_GRAVITY_MULT: float = 2.5       # gravity multiplier near jump peak while jump is held
-PEAK_GRAVITY_MULT_RELEASED: float = 2.5  # same, when jump is not held (or it isn't a jump)
+PEAK_GRAVITY_MULT: float = 1.5       # gravity multiplier near jump peak while jump is held
+PEAK_GRAVITY_MULT_RELEASED: float = 1.75 # same, when jump is not held (or it isn't a jump)
 PEAK_SPEED_THRESHOLD: float = 2.0    # speed below which peak gravity kicks in
 
 # --- Jump Corner Correction ---
 CORNER_CORRECTION_PX: int = 12       # clip a corner with the head by this much or less: slide around it
 
 TOAST_DURATION: float = 2.0           # seconds a switch message stays on screen
-
-# --- Jump Presets (development: J switches while playing; see src/physics/feel_presets.py) ---
-# Missing values fall back to the constants above, so "Today" is exactly the current feel.
-# Glide / Gentle / Middle / Snappy keep today's ~231 px full jump and get there faster.
-DEFAULT_JUMP_PRESET: str = "Today"
-JUMP_PRESETS: dict[str, dict[str, float]] = {
-    "Today": {},
-    # Glide (Matt, 2026-12-31: "between Today and Gentle"): ~1.48 s air time, peak hang halfway.
-    "Glide": {"gravity": 0.205, "jump_speed": 9.7, "move_speed": 5.59, "accel": 1.68, "decel": 1.12,
-              "air_accel": 0.501, "air_decel": 0.313, "peak_mult_held": 1.5, "peak_mult_released": 1.75,
-              "hard_land_velocity": 15.9},
-    "Gentle": {"gravity": 0.38, "jump_speed": 12.95, "move_speed": 6.3, "accel": 1.9, "decel": 1.3,
-               "air_accel": 0.65, "air_decel": 0.4, "peak_mult_held": 0.5, "peak_mult_released": 1.0,
-               "hard_land_velocity": 21.7},
-    "Middle": {"gravity": 0.506, "jump_speed": 14.95, "move_speed": 7.5, "accel": 2.25, "decel": 1.5,
-               "air_accel": 0.9, "air_decel": 0.56, "peak_mult_held": 0.5, "peak_mult_released": 1.0,
-               "hard_land_velocity": 25.3},
-    "Snappy": {"gravity": 0.768, "jump_speed": 18.4, "move_speed": 9.2, "accel": 2.75, "decel": 1.85,
-               "air_accel": 1.35, "air_decel": 0.85, "peak_mult_held": 0.5, "peak_mult_released": 1.0,
-               "hard_land_velocity": 30.7},
-}
 
 # --- Player Physics Rect ---
 PLAYER_PHYSICS_WIDTH_NORMAL: int = 64    # width when gravity is DOWN or UP
@@ -390,7 +371,7 @@ ROOM_TURN_FLOOR_MARGIN: float = 80.0  # px the camera may show past the room's e
 GRAVITY_OFFDEFAULT_DRAIN: float = 10.0  # chrono per second
 
 # --- Fall / Impact Damage ---
-HARD_LAND_VELOCITY: float = 13.0  # px/physics-frame — impact above this deals 1 integrity hit
+HARD_LAND_VELOCITY: float = 15.9  # px/physics-frame — impact above this deals 1 integrity hit (~620 px drop)
 HARD_LAND_PUNCH_MAGNITUDE: float = 14.0   # pixels of camera jolt in gravity direction
 HARD_LAND_PUNCH_DURATION: float = 0.22    # seconds for jolt to decay to zero
 HARD_LAND_FLASH_COLOR: tuple = (220, 60, 60)   # red-orange

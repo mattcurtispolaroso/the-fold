@@ -5,7 +5,6 @@ import math
 import os
 import unittest
 from collections import defaultdict
-from unittest import mock
 
 os.environ.setdefault("FOLD_RENDERER", "software")
 
@@ -16,7 +15,6 @@ import main
 from src.physics import GRAVITY_DOWN, GRAVITY_LEFT, GRAVITY_RIGHT, GRAVITY_UP, rotate_gravity_ccw
 from src.rendering.camera import Camera
 from src.rendering.room_view import RoomView, turn
-from src.systems.input_frame import InputBuffer
 
 ALL_GRAVITIES = (GRAVITY_DOWN, GRAVITY_RIGHT, GRAVITY_UP, GRAVITY_LEFT)
 DT = 1.0 / 60.0
@@ -161,19 +159,6 @@ class TestRoomTurnInMain(unittest.TestCase):
         view.set_enabled(False)
         self.assertEqual(main._held_axes(defaultdict(bool, {pygame.K_d: True}), view), (1, 0))
         self.assertEqual(main._held_axes(defaultdict(bool, {pygame.K_w: True}), view), (0, -1))
-
-    def test_v_toggles_and_says_so(self) -> None:
-        """V works without the debug overlay and shows a message."""
-        pres, flow = mock.Mock(camera=Camera(800, 600)), main.Flow(state=main.GameState.PLAYING)
-        args = (mock.Mock(), pres, flow, InputBuffer(), None, None)
-        self.assertTrue(pres.camera.view.enabled)   # on by default
-        main._on_playing_key(pygame.K_v, *args)
-        self.assertFalse(pres.camera.view.enabled)
-        self.assertIn("PLAYER", flow.toast)
-        self.assertGreater(flow.toast_timer, 0.0)
-        main._on_playing_key(pygame.K_v, *args)
-        self.assertTrue(pres.camera.view.enabled)
-        self.assertIn("ROOM", flow.toast)
 
 
 class TestShaderTurn(unittest.TestCase):

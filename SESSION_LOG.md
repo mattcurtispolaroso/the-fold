@@ -221,3 +221,6 @@
 - [Tests] tests/test_display.py (15). 1003 tests, green.
 - [Fix] Matt: Two Clocks isn't beatable. Cause: the solve script was frame-perfect; a person had ~0.6 s to walk through (40 frames). Retuned doors (opening 100 px; striped speed 2 over 264 px, cyan speed 1 over 132 px, same 264-frame cycle). Early/late freezes with a 0.33 s reaction now solve on every preset; at least 97 frames to walk through. Window test mutation-checked against the old layout (40 < 90). 1004 tests, green.
 - [Build] Glide jump preset (Matt: "between Today and Gentle"): speeds scaled by 1.119, peak hang 1.5 held / 1.75 released (halfway), gravity 0.205 and jump speed 9.7 solved against the real sim for the same 231 px jump at 1.48 s air time (Today 1.67, Gentle 1.3). Every room's solve test passes under it. 1004 tests, green.
+
+## 2026-12-31: Lock-in + HD frame (Matt: "Lock Glide. Implement the next steps.")
+- [Task 0] Lock-in: Glide values are now the plain constants (gravity 0.205, jump 9.7, run 5.59, peak 1.5/1.75, hard landing 15.9); the other presets, the J switch and the HUD preset/turn labels are gone; the V switch is gone (room always turns; player-turn code kept for tests and as a fallback path, refactor later). CLAUDE.md Core Mechanic 2 and the movement reference updated. Preset-loop tests collapsed to Glide; all solve tests green. 998 tests, green.
