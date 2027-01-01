@@ -42,7 +42,7 @@ _ARC_CLOSED = ((*bonestell.STEEL, 46), 2, None)
 
 _LEGEND = (("combat", "COMBAT"), ("hole", "ANOMALY"), ("rest", "REST"))
 _TITLE_POS = (72, 36)
-_HEADER_POS = (74, 100)
+_HEADER_POS = (74, 122)
 _LEGEND_Y = 1020
 _LEGEND_GAP = 36
 _LEGEND_LABEL_OFFSET = 48   # sprite centre to label: clears the rest station's ring
@@ -88,16 +88,17 @@ def reachable_from(run_map: object, depth: int, lane: int) -> set[tuple[int, int
 
 def draw_node_map(screen: pygame.Surface, font: pygame.font.Font, small: pygame.font.Font,
                   run_state: object, screen_width: int, screen_height: int,
-                  selected_lane: int | None, info: NodeMapInfo) -> None:
-    """Whole node map: painted sky, header, chart with its caption, legend and prompt."""
+                  selected_lane: int | None, info: NodeMapInfo, mono: pygame.font.Font | None = None) -> None:
+    """Whole node map: painted sky, header, chart with its caption, legend and prompt (data in `mono`)."""
+    m = mono or small
     screen.blit(bonestell.backdrop(screen_width, screen_height), (0, 0))
     _spaced(screen, font, "STAR CHART", _TITLE, _TITLE_POS, _TITLE_SPACING)
-    screen.blit(small.render(_header(run_state, info), True, _HEADER), _HEADER_POS)
+    screen.blit(m.render(_header(run_state, info), True, _HEADER), _HEADER_POS)
     draw_chart(screen, run_state, selected_lane, CHART_RECT)
     _draw_caption(screen, small, run_state, selected_lane, info.rest_heal)
     _draw_legend(screen, small)
     prompt = "ENTER: face the singularity" if run_state.at_singularity else "A/D: choose    ENTER: go"
-    surf = font.render(prompt, True, _PROMPT)
+    surf = m.render(prompt, True, _PROMPT)
     screen.blit(surf, (CHART_RECT.right - surf.get_width(), _LEGEND_Y - surf.get_height() // 2))
 
 

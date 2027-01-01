@@ -515,9 +515,14 @@ PLATE_NAME_AT: tuple[int, int] = (19, 41)    # inside the plate: x, baseline
 PLATE_LINE_AT: tuple[int, int] = (19, 77)
 PLATE_RIVET: tuple[int, int, int, int] = (29, 31, 6, 22)   # from the right edge, centre y, radius, spacing
 PLATE_BORDER: int = 2
-MENU_HINT_BASELINE: int = 600      # key hint under QUIT (clear of the HUD's chrono bar)
+MENU_HINT_BASELINE: int = 650      # key hint under QUIT (clear of the HUD's chrono bar)
 
 # --- Font ---
-FONT_PATH: str = "assets/fonts/main_font.ttf"
+FONT_PATH: str = "assets/fonts/Jost-Medium.ttf"       # Art Bible display: geometric, Futura-like (OFL)
+FONT_MONO_PATH: str = "assets/fonts/CourierPrime-Regular.ttf"   # Art Bible body: typewriter, for data and key hints (OFL)
+MONO_FONT_SIZE: int = 30              # key hints, stats, HUD labels
+FONT_BOLD_PATH: str = "assets/fonts/Jost-Bold.ttf"    # screen titles
+SCREEN_TITLE_SIZE: int = 84           # RUN OVER, REST POINT, CHOOSE YOUR REWARD, THE FOLD HOLDS
+HERO_TITLE_SIZE: int = 140            # THE FOLD on the start screen
 FONT_SIZE: int = 50
 SMALL_FONT_SIZE: int = 36   # node map build panel and descriptions

@@ -40,13 +40,13 @@ A complete 9-node run is playable from start screen to win or "RUN OVER", routed
 | GPU renderer: parallax, lights, post stack, distortion, feel framework, particles. A software fallback is kept green. | Done |
 | Player animation: cut-out puppet (idle, walk, jump, land) | Done; arm pose approved 2026-12-31 |
 | Node map: full window, Bonestell Descent look after the mockup (placeholder) | Approved by Matt 2027-01-01 |
-| In-game menu (Esc): build-forward pause (approach E, Matt's pick from `docs/art/menu-directions/`): the whole build as plates beside Resume / Quit | Rebuilt to mockup fidelity 2027-01-01 (self design review: `docs/art/menu-directions/review_E_*.png`); waiting for Matt's play |
+| In-game menu (Esc): build-forward pause (approach E, Matt's pick from `docs/art/menu-directions/`): the whole build as plates beside Resume / Quit | Rebuilt to mockup fidelity 2027-01-01 (self design review: `docs/art/menu-directions/review_E_*.png`); BUILD shown greyed out (Matt); waiting for Matt's play |
 | Playtest build: developer keys off in the built app; app rebuilt 2027-01-01 | Waiting for Matt's run in the built app |
 | Room-turn presentation (the room turns, gravity always points down on screen) | Locked 2026-12-31 (Matt); V switch removed |
 | Jump feel | Glide locked 2026-12-31; presets and J switch removed |
 | Audio (Module 12), Steam (Module 19) | Not started |
 | Display: resizable window, fullscreen (F11 / Alt+Enter), 1920×1080 16:9 frame letterboxed; world units ×2; Retina via pygame-ce | Done; sharp (Matt, 2027-01-01) |
-| Tests | 1017 passing (2027-01-01) |
+| Tests | 1019 passing (2027-01-01) |
 
 ## Current milestone
 
@@ -144,7 +144,7 @@ Audio v1 and rewind also sit behind the gate.
 - **level_04 doesn't need Time Dilation.** It can be solved without it, so it doesn't teach the ability as M2 intended. Redesign it, or accept it? Details in `DECISIONS_NEEDED.md`.
 - ~~**Retina output**~~ **Done 2026-12-31 (Matt: "let's do pygame-ce").** The project now uses pygame-ce; the GPU window draws at the screen's real pixels (2880×1620 windowed, 3456×1944 fullscreen on Matt's Mac).
 - **Puzzle rooms in 16:9:** they're framed (hull past the walls), not widened. Widen any you'd like to feel roomier; each needs its solve test rechecked.
-- **Game-wide fonts (found 2027-01-01):** no main font file exists, so most screens use pygame's default face. Use Jost / Courier Prime (now in `assets/fonts/`) everywhere? Recommendation: yes, one pass with the design review. Details in `DECISIONS_NEEDED.md`.
+- ~~**Game-wide fonts**~~ **Done 2027-01-01 (Matt: yes):** Jost and Courier Prime on every screen; review sheets in `docs/art/fonts-review/`.
 - **Art Bible vs code and `CLAUDE.md` (found 2026-12-31).** `docs/art/ART_BIBLE.md` disagrees with what's built in several places. Until you decide each one, agents keep the code as it is and don't build toward either side.
   1. **Amber exoskeleton glow.** `CLAUDE.md` makes amber suit glow the health/chrono display. The Art Bible says the Agent has no glow and amber means threat only. The player also carries a warm amber light today (`PLAYER_LIGHT_COLOR`). Biggest conflict: it decides how resources are shown.
   2. **Fold stability tint.** It's red today (`FOLD_TINT_*`). The Art Bible reserves warm hues for threats and makes the Fold cyan-white.
@@ -256,10 +256,10 @@ The full history with dates is in `CHANGELOG.md`. These still bind:
 
 - **Date:** 2027-01-01
 - **Did:**
-  - In-game menu (Esc in play and on the star chart): Resume / Build / Quit, Saul Bass-style title card, blueprint build screen. App rebuilt.
+  - In-game menu: build-forward pause (approach E), rebuilt to the mockup's fidelity with a self design review; BUILD greyed out. Jost and Courier Prime on every screen. AGENTS.md: design fidelity rule and self-review.
   - Checked Matt's report that dilation and rotation can't combine: they do in every case (likely chrono running out); no change, per Matt.
   - Core docs brought up to date (AGENTS.md: pygame-ce, keys, test count; standing rule to keep the core docs current).
   - Before that (2026-12-31): lock-in, HD frame, full-window node map, pygame-ce.
-- **Tests:** 1017 passing.
-- **Pushed:** up to the roadmap update after pygame-ce; the menu and doc updates are committed locally.
+- **Tests:** 1019 passing.
+- **Pushed:** everything (2027-01-01).
 - **Next up:** Matt's run in the built app (menu, build screen, Two Clocks, level_04) → M4 playtest (Mac testers). Native resolution (Up next 2c) suggested for after the playtest, waiting for Matt's answer.

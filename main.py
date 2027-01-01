@@ -18,7 +18,8 @@ import pygame
 
 from constants import (
     ANCHOR_INTEGRITY_MAX, BLACK_HOLE_STABILITY_COST, CHRONO_RESERVE_MAX, ESC_CONFIRM_TEXT,
-    ESC_CONFIRM_WINDOW, FOLD_STABILITY_MAX, GRAVITY_ROTATION_COST, SMALL_FONT_SIZE,
+    ESC_CONFIRM_WINDOW, FOLD_STABILITY_MAX, FONT_BOLD_PATH, FONT_MONO_PATH, GRAVITY_ROTATION_COST, HERO_TITLE_SIZE,
+    MONO_FONT_SIZE, SCREEN_TITLE_SIZE, SMALL_FONT_SIZE,
     FOLD_TINT_MAX_ALPHA, FOLD_TINT_THRESHOLD, HARD_LAND_FLASH_DURATION, HARD_LAND_HITSTOP,
     HARD_LAND_PUNCH_DURATION, HARD_LAND_PUNCH_MAGNITUDE, HARD_LAND_SQUASH, HIT_FLASH_COLOR,
     HIT_FLASH_DURATION, HIT_HITSTOP, HIT_SHAKE_DURATION, HIT_SHAKE_INTENSITY,
@@ -73,7 +74,7 @@ from src.systems.input_frame import InputBuffer
 from src.systems.items import load_item_registry
 from src.systems.items.offers import generate_offers
 from src.systems.level_generator import pick_anomaly_room
-from src.systems.pause_menu import MENU_ITEMS, MenuAction, MenuCommand, PauseMenu
+from src.systems.pause_menu import MENU_DISABLED, MENU_ITEMS, MenuAction, MenuCommand, PauseMenu
 from src.systems.logging_manager import LoggingManager
 from src.systems.rest import apply_rest, rest_heal_amount
 from src.systems.spacetime import dilation_cost
@@ -602,6 +603,9 @@ class Gfx:
     surfaces: dict[str, pygame.Surface]
     small_font: pygame.font.Font | None = None
     menu_fonts: MenuFonts | None = None          # pause screen faces (Jost, Courier Prime)
+    mono_font: pygame.font.Font | None = None     # Courier Prime: data, key hints, HUD labels
+    title_font: pygame.font.Font | None = None    # Jost Bold: screen titles
+    hero_font: pygame.font.Font | None = None     # Jost Bold: THE FOLD on the start screen
     display: Display | None = None        # window scaling; None draws straight to `screen`
     gpu_ctx: GPUContext | None = None
     atlas: RuntimeAtlas | None = None
@@ -630,24 +634,26 @@ def _draw_menu_screen(surf: pygame.Surface, gfx: Gfx, world: World, flow: Flow, 
                       registry: object, at_modifier_cap: bool) -> None:
     """Draw whichever non-playing screen is active onto `surf`."""
     rs, f, state = world.run_state, gfx.font, _screen_under(flow)
+    mono = gfx.mono_font or f
     if state is GameState.START:
-        draw_start_screen(surf, f, WIDTH, HEIGHT, meta)
+        draw_start_screen(surf, f, WIDTH, HEIGHT, meta, mono=mono, title=gfx.hero_font)
     elif state is GameState.NODE_MAP:
         draw_node_map(surf, f, gfx.small_font or f, rs, WIDTH, HEIGHT,
-                      _selected_lane(rs, flow), _node_map_info(world))
+                      _selected_lane(rs, flow), _node_map_info(world), mono=mono)
     elif state is GameState.REST:
-        draw_rest_screen(surf, f, flow.rest_healed, world.player.anchor_integrity, WIDTH, HEIGHT)
+        draw_rest_screen(surf, f, flow.rest_healed, world.player.anchor_integrity, WIDTH, HEIGHT, mono=mono,
+                         title=gfx.title_font)
     elif state is GameState.REWARD:
         draw_reward_screen(surf, f, flow.reward_offers, rs.fold_stability, WIDTH, HEIGHT,
-                           at_modifier_cap=at_modifier_cap)
+                           at_modifier_cap=at_modifier_cap, mono=mono, title=gfx.title_font)
     elif state is GameState.HOLE_ENCOUNTER:
         draw_hole_screen(surf, f, flow.hole_timer, flow.hole_is_white, WIDTH, HEIGHT)
     elif state is GameState.DEAD:
-        draw_death_screen(surf, f, rs, WIDTH, HEIGHT, meta)
+        draw_death_screen(surf, f, rs, WIDTH, HEIGHT, meta, mono=mono, title=gfx.title_font)
     elif state is GameState.WIN:
-        draw_win_screen(surf, f, rs, WIDTH, HEIGHT, meta)
+        draw_win_screen(surf, f, rs, WIDTH, HEIGHT, meta, mono=mono, title=gfx.title_font)
     if flow.toast_timer > 0.0:
-        draw_toast(surf, f, flow.toast)
+        draw_toast(surf, mono, flow.toast)
 
 
 def _draw_overlays(surf: pygame.Surface, gfx: Gfx, world: World, pres: Presentation,
@@ -657,10 +663,10 @@ def _draw_overlays(surf: pygame.Surface, gfx: Gfx, world: World, pres: Presentat
     fx = pres.feel.screen_flash_scale()
     draw_flash_overlay(surf, s["flash"], flow.flash_timer * fx)
     draw_impact_flash(surf, s["impact"], flow.impact_flash_timer * fx)
-    draw_hud(surf, gfx.font, world.player, td.active_timer, td.cooldown_timer, WIDTH, HEIGHT,
+    draw_hud(surf, gfx.mono_font or gfx.font, world.player, td.active_timer, td.cooldown_timer, WIDTH, HEIGHT,
              in_anomaly=world.anomaly_pending)
     if flow.toast_timer > 0.0:
-        draw_toast(surf, gfx.font, flow.toast)
+        draw_toast(surf, gfx.mono_font or gfx.font, flow.toast)
     if flow.debug_draw:
         draw_debug_overlay(surf, gfx.font, world.player, pres.camera.offset, HEIGHT, FRAME_PER_UNIT,
                            pres.camera.view)
@@ -783,7 +789,7 @@ def _draw_pause(gfx: Gfx, world: World, flow: Flow, registry: object) -> pygame.
     surf.fill((0, 0, 0, 0))
     fonts = gfx.menu_fonts or load_menu_fonts(BASE_DIR)
     label, plates = build_plates(world.run_state, registry, _node_map_info(world))
-    draw_menu_overlay(surf, fonts, MENU_ITEMS, flow.pause.selected, label, plates)
+    draw_menu_overlay(surf, fonts, MENU_ITEMS, flow.pause.selected, label, plates, MENU_DISABLED)
     return surf
 
 
@@ -833,6 +839,9 @@ def _build_gfx(screen: pygame.Surface | None, window: pygame.Window | None, use_
     surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT), 0, OPAQUE_DEPTH)
     gfx = Gfx(screen=display.frame, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
               small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), menu_fonts=load_menu_fonts(BASE_DIR),
+              mono_font=load_font(BASE_DIR, MONO_FONT_SIZE, FONT_MONO_PATH),
+              title_font=load_font(BASE_DIR, SCREEN_TITLE_SIZE, FONT_BOLD_PATH),
+              hero_font=load_font(BASE_DIR, HERO_TITLE_SIZE, FONT_BOLD_PATH),
               display=display)
     warm_node_map(WIDTH, HEIGHT)
     if not use_gpu:

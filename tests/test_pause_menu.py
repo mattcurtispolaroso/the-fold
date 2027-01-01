@@ -16,7 +16,7 @@ from src.rendering import pause_screen
 from src.rendering.pause_screen import build_plates, draw_menu_overlay, load_menu_fonts
 from src.systems.events import EventBus
 from src.systems.game_state import GameState
-from src.systems.pause_menu import MENU_ITEMS, MenuAction, MenuCommand, PauseMenu
+from src.systems.pause_menu import MENU_DISABLED, MENU_ITEMS, MenuAction, MenuCommand, PauseMenu
 from src.systems.world import World
 from tests.test_dev_keys import _REGISTRY, _game
 
@@ -47,6 +47,15 @@ class TestMenuLogic(unittest.TestCase):
         m.press(MenuCommand.UP)
         self.assertEqual(MENU_ITEMS[m.selected], "QUIT")
         m.press(MenuCommand.DOWN)
+        self.assertEqual(MENU_ITEMS[m.selected], "RESUME")
+
+    def test_build_is_greyed_out_and_skipped(self) -> None:
+        """BUILD stays in the list but can't be chosen yet (Matt, 2027-01-01)."""
+        self.assertIn("BUILD", MENU_DISABLED)
+        m = PauseMenu()
+        m.press(MenuCommand.DOWN)
+        self.assertEqual(MENU_ITEMS[m.selected], "QUIT")
+        m.press(MenuCommand.UP)
         self.assertEqual(MENU_ITEMS[m.selected], "RESUME")
 
     def test_each_item_and_back(self) -> None:
@@ -114,7 +123,7 @@ def _screen(w: World, selected: int = 0) -> tuple[pygame.Surface, int]:
     """The pause screen for a world, and the bottom of its last plate."""
     surf = pygame.Surface((C.SCREEN_WIDTH, C.SCREEN_HEIGHT), pygame.SRCALPHA)
     label, plates = build_plates(w.run_state, _REGISTRY, main._node_map_info(w))
-    return surf, draw_menu_overlay(surf, _FONTS, MENU_ITEMS, selected, label, plates)
+    return surf, draw_menu_overlay(surf, _FONTS, MENU_ITEMS, selected, label, plates, MENU_DISABLED)
 
 
 class TestDrawing(unittest.TestCase):
@@ -126,8 +135,8 @@ class TestDrawing(unittest.TestCase):
         return tuple(surf.get_at((x + w // 2, y)))[:3]
 
     def test_cyan_bar_marks_only_the_chosen_item(self) -> None:
-        surf, _ = _screen(_world(0), selected=1)
-        self.assertEqual(self._bar_colour_at(surf, 1), bonestell.FOLD_EDGE)
+        surf, _ = _screen(_world(0), selected=2)
+        self.assertEqual(self._bar_colour_at(surf, 2), bonestell.FOLD_EDGE)
         self.assertNotEqual(self._bar_colour_at(surf, 0), bonestell.FOLD_EDGE)
 
     def test_full_build_fits_the_frame(self) -> None:

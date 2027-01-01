@@ -394,3 +394,9 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] Looks like docs/art/menu-directions/review_E_mockup_vs_game.png: drained grey room, Jost menu words, outlined plates with one lowercase typewriter line
 - [ ] Colour returns instantly on resume (GPU: nothing stays grey)
 - [ ] Every item's one-line summary fits its plate without an ellipsis
+
+### Fonts everywhere (2027-01-01)
+- [ ] Every screen uses Jost for titles and names and Courier Prime for data and key hints; no boxes or blanks where a symbol should be
+- [ ] Reward offers: names and descriptions never overlap, with 3 or 4 offers and long paradox lines
+- [ ] Small typewriter text is readable on the start, death and win screens and in the HUD
+- [ ] Pause menu: BUILD shows grey and W/S skip it

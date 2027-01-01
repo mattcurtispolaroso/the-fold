@@ -11,9 +11,9 @@ import pygame
 import constants as C
 
 
-def load_font(base_dir: str, size: int = C.FONT_SIZE) -> pygame.font.Font:
-    """Load the bundled font at `size`, or fall back to the system font."""
-    font_path = os.path.join(base_dir, C.FONT_PATH)
+def load_font(base_dir: str, size: int = C.FONT_SIZE, path: str = C.FONT_PATH) -> pygame.font.Font:
+    """Load a bundled font (Jost by default) at `size`, or fall back to the system font."""
+    font_path = os.path.join(base_dir, path)
     if os.path.isfile(font_path):
         return pygame.font.Font(font_path, size)
     return pygame.font.SysFont(None, size)

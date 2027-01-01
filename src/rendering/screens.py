@@ -13,10 +13,12 @@ import constants as C
 
 _TITLE_COLOR = (200, 220, 255)
 _STAT_COLOR = (160, 160, 180)
-_BEST_COLOR = (70, 80, 100)           # all-time line on death / win screens
-_START_BEST_COLOR = (50, 60, 80)      # all-time line on the start screen
-_PROMPT_COLOR = (80, 100, 140)
+_BEST_COLOR = (100, 112, 130)         # all-time line on death / win screens (~4:1 on black; Courier is thin)
+_START_BEST_COLOR = (100, 112, 130)   # all-time line on the start screen
+_PROMPT_COLOR = (120, 140, 170)       # "Press ENTER" (~6:1 on black)
+_CONTROLS_COLOR = (110, 125, 145)     # start screen controls line (~4.8:1 on black)
 _STAT_LINE_STEP = 72
+_OFFER_GAP = 30          # space between reward offers
 
 
 def _blit_centered(screen: pygame.Surface, surf: pygame.Surface, cx: int, y: int) -> None:
@@ -42,7 +44,7 @@ def _draw_all_time_best(screen: pygame.Surface, font: pygame.font.Font, meta: ob
 
 
 def _draw_run_stats(screen: pygame.Surface, font: pygame.font.Font,
-                    run_state: object, cx: int, y: int) -> None:
+                    run_state: object, cx: int, y: int) -> None:  # font: the mono face (a typed file)
     """The three end-of-run stat lines (nodes, deaths, stability) from height y."""
     lines = [
         f"Nodes reached:   {run_state.current_node_idx} / {run_state.node_count}",
@@ -59,17 +61,20 @@ def draw_start_screen(
     screen_width: int,
     screen_height: int,
     meta: object = None,
+    mono: pygame.font.Font | None = None,
+    title: pygame.font.Font | None = None,
 ) -> None:
-    """Draw the pre-run start screen with optional all-time meta stats."""
+    """Draw the pre-run start screen with optional all-time meta stats (controls and stats in `mono`)."""
+    m = mono or font
     screen.fill((0, 0, 0))
     cx = screen_width // 2
     cy = screen_height // 2
-    _draw_text(screen, font, "THE FOLD", _TITLE_COLOR, cx, cy - 108)
+    _draw_text(screen, title or font, "THE FOLD", _TITLE_COLOR, cx, cy - 108 - (title or font).get_height() // 2)
     _draw_text(screen, font, "Press ENTER to begin", (120, 140, 180), cx, cy)
-    _draw_text(screen, font,
-               "Move: A/D   Jump: Space   Rotate gravity: R   Time Dilation: E",
-               (60, 75, 95), cx, cy + 83)
-    _draw_all_time_best(screen, font, meta, cx, cy + 144, _START_BEST_COLOR)
+    _draw_text(screen, m,
+               "Move: A/D   Jump: Space   Rotate gravity: R   Time Dilation: E   Menu: Esc",
+               _CONTROLS_COLOR, cx, cy + 83)
+    _draw_all_time_best(screen, m, meta, cx, cy + 144, _START_BEST_COLOR)
 
 
 def draw_reward_screen(
@@ -80,11 +85,14 @@ def draw_reward_screen(
     screen_width: int,
     screen_height: int,
     at_modifier_cap: bool = False,
+    mono: pygame.font.Font | None = None,
+    title: pygame.font.Font | None = None,
 ) -> None:
-    """Draw the pick-1-of-N reward screen after a combat room or white hole."""
+    """Draw the pick-1-of-N reward screen after a combat room or white hole (descriptions in `mono`)."""
+    m = mono or font
     screen.fill((0, 0, 0))
     cx = screen_width // 2
-    _draw_text(screen, font, "CHOOSE YOUR REWARD", _TITLE_COLOR, cx, 108)
+    _draw_text(screen, title or font, "CHOOSE YOUR REWARD", _TITLE_COLOR, cx, 80)
     if at_modifier_cap:
         _draw_text(screen, font, "MODIFIER CAP REACHED — OLDEST WILL BE DROPPED",
                    (220, 160, 60), cx, 180)
@@ -92,10 +100,10 @@ def draw_reward_screen(
     for i, offer in enumerate(offers):
         header, name_color, desc, desc_color = _offer_lines(offer, i + 1, fold_stability)
         _draw_text(screen, font, header, name_color, cx, y)
-        y += 50
-        _draw_text(screen, font, desc, desc_color, cx, y)
-        y += 72
-    _draw_text(screen, font, "  S. Skip — take nothing", (80, 100, 140), cx, y + 18)
+        y += font.get_linesize()
+        _draw_text(screen, m, desc, desc_color, cx, y)
+        y += m.get_linesize() + _OFFER_GAP
+    _draw_text(screen, m, "  S. Skip — take nothing", _PROMPT_COLOR, cx, y + 18)
 
 
 def _offer_lines(offer: object, key: int, fold_stability: float) -> tuple[str, tuple, str, tuple]:
@@ -112,7 +120,7 @@ def _offer_lines(offer: object, key: int, fold_stability: float) -> tuple[str, t
     else:
         name_color = (180, 200, 255)
         if offer.is_rank_up:
-            rank_str = f"  R{offer.current_rank} → R{offer.target_rank}"
+            rank_str = f"  R{offer.current_rank} › R{offer.target_rank}"
         else:
             tier_label = "MOD" if defn.tier == "modifier" else "ART"
             rank_str = f"  [{tier_label}] {defn.domain.upper()}"
@@ -154,14 +162,17 @@ def draw_rest_screen(
     integrity: int,
     screen_width: int,
     screen_height: int,
+    mono: pygame.font.Font | None = None,
+    title: pygame.font.Font | None = None,
 ) -> None:
     """Draw the rest point screen: how much integrity came back."""
+    m = mono or font
     screen.fill((0, 0, 0))
     cx, cy = screen_width // 2, screen_height // 2
-    _draw_text(screen, font, "REST POINT", _TITLE_COLOR, cx, cy - 126)
+    _draw_text(screen, title or font, "REST POINT", _TITLE_COLOR, cx, cy - 180)
     gained = f"Integrity +{healed}" if healed > 0 else "Integrity already full"
     _draw_text(screen, font, f"{gained}   ({integrity}/{C.ANCHOR_INTEGRITY_MAX})", _STAT_COLOR, cx, cy - 18)
-    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 108)
+    _draw_text(screen, m, "Press ENTER", _PROMPT_COLOR, cx, cy + 108)
 
 
 def draw_death_screen(
@@ -171,17 +182,20 @@ def draw_death_screen(
     screen_width: int,
     screen_height: int,
     meta: object = None,
+    mono: pygame.font.Font | None = None,
+    title: pygame.font.Font | None = None,
 ) -> None:
-    """Draw the end-of-run death screen with stats and all-time bests."""
+    """Draw the end-of-run death screen with stats and all-time bests (typed in `mono`)."""
+    m = mono or font
     screen.fill((0, 0, 0))
     cx, cy = screen_width // 2, screen_height // 2
-    _draw_text(screen, font, "RUN OVER", (220, 80, 80), cx, cy - 198)
+    _draw_text(screen, title or font, "RUN OVER", (220, 80, 80), cx, cy - 260)
     cause = getattr(run_state, "last_death_cause", "")
     if cause:
-        _draw_text(screen, font, f"Cause: {cause}", (200, 100, 100), cx, cy - 108)
-    _draw_run_stats(screen, font, run_state, cx, cy + 18)
-    _draw_all_time_best(screen, font, meta, cx, cy + 252, _BEST_COLOR, prefix="All time — ")
-    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 342)
+        _draw_text(screen, m, f"Cause: {cause}", (200, 100, 100), cx, cy - 108)
+    _draw_run_stats(screen, m, run_state, cx, cy + 18)
+    _draw_all_time_best(screen, m, meta, cx, cy + 252, _BEST_COLOR, prefix="All time — ")
+    _draw_text(screen, m, "Press ENTER", _PROMPT_COLOR, cx, cy + 342)
 
 
 def draw_win_screen(
@@ -191,11 +205,14 @@ def draw_win_screen(
     screen_width: int,
     screen_height: int,
     meta: object = None,
+    mono: pygame.font.Font | None = None,
+    title: pygame.font.Font | None = None,
 ) -> None:
-    """Draw the win screen shown when the singularity node is reached."""
+    """Draw the win screen shown when the singularity node is reached (stats typed in `mono`)."""
+    m = mono or font
     screen.fill((0, 0, 0))
     cx, cy = screen_width // 2, screen_height // 2
-    _draw_text(screen, font, "THE FOLD HOLDS", (200, 220, 100), cx, cy - 162)
-    _draw_run_stats(screen, font, run_state, cx, cy - 36)
-    _draw_all_time_best(screen, font, meta, cx, cy + 216, _BEST_COLOR, prefix="All time — ")
-    _draw_text(screen, font, "Press ENTER", _PROMPT_COLOR, cx, cy + 306)
+    _draw_text(screen, title or font, "THE FOLD HOLDS", (200, 220, 100), cx, cy - 230)
+    _draw_run_stats(screen, m, run_state, cx, cy - 36)
+    _draw_all_time_best(screen, m, meta, cx, cy + 216, _BEST_COLOR, prefix="All time — ")
+    _draw_text(screen, m, "Press ENTER", _PROMPT_COLOR, cx, cy + 306)

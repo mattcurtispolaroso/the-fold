@@ -1,6 +1,6 @@
 # Decisions Needed — Code Quality Audit
 
-## Game-wide fonts (found 2027-01-01)
+## Game-wide fonts (found 2027-01-01) — DONE (Matt: yes)
 
 `assets/fonts/main_font.ttf` has never existed, so every screen except the pause screen uses pygame's default face (freesansbold). The Art Bible asks for a geometric/condensed mid-century display face and a grotesque or typewriter body face. Jost and Courier Prime (both OFL) are now in `assets/fonts/` for the pause screen. Option: use them everywhere (start, star chart, HUD, reward, rest, death, win). It changes every screen's look and text widths, so each screen needs a fidelity check. Recommendation: yes, as one pass with the self design review. Conservative choice taken: only the pause screen uses them.
 

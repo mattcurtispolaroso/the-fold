@@ -18,6 +18,7 @@ from src.rendering.room_view import RoomView
 _BLACK = (0, 0, 0)
 _BLUE = (50, 80, 180)
 _GREEN = (50, 220, 50)
+_CHRONO_LABEL = (150, 110, 40)   # dim amber, readable in the thin typewriter face (~4.6:1 on black)
 
 
 def draw_world(
@@ -117,7 +118,7 @@ def draw_impact_flash(
     screen.blit(flash_surf, (0, 0))
 
 
-def draw_toast(screen: pygame.Surface, font: pygame.font.Font, text: str) -> None:
+def draw_toast(screen: pygame.Surface, font: pygame.font.Font, text: str) -> None:  # font: the mono face
     """A short message near the top centre (development switches)."""
     label = font.render(text, True, (255, 220, 120))
     box = label.get_rect(midtop=(screen.get_width() // 2, C.HUD_PIP_Y + 72)).inflate(43, 25)
@@ -178,7 +179,7 @@ def _draw_chrono_bar(
             color = C.HUD_COLOR_CHRONO_EMPTY
         pygame.draw.rect(screen, color, (x, y, C.HUD_CHRONO_SEG_W, C.HUD_CHRONO_SEG_H))
         x += C.HUD_CHRONO_SEG_W + C.HUD_CHRONO_SEG_GAP
-    label = font.render("CHRONO", True, (80, 60, 20))
+    label = font.render("CHRONO", True, _CHRONO_LABEL)
     screen.blit(label, (x + 7, y - 4))
 
 
@@ -189,7 +190,7 @@ def _draw_dilation_status(
 ) -> None:
     """Draw Time Dilation status centred at the bottom. Hidden when ready and idle."""
     if active_timer > 0:
-        text = f"◄ TIME DILATION  {active_timer:.1f}s ►"
+        text = f"» TIME DILATION  {active_timer:.1f}s «"
         color = C.HUD_COLOR_DILATION_ACTIVE
     elif cooldown_timer > 0:
         text = f"DILATION  {cooldown_timer:.1f}s"

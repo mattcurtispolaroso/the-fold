@@ -54,8 +54,9 @@ Read these in this order. Each one owns a different question.
 ## 3. Environment
 
 - **Python:** use the Conda base environment: `python`, never `python3` or `/usr/bin/python3`. A `ModuleNotFoundError` almost always means the wrong interpreter, not a missing package.
+- **Fonts:** Jost (display) and Courier Prime (typewriter data and key hints), both OFL, in `assets/fonts/`. Neither has → ◄ ►; check any new symbol renders before using it.
 - **pygame-ce, not pygame** (since 2026-12-31): the GPU window needs high-DPI for Retina screens. Both install as `import pygame` and can't coexist; never `pip install pygame`.
-- **Tests:** `python test_game.py` runs the full suite headless (1017 tests on 2027-01-01). GPU tests skip without OpenGL.
+- **Tests:** `python test_game.py` runs the full suite headless (1019 tests on 2027-01-01). GPU tests skip without OpenGL.
 - **Running the game:** `python main.py`.
 - **Player keys:** A/D move, Space jump, R rotate gravity, E Time Dilation, Esc in-game menu (during play and on the star chart), F11 or Alt+Enter fullscreen.
 - **Developer keys** (dev builds):

@@ -22,6 +22,7 @@ from src.rendering.build_panel import NodeMapInfo, item_entries
 
 _CHOSEN = bonestell.STAR
 _ITEM = bonestell.STEEL_HI
+_DISABLED = (58, 66, 72)      # greyed out, not selectable (between Art Bible exo and steel)
 _BAR = bonestell.FOLD_EDGE
 _LABEL = bonestell.STEEL_HI
 _NAME = bonestell.STAR
@@ -80,12 +81,12 @@ def _typed(text: str) -> str:
 
 
 def draw_menu_overlay(surf: pygame.Surface, fonts: MenuFonts, items: tuple[str, ...], selected: int,
-                      label: str, plates: list[Plate]) -> int:
+                      label: str, plates: list[Plate], disabled: frozenset[str] = frozenset()) -> int:
     """The pause screen over the (already drained) frame on `surf`. Returns the last plate's bottom edge."""
     veil = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
     veil.fill((*bonestell.VOID, C.MENU_VEIL_ALPHA))
     surf.blit(veil, (0, 0))
-    _draw_items(surf, fonts, items, selected)
+    _draw_items(surf, fonts, items, selected, disabled)
     _blit_baseline(surf, fonts.label, label, _LABEL, C.BUILD_LEFT, C.BUILD_LABEL_BASELINE)
     _blit_baseline(surf, fonts.hint, "W/S choose    ENTER select    ESC resume", _HINT,
                    C.MENU_LEFT, C.MENU_HINT_BASELINE)
@@ -98,14 +99,15 @@ def _blit_baseline(surf: pygame.Surface, font: pygame.font.Font, text: str, colo
     surf.blit(font.render(text, True, colour), (x, baseline - font.get_ascent()))
 
 
-def _draw_items(surf: pygame.Surface, fonts: MenuFonts, items: tuple[str, ...], selected: int) -> None:
-    """RESUME / QUIT: the chosen one bold and bright with the cyan bar beside it."""
+def _draw_items(surf: pygame.Surface, fonts: MenuFonts, items: tuple[str, ...], selected: int,
+                disabled: frozenset[str]) -> None:
+    """RESUME / BUILD / QUIT: the chosen one bold and bright with the cyan bar; greyed-out ones dim."""
     bar_x, bar_dy, bar_w, bar_h = C.MENU_BAR
     for i, label in enumerate(items):
         baseline = C.MENU_FIRST_BASELINE + i * C.MENU_ITEM_STEP
         chosen = i == selected
-        _blit_baseline(surf, fonts.item_bold if chosen else fonts.item, label, _CHOSEN if chosen else _ITEM,
-                       C.MENU_LEFT, baseline)
+        colour = _CHOSEN if chosen else _DISABLED if label in disabled else _ITEM
+        _blit_baseline(surf, fonts.item_bold if chosen else fonts.item, label, colour, C.MENU_LEFT, baseline)
         if chosen:
             pygame.draw.rect(surf, _BAR, (bar_x, baseline + bar_dy, bar_w, bar_h))
 

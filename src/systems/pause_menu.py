@@ -1,4 +1,6 @@
-"""The in-game menu: the pause screen shows the run's whole build beside Resume / Quit (2027-01-01).
+"""The in-game menu: the pause screen shows the run's whole build beside Resume / Build / Quit (2027-01-01).
+
+BUILD is greyed out and skipped for now (Matt): the build is already on this page.
 
 Menu approach E, "build-forward pause", picked by Matt from docs/art/menu-directions/
 (after Hades and Dead Cells): the state of the run is on the first page, with no
@@ -33,8 +35,9 @@ class MenuAction(Enum):
     QUIT = auto()
 
 
-MENU_ITEMS: tuple[str, ...] = ("RESUME", "QUIT")
-_RESUME, _QUIT = range(len(MENU_ITEMS))
+MENU_ITEMS: tuple[str, ...] = ("RESUME", "BUILD", "QUIT")
+MENU_DISABLED: frozenset[str] = frozenset({"BUILD"})   # shown greyed out, not selectable yet (Matt, 2027-01-01)
+_RESUME, _BUILD, _QUIT = range(len(MENU_ITEMS))
 
 
 @dataclass
@@ -53,7 +56,13 @@ class PauseMenu:
         if command is MenuCommand.BACK:
             return MenuAction.RESUME
         if command in (MenuCommand.UP, MenuCommand.DOWN):
-            step = -1 if command is MenuCommand.UP else 1
-            self.selected = (self.selected + step) % len(MENU_ITEMS)
+            self._move(-1 if command is MenuCommand.UP else 1)
             return MenuAction.NONE
         return MenuAction.QUIT if self.selected == _QUIT else MenuAction.RESUME
+
+    def _move(self, step: int) -> None:
+        """Move the highlight, skipping greyed-out items and wrapping round."""
+        for _ in range(len(MENU_ITEMS)):
+            self.selected = (self.selected + step) % len(MENU_ITEMS)
+            if MENU_ITEMS[self.selected] not in MENU_DISABLED:
+                return

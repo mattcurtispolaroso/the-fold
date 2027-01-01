@@ -14,6 +14,19 @@ Detail lives elsewhere:
 
 ---
 
+## 2027-01-01: Fonts everywhere, BUILD greyed out
+
+**Built**
+- Jost and Courier Prime on every screen (Matt): Jost for titles (Bold 84; THE FOLD at 140), headings, names and prompts; Courier Prime for data and key hints (controls, Press ENTER, run stats, reward descriptions, star chart header and prompt, HUD labels, toasts). The start screen lists Menu: Esc.
+- BUILD is back in the pause menu, greyed out and skipped by W/S (Matt).
+
+**Fixed**
+- Reward offers overlapped their descriptions with the taller font (spacing now follows each font's line height); → ◄ ► aren't in either font (now › and » «, the ◄ ► were already broken); thin Courier text raised to about 4:1 contrast on black.
+
+**Design review:** `docs/art/fonts-review/` (before and after sheets of every screen).
+
+Tests: 1019.
+
 ## 2027-01-01: Pause screen rebuilt to mockup fidelity
 
 **Built**
