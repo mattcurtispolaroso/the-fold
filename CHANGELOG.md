@@ -24,6 +24,7 @@ Detail lives elsewhere:
 - Node map approved as the placeholder; the screen looks sharp (Matt, in play).
 - Time Dilation and gravity rotation combine already (checked in the simulation); no change (Matt).
 - Esc opens the menu during play and on the star chart; elsewhere Esc keeps twice-to-quit.
+- Agents keep the core docs (AGENTS.md, ROADMAP.md, ARCHITECTURE.md, CHANGELOG.md) current with every task, without asking (Matt). AGENTS.md updated: pygame-ce, player and developer keys, test count, locked movement.
 
 Tests: 1017.
 
