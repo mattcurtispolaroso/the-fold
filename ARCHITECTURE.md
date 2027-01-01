@@ -114,7 +114,8 @@ docs/                 engine audit, tech-art plan, playtest kit, art prompt work
 - Edge presses are never lost, even when several render frames pass between steps.
 
 **Flow:**
-- `GameState` (START, NODE_MAP, PLAYING, REWARD, HOLE_ENCOUNTER, REST, DEAD, WIN) is a small state machine held in `main.py`'s `Flow`.
+- `GameState` (START, NODE_MAP, PLAYING, REWARD, HOLE_ENCOUNTER, REST, DEAD, WIN, PAUSED) is a small state machine held in `main.py`'s `Flow`.
+- **In-game menu** (2027-01-01): Esc in PLAYING or NODE_MAP opens it (`GameState.PAUSED`). `src/systems/pause_menu.py` holds the state (page, selection, the screen to return to) and turns `MenuCommand`s into `MenuAction`s; `src/rendering/pause_screen.py` draws the title-card menu over the frozen screen and the blueprint build page (using `build_panel.py`). While paused nothing simulates; resuming zeroes the physics accumulator and drops queued presses.
 - `World` simulates only in PLAYING.
 
 **Run structure (star chart, G1):**

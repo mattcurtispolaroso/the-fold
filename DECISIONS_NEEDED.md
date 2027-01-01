@@ -1,5 +1,19 @@
 # Decisions Needed — Code Quality Audit
 
+## In-game menu + build screen (plan, 2027-01-01; Matt: "start with the ingame menu (#1)")
+
+| Task | Files | Done when |
+|---|---|---|
+| 1. Menu logic | `src/systems/pause_menu.py` (new), `src/systems/game_state.py` (PAUSED) | Resume / Build / Quit; up/down wrap; select; back; remembers the screen it paused |
+| 2. Drawing | `src/rendering/pause_screen.py` (new), `constants.py` | Title-card menu over the frozen frame; blueprint-style build screen using `build_panel.py` |
+| 3. Wiring | `main.py` | Esc opens it during play and on the star chart; simulation frozen while open; resume clears stale input and owed physics time; both renderers |
+| 4. Tests and docs | `tests/test_pause_menu.py` (new), `tests/test_dev_keys.py`, docs | Full suite green; real game driven |
+
+**Conservative choices made:**
+- **Esc opens the menu** during play and on the star chart (dev and built app). Elsewhere (start, reward, rest, death, win) Esc keeps today's behaviour: twice to quit in the built app. Quit in the menu quits straight away (it's a deliberate choice, not a stray key).
+- **Look, per the Art Bible:** Saul Bass-style title card for the menu (flat shapes, bold type, three colours: void, star white, one Fold-cyan bar for the selection; no amber). The build screen is a blueprint sheet (grid in rim blue on deep teal) with the existing build panel. Placeholder until menu art exists; Matt signs off the look.
+- **No "abandon run" option** yet; only what was asked for.
+
 ## HD frame: approach 2 (plan, 2026-12-31; Matt: "let's do approach 2")
 
 Follow the HD hand-drawn norm: a 1920×1080 16:9 reference frame, world units separate from pixels, rendering at the display's real resolution. Today "800×600" is three things at once (world ruler, UI layout, render size); each gets its own value.

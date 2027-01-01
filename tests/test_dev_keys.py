@@ -153,7 +153,8 @@ class TestDevKeys(unittest.TestCase):
 
 
 class TestEscape(unittest.TestCase):
-    """Esc quits at once with developer keys; otherwise needs a second press in the window."""
+    """Outside play and the star chart (where Esc opens the in-game menu), Esc quits at once with
+    developer keys; otherwise it needs a second press in the window."""
 
     def test_rule(self) -> None:
         self.assertTrue(esc_should_quit(True, 0.0))
@@ -161,22 +162,22 @@ class TestEscape(unittest.TestCase):
         self.assertTrue(esc_should_quit(False, 1.0))
 
     def test_dev_keys_on_quits_immediately(self) -> None:
-        self.assertFalse(_events(_game(True), pygame.K_ESCAPE))
+        self.assertFalse(_events(_game(True, GameState.START), pygame.K_ESCAPE))
 
     def test_dev_keys_off_needs_two_presses(self) -> None:
-        game = _game(False)
+        game = _game(False, GameState.START)
         self.assertTrue(_events(game, pygame.K_ESCAPE))
         self.assertEqual(game[2].toast, C.ESC_CONFIRM_TEXT)
         self.assertFalse(_events(game, pygame.K_ESCAPE))
 
     def test_window_expires(self) -> None:
-        game = _game(False)
+        game = _game(False, GameState.START)
         _events(game, pygame.K_ESCAPE)
         main._tick_ui_timers(game[2], C.ESC_CONFIRM_WINDOW + 0.1)
         self.assertTrue(_events(game, pygame.K_ESCAPE))
 
     def test_applies_on_every_screen(self) -> None:
-        for state in (GameState.START, GameState.NODE_MAP, GameState.REWARD, GameState.DEAD):
+        for state in (GameState.START, GameState.REWARD, GameState.REST, GameState.DEAD, GameState.WIN):
             game = _game(False, state)
             self.assertTrue(_events(game, pygame.K_ESCAPE), state)
             self.assertFalse(_events(game, pygame.K_ESCAPE), state)

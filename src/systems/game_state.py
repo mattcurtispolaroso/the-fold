@@ -20,3 +20,4 @@ class GameState(Enum):
     REST = auto()
     DEAD = auto()
     WIN = auto()
+    PAUSED = auto()        # in-game menu (pause_menu.py); the screen underneath stays frozen

@@ -10,7 +10,7 @@
 - [x] **Tab skips to another level** at any time during play. Disabled in the built app (2026-12-31).
 - [x] **F grants free items.** Off in the built app; `DEBUG_ITEMS` is gone, replaced by the developer-keys switch (2026-12-31).
 - [x] **F3, J, V and the number-key toggles** (debug overlay, jump presets, effects). Off in the built app (2026-12-31). To test the tester version from source: `FOLD_DEV_KEYS=0 python main.py`.
-- [x] **Esc quits instantly** with no confirmation. The built app now needs two presses within 2 seconds (2026-12-31).
+- [x] **Esc quits instantly** with no confirmation. The built app now needs two presses within 2 seconds (2026-12-31); during play and on the star chart Esc opens the in-game menu instead (2027-01-01).
 
 **Finish first:**
 - [ ] Movement session done and jump preset chosen

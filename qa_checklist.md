@@ -376,3 +376,10 @@ Run through this after each coding session. Launch the game with `python main.py
 - [ ] F11 / Alt+Enter still toggle fullscreen; closing the window quits; Esc twice quits
 - [ ] No tearing (vsync on); the log has no "vsync not enabled" warning
 - [ ] Built app: first launch can take ~30 s (Rosetta); later launches ~2 s
+
+### In-game menu (2027-01-01)
+- [ ] Esc during play freezes everything (enemies, platforms, timers) under the menu; Esc or Resume continues exactly where it was
+- [ ] Esc on the star chart opens the menu; Resume returns to the chart with the same node highlighted
+- [ ] Build shows abilities with current costs, modifiers and artifacts; Esc or Enter goes back
+- [ ] Quit in the menu quits at once; on the start, reward, rest and end screens Esc still needs two presses (built app)
+- [ ] Holding a move key while resuming doesn't cause a jump or rotation nobody pressed

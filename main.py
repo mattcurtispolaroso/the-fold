@@ -18,7 +18,7 @@ import pygame
 
 from constants import (
     ANCHOR_INTEGRITY_MAX, BLACK_HOLE_STABILITY_COST, CHRONO_RESERVE_MAX, ESC_CONFIRM_TEXT,
-    ESC_CONFIRM_WINDOW, FOLD_STABILITY_MAX, GRAVITY_ROTATION_COST, SMALL_FONT_SIZE,
+    ESC_CONFIRM_WINDOW, FOLD_STABILITY_MAX, GRAVITY_ROTATION_COST, SMALL_FONT_SIZE, TITLE_FONT_SIZE,
     FOLD_TINT_MAX_ALPHA, FOLD_TINT_THRESHOLD, HARD_LAND_FLASH_DURATION, HARD_LAND_HITSTOP,
     HARD_LAND_PUNCH_DURATION, HARD_LAND_PUNCH_MAGNITUDE, HARD_LAND_SQUASH, HIT_FLASH_COLOR,
     HIT_FLASH_DURATION, HIT_HITSTOP, HIT_SHAKE_DURATION, HIT_SHAKE_INTENSITY,
@@ -58,6 +58,7 @@ from src.rendering.hud import (
 from src.rendering.interpolation import RenderInterpolator, step_alpha
 from src.rendering.loader import load_background, load_font
 from src.rendering.room_view import RoomView
+from src.rendering.pause_screen import draw_build_screen, draw_menu_overlay
 from src.rendering.screens import (
     draw_death_screen, draw_hole_screen, draw_rest_screen, draw_reward_screen, draw_start_screen,
     draw_win_screen,
@@ -72,6 +73,7 @@ from src.systems.input_frame import InputBuffer
 from src.systems.items import load_item_registry
 from src.systems.items.offers import generate_offers
 from src.systems.level_generator import pick_anomaly_room
+from src.systems.pause_menu import MENU_ITEMS, MenuAction, MenuCommand, MenuPage, PauseMenu
 from src.systems.logging_manager import LoggingManager
 from src.systems.rest import apply_rest, rest_heal_amount
 from src.systems.spacetime import dilation_cost
@@ -120,13 +122,14 @@ class Flow:
     pending_node_advance: bool = False
     map_lane: int | None = None       # lane highlighted on the star chart (None: default)
     rest_healed: int = 0              # integrity gained at the last rest point
-    dev_keys: bool = True             # Tab, F, F3, J, V, number toggles (off in the built app)
+    dev_keys: bool = True             # Tab, F, F3, number toggles (off in the built app)
     quit_confirm_timer: float = 0.0   # Esc pressed once; a second press inside this window quits
     current_level_idx: int = 0
     watchdog_strikes: int = 0
     render_alpha: float = 1.0
     draw_pos: tuple[float, float] = (0.0, 0.0)   # interpolated player centre
     player_state: object = None
+    pause: PauseMenu = field(default_factory=PauseMenu)   # the in-game menu (GameState.PAUSED)
 
 
 @dataclass
@@ -497,6 +500,37 @@ def _on_escape(flow: Flow, pres: Presentation) -> bool:
     return False
 
 
+PAUSABLE_STATES = (GameState.PLAYING, GameState.NODE_MAP)   # Esc opens the in-game menu here
+_MENU_KEYS = {pygame.K_w: MenuCommand.UP, pygame.K_UP: MenuCommand.UP,
+              pygame.K_s: MenuCommand.DOWN, pygame.K_DOWN: MenuCommand.DOWN,
+              pygame.K_RETURN: MenuCommand.SELECT, pygame.K_KP_ENTER: MenuCommand.SELECT,
+              pygame.K_ESCAPE: MenuCommand.BACK, pygame.K_BACKSPACE: MenuCommand.BACK}
+
+
+def _open_menu(flow: Flow) -> None:
+    """Freeze the current screen under the in-game menu."""
+    flow.pause.open(flow.state)
+    flow.state = GameState.PAUSED
+
+
+def _on_menu_key(key: int, flow: Flow, inputs: InputBuffer) -> bool:
+    """A key while the menu is open. Returns True when the player chose Quit."""
+    command = _MENU_KEYS.get(key)
+    if command is None:
+        return False
+    action = flow.pause.press(command)
+    if action is MenuAction.RESUME:
+        flow.state = flow.pause.resume_state
+        flow.accumulator = 0.0      # no physics owed for the time spent in the menu
+        inputs.take()               # drop presses queued before the menu opened
+    return action is MenuAction.QUIT
+
+
+def _screen_under(flow: Flow) -> GameState:
+    """The screen to draw: the paused one while the menu is open."""
+    return flow.pause.resume_state if flow.state is GameState.PAUSED else flow.state
+
+
 def _tick_ui_timers(flow: Flow, frame_dt: float) -> None:
     """Frame-time UI timers that run on every screen (toast, Esc confirm)."""
     flow.toast_timer = max(0.0, flow.toast_timer - frame_dt)
@@ -535,8 +569,14 @@ def _handle_events(world: World, pres: Presentation, flow: Flow, inputs: InputBu
             inputs.release_jump()
         if event.type != pygame.KEYDOWN:
             continue
+        if flow.state is GameState.PAUSED:
+            if _on_menu_key(event.key, flow, inputs):
+                return False
+            continue
         if event.key == pygame.K_ESCAPE:
-            if _on_escape(flow, pres):
+            if flow.state in PAUSABLE_STATES:
+                _open_menu(flow)
+            elif _on_escape(flow, pres):
                 return False
             continue
         if event.key == pygame.K_RETURN and flow.state is not GameState.PLAYING:
@@ -561,6 +601,7 @@ class Gfx:
     background: pygame.Surface | None
     surfaces: dict[str, pygame.Surface]
     small_font: pygame.font.Font | None = None
+    title_font: pygame.font.Font | None = None
     display: Display | None = None        # window scaling; None draws straight to `screen`
     gpu_ctx: GPUContext | None = None
     atlas: RuntimeAtlas | None = None
@@ -588,22 +629,22 @@ def _node_map_info(world: World) -> NodeMapInfo:
 def _draw_menu_screen(surf: pygame.Surface, gfx: Gfx, world: World, flow: Flow, meta: object,
                       registry: object, at_modifier_cap: bool) -> None:
     """Draw whichever non-playing screen is active onto `surf`."""
-    rs, f = world.run_state, gfx.font
-    if flow.state is GameState.START:
+    rs, f, state = world.run_state, gfx.font, _screen_under(flow)
+    if state is GameState.START:
         draw_start_screen(surf, f, WIDTH, HEIGHT, meta)
-    elif flow.state is GameState.NODE_MAP:
+    elif state is GameState.NODE_MAP:
         draw_node_map(surf, f, gfx.small_font or f, rs, WIDTH, HEIGHT,
                       _selected_lane(rs, flow), _node_map_info(world))
-    elif flow.state is GameState.REST:
+    elif state is GameState.REST:
         draw_rest_screen(surf, f, flow.rest_healed, world.player.anchor_integrity, WIDTH, HEIGHT)
-    elif flow.state is GameState.REWARD:
+    elif state is GameState.REWARD:
         draw_reward_screen(surf, f, flow.reward_offers, rs.fold_stability, WIDTH, HEIGHT,
                            at_modifier_cap=at_modifier_cap)
-    elif flow.state is GameState.HOLE_ENCOUNTER:
+    elif state is GameState.HOLE_ENCOUNTER:
         draw_hole_screen(surf, f, flow.hole_timer, flow.hole_is_white, WIDTH, HEIGHT)
-    elif flow.state is GameState.DEAD:
+    elif state is GameState.DEAD:
         draw_death_screen(surf, f, rs, WIDTH, HEIGHT, meta)
-    elif flow.state is GameState.WIN:
+    elif state is GameState.WIN:
         draw_win_screen(surf, f, rs, WIDTH, HEIGHT, meta)
     if flow.toast_timer > 0.0:
         draw_toast(surf, f, flow.toast)
@@ -703,7 +744,7 @@ def _render(gfx: Gfx, world: World, pres: Presentation, flow: Flow, meta: object
     """Draw one frame with whichever renderer is active, then flip."""
     at_cap = sum(1 for o in world.run_state.owned_items
                  if _is_modifier(registry, o.get("id", ""))) >= MODIFIER_CAP
-    playing = flow.state is GameState.PLAYING
+    playing = _screen_under(flow) is GameState.PLAYING
     if gfx.gpu_ready:
         if gfx.display is not None:
             gfx.display.apply_gpu_viewport(gfx.gpu_ctx.ctx)
@@ -716,11 +757,28 @@ def _render(gfx: Gfx, world: World, pres: Presentation, flow: Flow, meta: object
             menu.fill((0, 0, 0))
             _draw_menu_screen(menu, gfx, world, flow, meta, registry, at_cap)
             gfx.batch.draw_fullscreen_surface(menu)
-    elif playing:
-        _render_software_world(gfx, world, pres, flow)
+        if flow.state is GameState.PAUSED:
+            gfx.batch.draw_fullscreen_surface(_draw_pause(gfx, world, flow, registry))
     else:
-        _draw_menu_screen(gfx.screen, gfx, world, flow, meta, registry, at_cap)
+        if playing:
+            _render_software_world(gfx, world, pres, flow)
+        else:
+            _draw_menu_screen(gfx.screen, gfx, world, flow, meta, registry, at_cap)
+        if flow.state is GameState.PAUSED:
+            gfx.screen.blit(_draw_pause(gfx, world, flow, registry), (0, 0))
     _present(gfx)
+
+
+def _draw_pause(gfx: Gfx, world: World, flow: Flow, registry: object) -> pygame.Surface:
+    """The in-game menu (over the frozen screen) or its build page, on a see-through frame surface."""
+    surf = gfx.surfaces["pause"]
+    surf.fill((0, 0, 0, 0))
+    title, small = gfx.title_font or gfx.font, gfx.small_font or gfx.font
+    if flow.pause.page is MenuPage.BUILD:
+        draw_build_screen(surf, title, gfx.font, small, world.run_state, registry, _node_map_info(world))
+    else:
+        draw_menu_overlay(surf, title, gfx.font, small, MENU_ITEMS, flow.pause.selected)
+    return surf
 
 
 def _present(gfx: Gfx) -> None:
@@ -760,7 +818,7 @@ def _build_gfx(screen: pygame.Surface | None, window: pygame.Window | None, use_
         display.on_resize(screen.get_size())
     background = load_background(BASE_DIR, VIEW_WIDTH, VIEW_HEIGHT)   # world units, behind the room
     surfaces = {name: pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
-                for name in ("flash", "impact", "tint", "hud")}
+                for name in ("flash", "impact", "tint", "hud", "pause")}
     # Opaque surfaces get a fixed 24-bit format: a plain Surface copies the window's format, which
     # on macOS carries a junk alpha channel (the GPU then blended menus over black: far too dark).
     surfaces["world"] = pygame.Surface(VIEW, 0, OPAQUE_DEPTH)   # software renderer draws the world here
@@ -768,7 +826,8 @@ def _build_gfx(screen: pygame.Surface | None, window: pygame.Window | None, use_
         surfaces["background_frame"] = pygame.transform.smoothscale(background, (WIDTH, HEIGHT))
     surfaces["menu"] = pygame.Surface((WIDTH, HEIGHT), 0, OPAQUE_DEPTH)
     gfx = Gfx(screen=display.frame, font=load_font(BASE_DIR), background=background, surfaces=surfaces,
-              small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), display=display)
+              small_font=load_font(BASE_DIR, SMALL_FONT_SIZE), title_font=load_font(BASE_DIR, TITLE_FONT_SIZE),
+              display=display)
     warm_node_map(WIDTH, HEIGHT)
     if not use_gpu:
         return gfx

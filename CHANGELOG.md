@@ -14,6 +14,19 @@ Detail lives elsewhere:
 
 ---
 
+## 2027-01-01: In-game menu and build screen
+
+**Built**
+- **In-game menu** (Esc during play and on the star chart): Resume / Build / Quit, drawn as a Saul Bass-style title card over the frozen frame (Art Bible), with a Fold-cyan bar on the chosen item. The simulation is frozen while it's open; resuming owes no physics time and drops queued presses.
+- **Build screen**: the build list on a blueprint sheet, reached from the menu.
+
+**Decided**
+- Node map approved as the placeholder; the screen looks sharp (Matt, in play).
+- Time Dilation and gravity rotation combine already (checked in the simulation); no change (Matt).
+- Esc opens the menu during play and on the star chart; elsewhere Esc keeps twice-to-quit.
+
+Tests: 1017.
+
 ## 2026-12-31: Full-window node map, pygame-ce (Retina)
 
 **Built**
